@@ -1,0 +1,649 @@
+\documentclass[11pt,a4paper]{article}
+\pdftrailerid{}
+
+\usepackage[margin=23mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=NavyBlue,citecolor=NavyBlue,urlcolor=NavyBlue]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+\definecolor{NavyBlue}{HTML}{1B365D}
+\definecolor{AccentTeal}{HTML}{00664B}
+\definecolor{AccentRed}{HTML}{B03A1E}
+\definecolor{SubtleRule}{HTML}{D0D7DE}
+
+\setlist[itemize]{itemsep=2pt,topsep=4pt,leftmargin=1.6em}
+\setlist[enumerate]{itemsep=2pt,topsep=4pt,leftmargin=1.8em}
+
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{benchmark}[theorem]{Formalized Benchmark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\SA}{\mathrm{SA}}
+\newcommand{\Las}{\mathrm{Las}}
+\newcommand{\ARO}{\mathrm{ARO}}
+\newcommand{\LDR}{\mathrm{LDR}}
+\newcommand{\QDR}{\mathrm{QDR}}
+\newcommand{\LQR}{\mathrm{LQR}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\ext}{\operatorname{ext}}
+\newcommand{\card}[1]{\lvert #1 \rvert}
+
+\title{\fontsize{14.5}{18.5}\selectfont\bfseries Sharp Structural Obstructions and Hierarchy Collapse Boundaries\\
+in Adaptive Robust Optimization and Guaranteed Control}
+\author{}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish five exact, closed-form structural theorems delineating where tractable decision-rule approximations, polynomial lifting hierarchies, and memoryless feedback laws succeed or fail in multistage adaptive robust optimization (ARO) and minimax guaranteed control. Every theorem is formally verified end-to-end in Lean~4 (zero \texttt{sorry} placeholders, standard classical axioms only, audited inside a network-isolated Linux \texttt{bwrap} sandbox with independent \texttt{leanchecker} kernel validation).
+
+First, on the canonical two-stage fixed-recourse robust linear program $(\mathrm{LP}_{n,2})$ over the Bertsimas--Sim budgeted uncertainty polytope $\U_{n,2} = \{\xi \in [0,1]^n : \sum_{i=1}^n \xi_i \le 2\}$, we prove an exact $\Theta(n)$ versus $O(1)$ hierarchy collapse-rank separation: level-$k$ Sherali--Adams relaxations---even over unrestricted, non-symmetric polynomial decision rules of degree up to $k+1$---satisfy $V^{\SA_k} = (3n-k)/(2n)$ for $0 \le k \le n-2$ and, among $0 \le k \le n-1$, collapse to $V^*_{\ARO} = 1$ if and only if $k = n-1$, whereas Lasserre/Sum-of-Squares relaxations over quadratic decision rules stagnate at $V^{\Las_2}_{\QDR} = 10/9$ for all $n \ge 4$ (certified via a falling-factorial $s=3/2$ pseudo-moment and a $7$-invariant $3$-term SOS congruence) before collapsing identically to $V^*_{\ARO} = 1$ at constant rank $d = 3$ for all $n \ge 3$. Complementary exact-rational witnesses on the two-stage robust selection problem OPR-14 confirm mixed 0--1 Sherali--Adams integrality gaps through $k = n-2$ ($n \le 5$).
+Second, on a $T$-horizon inventory model coupled by a single cross-period demand budget $\Gamma = 2$, we derive the exact dense affine decision rule (LDR) optimum and prove that \emph{every} optimal LDR requires $\binom{T}{2}$ ($T \le 4$) or $\binom{T}{2}-2$ ($T \ge 5$) nonzero coefficients---refuting universal extension of $O(T)$ box-uncertainty LDR sparsity~\cite{ls25}---while quantifying the $O(1/T)$ cost excess of a $(T-1)$-sparse lag rule.
+Third, in three-stage fixed-recourse ARO, we prove a sharp geometric dichotomy between multi-shear fiber-simplicial gluing and single-vertex causal collapse on a $3$-simplex $T_3 \subset \R^2 \times \R^1$, showing that simplicity of the joint polytope, simplicity of its stage-$1$ projection, and singleton fiber are jointly insufficient for local affine feasibility.
+Fourth, for causal piecewise-affine liftings, we separate infinite-rank stagnation of arbitrary $(d-1)$-junta dictionaries from rank-$1$, $1$-knot full-support collapse, and derive exact four-level epigraph infima and prefix quantifier-gap vanishing conditions for diagonal multistage linear systems.
+Fifth, for switched scalar linear dynamics under terminal quadratic cost $q x_T^2$, we obtain an exact closed-form minimax dynamic regret $\gamma^*(T,a,q)$, an explicit $T$-term rational SOS dissipation certificate, and the exact necessary-and-sufficient Markov phase boundary $q \ge T-2$ separating memoryless linear state feedback from dynamic two-state controllers.
+Throughout, we include a transparent prior-art audit distinguishing original theorems from formalized calibration benchmarks and stating exact scope limitations.
+\end{abstract}
+
+\noindent\textbf{Keywords:} adjustable robust optimization; Sherali--Adams hierarchy; Lasserre hierarchy; linear decision rules; quadratic sparsity; causal lifting; minimax dynamic regret; formal verification in Lean~4.\\
+\textbf{MSC 2020:} 90C17, 90C22, 90C34, 93C41, 68V20.
+
+% =============================================================================
+\section{Introduction}\label{sec:intro}
+% =============================================================================
+
+Tractable reformulations of adaptive robust optimization (ARO)~\cite{bt04,ygh19} and optimal guaranteed control (OGU)~\cite{a2,a4} rely on restricting infinite-dimensional recourse policies $y(\xi)$ to structured functional classes: affine decision rules (ADRs/LDRs)~\cite{bt04,bg12}, piecewise-affine causal liftings~\cite{kwg11,gwk15,gtw20}, polynomial decision rules certified by Reformulation--Linearization Technique (RLT) / Sherali--Adams~\cite{sa90,ajd21} or Lasserre / Sum-of-Squares (SOS) hierarchies~\cite{las01,xb18}, and memoryless state feedback in online dynamic control~\cite{gh23,sglh21}. While positive exactness results identify special geometries---such as simplices~\cite{bg12,zhs18}, simple polytopes locally~\cite{dh26}, or box-uncertainty inventory chains~\cite{ls25}---where compact rules suffice, the precise structural boundaries where these relaxations break down are often characterized only qualitatively or asymptotically.
+
+This paper establishes five \emph{exact, non-asymptotic} structural boundaries across hierarchy collapse rank, LDR sparsity, multistage local affine geometry, causal lifting interaction order, and dynamic-regret memory requirements. Every main theorem is accompanied by matching primal and dual algebraic witnesses (zero residual gap across all dimensions or horizons) and is formally verified inside the Lean~4 proof assistant~\cite{lean,mathlib} under a zero-drift specification/audit discipline.
+
+\paragraph{Overview of main contributions and scientific scope.}
+Because our work interfaces with an extensive literature on robust optimization, lift-and-project hierarchies, and regret-optimal control, we state both our original advances and their exact scope boundaries up front (a complete audit matrix appears in \Cref{sec:related}):
+
+\begin{enumerate}
+  \item \textbf{Exact $\Theta(n)$ vs.\ $O(1)$ Sherali--Adams/Lasserre separation on budgeted uncertainty (\Cref{sec:hierarchy}, \Cref{thm:sa-las}).}
+  On the two-stage fixed-recourse LP $(\mathrm{LP}_{n,2})$ over $\U_{n,2} = \{\xi \in [0,1]^n : \sum_i \xi_i \le 2\}$, where $V^*_{\ARO} = 1$, $V_{\LDR} = 3/2$, and $y_Q^* = 1 - e_1 + e_2$ is vertex-exact, we prove:
+  (i)~level-$k$ Sherali--Adams over arbitrary (not necessarily symmetric) degree-$(k+1)$ polynomial recourse satisfies $V^{\SA_k} = (3n-k)/(2n)$ for $0 \le k \le n-2$ and collapses to $1$ iff $k = n-1$;
+  (ii)~level-$2$ Lasserre over arbitrary quadratic decision rules satisfies $V^{\Las_2}_{\QDR} = 10/9$ for every $n \ge 4$; and
+  (iii)~level-$3$ Lasserre over quadratic decision rules collapses identically to $V^*_{\ARO} = 1$ for every $n \ge 3$.
+  Our $\Las_2$ lower bound adapts the Grigoriev~\cite{grig01} and Kurpisz--Lepp\"anen--Mastrolilli~\cite{klm16} falling-factorial pseudo-moment at $s=3/2$ from infeasible half-integer knapsack equality to a feasible two-stage robust LP via a constructive $7$-invariant $3$-term SOS congruence proof of PSDness for all $n \ge 4$. In \Cref{subsec:opr14} we complement this theorem with exact-rational (\texttt{Fraction}, zero-violation) witnesses for mixed 0--1 $\SA_k$ integrality gaps on the budgeted two-stage selection problem OPR-14~\cite{ghw26} up to $k = n-2$ ($n \le 5$).
+
+  \item \textbf{Quadratic $\Omega(T^2)$ LDR sparsity breakdown under cross-period budget coupling (\Cref{sec:p6}, \Cref{thm:p6}).}
+  Lu and Sturt~\cite{ls25} proved that optimal LDRs admit $O(T)$ sparse support under stage-wise box uncertainty. Adding a single cross-period budget $\sum_{t=1}^T z_t \le 2$ breaks linear sparsity sharply: for every $T \ge 3$ and $0 < h < c$, we establish the exact dense LDR value $V^{\mathrm{dense}}_{\LDR} = 2c + h(T-1) + \frac{h(c-h)(T-3)}{c+h(T-1)}$ and prove that \emph{every} optimal LDR requires at least $\binom{T}{2}$ ($T \le 4$) or $\binom{T}{2}-2$ ($T \ge 5$) nonzero coefficients, attained sharply. Crucially, we note two caveats: the breakdown governs \emph{exact} optimal LDRs at zero baseline demand (a large terminal buffer restores $(2T-3)$-sparsity), and a $(T-1)$-sparse lag rule incurs value loss $(c-h)\frac{c+2h}{c+h(T-1)} = O(1/T)$ when $T \gg c/h$.
+
+  \item \textbf{Three-stage causal local affine gluing vs.\ tetrahedron collapse (\Cref{sec:p5}, \Cref{thm:p5}).}
+  In two-stage ARO, simplices are globally ADR-exact~\cite{bg12,zhs18} and simple polytopes admit local affine policies at every vertex~\cite{dh26}. We prove that in three-stage fixed-recourse ARO, multi-shear fiber-simplicial geometry guarantees a shared causal affine stage-$1$ rule gluing across an entire fiber, whereas on an affinely embedded $3$-simplex $T_3 \subset \R^2 \times \R^1$ whose stage-$1$ shadow is $\Delta_2$ with singleton apex fiber $\{(0,0)\}$, global causal feasibility and local affine feasibility at the base vertices coexist with complete failure of stage-$1$ affine feasibility on \emph{every} $\varepsilon$-neighborhood of the apex.
+
+  \item \textbf{Causal lifting order-$(d-1)$ stagnation vs.\ rank-$1$ collapse and multistage quantifier gaps (\Cref{sec:p7o8}, \Cref{thm:p7-parity,thm:o8}).}
+  On the $d$-dimensional rank-$1$ guaranteed-control bridge, every additive $(d-1)$-junta lifting (including every $(d-1)$-sparse dictionary with arbitrarily many directions $r$ and knots $k$) stagnates at open-loop cost $4d$, whereas a single full-support generator with $k=1$ knot collapses to $V^*_{\ARO} = 4d-2$. We also formalize the exact $1/(k+1)^2$ optimal-knot rate on $y(\xi) \ge \xi^2$ (\Cref{bench:parabola}), explicitly classifying it as a classical approximation-theory calibration benchmark~\cite{dl93,gwk15} rather than an original theorem. For diagonal multistage linear systems with weighted-$\ell_1$ terminal cost, we derive exact closed-form infima for all four hierarchy levels $(V(\emptyset), V(\{r\}), V^{\mathrm{pre}}_{\mathrm{mm}}, V^{\mathrm{full}}_{\mathrm{mm}})$ and the exact iff vanishing condition for the prefix quantifier gap~\cite{a4}.
+
+  \item \textbf{Exact switched-linear dynamic regret and the $q \ge T-2$ Markov phase transition (\Cref{sec:regret}, \Cref{thm:regret}).}
+  Goel and Hassibi~\cite{gh23} and Sabag et al.~\cite{sglh21} established that regret-optimal full-information controllers are linear, dynamic ($2n$-state via Riccati/Nehari factorization), and outperform $H_2$/LQR. For scalar switched dynamics $x_{t+1} = a_t x_t + u_t + w_t$ with terminal cost $q x_T^2$, we advance beyond numerical Riccati/SDP bisection by proving: (i)~the exact closed-form minimax dynamic regret $\gamma^*(T,a,q)$ over all (even nonlinear) causal policies; (ii)~an explicit $T$-term rational SOS dissipation certificate with a $2$-state linear controller; and (iii)~for $a \equiv 1$ in the terminal-bottleneck regime $q \ge (T-2)/T$, the exact necessary-and-sufficient phase boundary $q \ge T-2$ for memoryless Markov linear state feedback ($u_t = -f_t x_t$) to attain $\gamma^*$. We explicitly note that the closed form exploits scalar state and purely terminal state cost.
+\end{enumerate}
+
+% =============================================================================
+\section{Unified Epigraph Semantics and Zero-Drift Lean~4 Verification}\label{sec:framework}
+% =============================================================================
+
+All five studies share a common epigraph formulation: rather than comparing heuristic point solutions, each decision-rule class $\mathcal{C}$ induces a set of certifiably achievable cost levels $\E(\mathcal{C}) \subseteq \R$, and its value is $V(\mathcal{C}) = \inf \E(\mathcal{C})$ (using Lean/Mathlib's real \texttt{sInf}, accompanied by explicit attainment proofs establishing exact infima and explicit membership conjuncts $V(\mathcal{C}) \in \E(\mathcal{C})$ in the locked specifications wherever policies are quantified directly).
+
+To guarantee zero specification drift between mathematical claims and machine-checked proofs, each discovery is organized into an immutable specification file \texttt{Challenge.lean} and an isolated proof directory \texttt{Solution/}. Verification is executed by an automated auditor (\texttt{ar-v6 verify}) inside a network-isolated Linux user-namespace sandbox (\texttt{bwrap --unshare-net}) in four stages:
+(1)~compiling \texttt{Challenge.lean} independently and locking its SHA-256 digest;
+(2)~compiling \texttt{Solution/} against the immutable challenge environment;
+(3)~verifying definitional type equality between the solved declaration and the locked target proposition while confirming zero \texttt{sorry}/\texttt{admit}/\texttt{unsafe} occurrences and axioms contained in $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$; and
+(4)~running the standalone external kernel checker \texttt{leanchecker} on all exported environment modules.
+
+\begin{table}[htbp]
+\centering
+\caption{Audit ledger of the five Lean~4 (v4.35.0-rc2) machine-verified theorems synthesized in this paper. Every entry passed \texttt{bwrap-unshare-net} compilation, type-comparator check, and standalone \texttt{leanchecker} with $0$ \texttt{sorry} and axioms $\subseteq \{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$.}
+\label{tab:ledger}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}c>{\raggedright\arraybackslash}p{1.85cm}>{\raggedright\arraybackslash}p{4.70cm}cr>{\raggedright\arraybackslash}X@{}}
+\toprule
+\# & Paper Ref. & Locked Target (\texttt{Challenge.*}) & SHA-256 (12) & LOC & Novelty Classification \\
+\midrule
+1 & \Cref{thm:sa-las} & \texttt{sherali\_adams\_lasserre\_\allowbreak budgeted\_aro} & \texttt{f4ceea6c9c22} & 3\,684 & \textbf{Original:} $\Theta(n)$ vs.\ $O(1)$ SA/Las separation, $(3n-k)/(2n)$, $10/9$, $d=3$ collapse \\
+2 & \Cref{thm:p6} & \texttt{p6\_budget\_coupled\_ldr\_\allowbreak quadratic\_sparsity} & \texttt{95dec22316c6} & 3\,191 & \textbf{Original:} exact dense LDR \& $\binom{T}{2}-2$ breakdown under $\Gamma=2$ \\
+3 & \Cref{thm:p5} & \texttt{p5\_tetrahedron\_collapse\_\allowbreak and\_fiber\_gluing} & \texttt{f5d7269abe16} & 792 & \textbf{Original:} 3-stage tetrahedron collapse + multi-shear gluing (Pt.~II cor.) \\
+4 & Thms.~\ref{thm:p7-parity}, \ref{thm:o8}; Bench.~\ref{bench:parabola} & \texttt{p7\_o8\_causal\_lifting\_\allowbreak collapse\_and\_multistage\_gap} & \texttt{554ad34e39f6} & 1\,815 & \textbf{Split:} Pt.~I original; Pt.~II benchmark~\cite{dl93,gwk15}; Pt.~III diagonal O8 \\
+5 & \Cref{thm:regret} & \texttt{sos\_sdp\_switched\_linear\_\allowbreak dynamic\_regret} & \texttt{26c588d5c62b} & 1\,887 & \textbf{Original (scoped):} closed-form $\gamma^*$, rational SOS, iff Markov $q \ge T-2$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =============================================================================
+\section{Sherali--Adams vs.\ Lasserre Separation on Budgeted Polytopes}\label{sec:hierarchy}
+% =============================================================================
+
+\subsection{Canonical budgeted two-stage LP and polynomial decision-rule cones}
+
+For dimension $n \ge 2$, consider the Bertsimas--Sim budgeted uncertainty polytope~\cite{bs04} with constant integer budget $\Gamma = 2$:
+\begin{equation}\label{eq:budget-polytope}
+  \U_{n,2} \;=\; \Bigl\{\xi \in [0,1]^n : \sum_{i=1}^n \xi_i \le 2\Bigr\},
+  \qquad
+  \ext(\U_{n,2}) \;=\; \Bigl\{\xi \in \{0,1\}^n : \sum_{i=1}^n \xi_i \le 2\Bigr\}.
+\end{equation}
+We study the canonical two-stage fixed-recourse robust linear program $(\mathrm{LP}_{n,2})$:
+\begin{equation}\label{eq:lp-n2}
+\begin{aligned}
+  \min_{y(\cdot),\,\eta}\quad & \eta \\
+  \text{s.t.}\quad & y(\xi) \ge 0, \qquad
+                     y(\xi) \ge 1 - \sum_{i=1}^n \xi_i, \qquad
+                     y(\xi) + \xi_i \le \eta \quad (\forall i \in [n]),
+                     \qquad \forall \xi \in \U_{n,2}.
+\end{aligned}
+\end{equation}
+Because $(\mathrm{LP}_{n,2})$ has fixed recourse and convex linear constraints in $(y,\xi)$, feasibility of a real-valued policy $y : \U_{n,2} \to \R$ at level $\eta$ on continuous $\U_{n,2}$ is equivalent by vertex interpolation~\cite{bt04} to feasibility at $\ext(\U_{n,2}) \subset \{0,1\}^n$ whenever $y$ is replaced by a valid convex-hull interpolant. Accordingly, polynomial decision rules and nonnegativity certificates over $\ext(\U_{n,2})$ live naturally in the Boolean multilinear quotient ring $\mathcal{A}_n := \R[x_1,\dots,x_n] / (x_1^2 - x_1,\dots,x_n^2 - x_n)$, whose canonical basis is the set of squarefree monomials $x_S := \prod_{i \in S} x_i$ for $S \subseteq [n]$ with multiplication $x_A \cdot x_B = x_{A \cup B}$. Write $e_r(x) := \sum_{\card{S}=r} x_S$ for the $r$-th elementary symmetric multilinear polynomial ($e_0 = 1$, $e_1 = \sum_{i=1}^n x_i$) and $g(x) := 2 - e_1(x)$ for the budget slack.
+
+\begin{definition}[Sherali--Adams and Lasserre nonnegativity cones on $\ext(\U_{n,2})$]\label{def:cones}
+For disjoint $I, J \subseteq [n]$, define the Boolean Sherali--Adams atom $p_{I,J}(x) := \prod_{u \in I} x_u \prod_{v \in J} (1 - x_v) \in \mathcal{A}_n$.
+\begin{enumerate}
+  \item The \emph{level-$k$ Sherali--Adams / RLT cone} $\SA_k^*(\U_{n,2}) \subset \mathcal{A}_n$ is the convex cone generated by all box atoms $p_{I,J}$ with $\card{I}+\card{J} \le k+1$ and all budget-localized atoms $p_{I,J} \cdot (2 - e_1)$ with $\card{I}+\card{J} \le k$. Let $\E^{\SA_k}_{n,2}$ denote the set of $\eta \in \R$ for which there exists an arbitrary (not necessarily symmetric) $y \in \mathcal{A}_n$ with $\deg(y) \le k+1$ certifying
+  \begin{equation}\label{eq:cert-system}
+    y \in \mathcal{K}, \qquad y - (1 - e_1) \in \mathcal{K}, \qquad \eta - y - x_i \in \mathcal{K} \quad (\forall i \in [n])
+  \end{equation}
+  with $\mathcal{K} = \SA_k^*(\U_{n,2})$, and set $V^{\SA_k}(\mathrm{LP}_{n,2}) := \inf \E^{\SA_k}_{n,2}$.
+  \item The \emph{level-$d$ Lasserre / Putinar SOS cone} $\Las_d^*(\U_{n,2}) \subset \mathcal{A}_n$ is the convex cone generated by all Boolean squares $p^2$ ($\deg p \le d$) and all budget-localized squares $(2 - e_1) q^2$ ($\deg q \le d-1$). For a recourse degree cap $r$, let $\E^{\Las_d,r}_{n,2}$ denote the set of $\eta \in \R$ admitting an arbitrary (possibly non-symmetric) $y \in \mathcal{A}_n$ of degree $\le r$ satisfying~\eqref{eq:cert-system} with $\mathcal{K} = \Las_d^*(\U_{n,2})$, and set $V^{\Las_d}_{\QDR}(\mathrm{LP}_{n,2}) := \inf \E^{\Las_d,2}_{n,2}$.
+\end{enumerate}
+\end{definition}
+
+\subsection{Main hierarchy separation theorem}
+
+\begin{theorem}[Exact $\Theta(n)$ vs.\ $O(1)$ Sherali--Adams / Lasserre Collapse-Rank Separation]\label{thm:sa-las}
+For the canonical two-stage budgeted robust linear program $(\mathrm{LP}_{n,2})$ in~\eqref{eq:lp-n2}:
+\begin{enumerate}[label=\textup{(\Roman*)}]
+  \item \textbf{Exact ARO, LDR, and vertex-exact QDR ($\forall n \ge 2$).}
+  The fully adaptive optimum on continuous $\U_{n,2}$ is $V^*_{\ARO} = 1$ (attained by $y^*(\xi) = \max(0, 1 - \sum_{i=1}^n \xi_i)$), whereas the optimal affine decision rule achieves $V_{\LDR} = \tfrac{3}{2}$ (attained by $y_{\LDR}(\xi) = 1 - \tfrac{1}{2}\sum_{i=1}^n \xi_i$). The quadratic decision rule $y_Q^*(x) := 1 - e_1(x) + e_2(x)$ attains exact optimal level $\eta = 1$ at every extreme point $\xi \in \ext(\U_{n,2})$.
+
+  \item \textbf{Exact Sherali--Adams value and linear $\Theta(n)$ collapse rank ($\forall n \ge 3$, $\forall k \le n-1$).}
+  Even over unrestricted (non-symmetric) polynomial decision rules of degree $\le k+1$,
+  \begin{equation}\label{eq:sa-exact}
+    V^{\SA_k}(\mathrm{LP}_{n,2}) \;=\;
+    \begin{cases}
+      \dfrac{3n - k}{2n} \;=\; \dfrac{3}{2} - \dfrac{k}{2n}, & 0 \le k \le n - 2,\\[8pt]
+      1, & k = n - 1,
+    \end{cases}
+  \end{equation}
+  with attainment at every $k$. In particular, $V^{\SA_k}(\mathrm{LP}_{n,2}) = 1 \iff k = n - 1$: Sherali--Adams suffers an unavoidable linear-in-dimension collapse rank $n-1 = \Theta(n)$ despite constant budget $\Gamma = 2$ and exact quadratic recourse.
+
+  \item \textbf{Exact Lasserre level-$2$ barrier on quadratic rules ($\forall n \ge 4$).}
+  Over all (possibly non-symmetric) quadratic decision rules,
+  \begin{equation}\label{eq:las2-exact}
+    V^{\Las_2}_{\QDR}(\mathrm{LP}_{n,2}) \;=\; \frac{10}{9} \;>\; 1,
+  \end{equation}
+  attained by the parabolic quadratic rule $y_{10/9}(x) := 1 - \tfrac{8}{9} e_1(x) + \tfrac{8}{9} e_2(x) = \tfrac{4}{9}\bigl(e_1(x) - \tfrac{3}{2}\bigr)^2$.
+
+  \item \textbf{Exact constant-rank Lasserre level-$3$ collapse ($\forall n \ge 3$).}
+  At constant Lasserre level $d = 3$ (independent of $n$), quadratic decision rules collapse identically to the adaptive optimum:
+  \begin{equation}\label{eq:las3-exact}
+    V^{\Las_3}_{\QDR}(\mathrm{LP}_{n,2}) \;=\; 1,
+  \end{equation}
+  attained by $y_Q^* = 1 - e_1 + e_2$ via an explicit rational SOS certificate.
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig1_hierarchy_separation.pdf}
+  \caption{\textbf{(a)} Exact Sherali--Adams value $V^{\SA_k}(\mathrm{LP}_{n,2}) = (3n-k)/(2n)$ for $k \le n-2$ dropping to $V^*_{\ARO}=1$ only at $k=n-1$, contrasted against the dimension-independent Lasserre level-$2$ QDR barrier $10/9$ ($n \ge 4$) and constant-rank level-$3$ collapse $V^{\Las_3}_{\QDR}=1$ ($n \ge 3$). \textbf{(b)} Exact rational mixed 0--1 Sherali--Adams integrality ratios $V / V^{\SA_k}$ on OPR-14 ($\Gamma=1$), contrasting the geometric family (which collapses at $k=3$ for $n=5$) against sharp integer witnesses maintaining strictly positive gap at $k = n-2$ through $n=5$.}
+  \label{fig:hierarchy}
+\end{figure}
+
+\subsection{Complete constructive proof of \texorpdfstring{\Cref{thm:sa-las}}{Theorem 3.2}}
+
+\begin{proof}
+\textbf{Part (I).} On $\U_{n,2}$, $y^*(\xi) = \max(0, 1 - \sum_i \xi_i)$ satisfies $y^* \ge 0$, $y^* \ge 1 - \sum_i \xi_i$, and for each $i$, $y^*(\xi) + \xi_i = \max(\xi_i, 1 - \sum_{j \ne i} \xi_j) \le 1$ because $\xi_j \in [0,1]$. Conversely, at $\xi = 0 \in \U_{n,2}$, $y(0) \ge 1$ implies $\eta \ge y(0) + 0 \ge 1$, so $V^*_{\ARO} = 1$.
+For LDRs, $y_{\LDR}(\xi) = 1 - \tfrac{1}{2}\sum_i \xi_i$ satisfies $y_{\LDR} \ge 0$ (since $\sum_i \xi_i \le 2$), $y_{\LDR} \ge 1 - \sum_i \xi_i$, and $y_{\LDR}(\xi) + \xi_i = 1 + \tfrac{1}{2}\xi_i - \tfrac{1}{2}\sum_{j \ne i} \xi_j \le \tfrac{3}{2}$. For the converse, suppose $y(\xi) = a + \sum_{i=1}^n b_i \xi_i$ is feasible at level $\eta$. Evaluating $y \ge 1 - \sum_i \xi_i$ at $\xi = 0$ gives $a \ge 1$. Evaluating $y + \xi_i \le \eta$ at the unit vector $e_i \in \U_{n,2}$ gives $a + b_i + 1 \le \eta$ for all $i$, so $a + \bar{b} + 1 \le \eta$ where $\bar{b} = \tfrac{1}{n}\sum_i b_i$. Evaluating $y \ge 0$ at all $\binom{n}{2}$ pair vertices $e_i + e_j \in \U_{n,2}$ and averaging yields $a + 2\bar{b} \ge 0$. Combining $\tfrac{1}{2}(a \ge 1) + \tfrac{1}{2}(a + 2\bar{b} \ge 0)$ gives $a + \bar{b} \ge \tfrac{1}{2}$, hence $\eta \ge \tfrac{3}{2}$.
+Finally, on $\ext(\U_{n,2})$, $e_1(\xi) = s \in \{0,1,2\}$ and $e_2(\xi) = \binom{s}{2}$, so $y_Q^*(\xi) = 1 - s + \binom{s}{2}$ equals $1$ at $s=0$ and $0$ at $s \in \{1,2\}$, which matches $y^*(\xi)$ pointwise on $\ext(\U_{n,2})$ and attains $\eta = 1$.
+
+\medskip
+\noindent\textbf{Part (II): Dual lower bound for $k \le n-2$.}
+A linear functional $\mu : \mathcal{A}_n \to \R$ (identified with its moment vector $\mu(S) := \langle \mu, x_S \rangle$) lies in the dual cone $\SA_k^*(\U_{n,2})^\vee$ iff $\langle \mu, p_{I,J} \rangle \ge 0$ for all disjoint $\card{I}+\card{J} \le k+1$ and $\langle \mu, p_{I,J}(2 - e_1) \rangle \ge 0$ for all disjoint $\card{I}+\card{J} \le k$.
+Define the symmetric rank-$1$ pseudo-moment $\nu_p$ by $\nu_p(\emptyset) = 1$, $\nu_p(\{i\}) = p$, and $\nu_p(S) = 0$ for $\card{S} \ge 2$, with $p := \frac{2}{n+k}$. For any disjoint $I, J \subseteq [n]$:
+\begin{equation*}
+  \langle \nu_p, p_{I,J} \rangle =
+  \begin{cases}
+    1 - \card{J} p, & \card{I}=0,\\
+    p, & \card{I}=1,\\
+    0, & \card{I}\ge 2.
+  \end{cases}
+\end{equation*}
+Since $k \le n-2$ and $\card{J} \le k+1 \le n-1$, we have $1 - \card{J} p = \frac{n + k - 2\card{J}}{n+k} \ge \frac{n-k-2}{n+k} \ge 0$. Moreover, using the exact multilinear expansion $p_{I,J}(2 - e_1) = (2 - \card{I}) p_{I,J} - \sum_{u \notin I \cup J} p_{I \cup \{u\}, J}$:
+for $\card{I} = 0$ and $\card{J} \le k$,
+\[
+  \langle \nu_p, p_{\emptyset, J}(2 - e_1) \rangle
+  \;=\; 2(1 - \card{J} p) - (n - \card{J}) p
+  \;=\; 2 - (n + \card{J}) p
+  \;\ge\; 2 - (n + k)\frac{2}{n+k} \;=\; 0;
+\]
+for $\card{I} = 1$, $\langle \nu_p, p_{I,J}(2 - e_1) \rangle = p > 0$; and for $\card{I} \ge 2$, it vanishes identically. Thus $\nu_p \in \SA_k^*(\U_{n,2})^\vee$.
+
+Now set $\beta := \frac{n+k}{2n} > 0$, $\alpha := \frac{n-k}{2n} > 0$, and form the three-measure dual witness
+\[
+  \mu_1 := \beta\,\nu_p, \qquad
+  \mu_2 := \alpha\,\delta_0, \qquad
+  \mu_4^{(i)} := \delta_{e_i} \;\;(i \in [n]), \qquad
+  \bar{\mu}_4 := \frac{1}{n}\sum_{i=1}^n \delta_{e_i}.
+\]
+Each measure lies in $\SA_k^*(\U_{n,2})^\vee$ (every vertex evaluation $\delta_\xi$ for $\xi \in \ext(\U_{n,2})$ is automatically dual-feasible). Checking moments on \emph{every} subset $S \subseteq [n]$:
+at $\card{S}=0$, $\mu_1(\emptyset) + \mu_2(\emptyset) = \beta + \alpha = 1 = \bar{\mu}_4(\emptyset)$;
+at $\card{S}=1$, $\mu_1(\{a\}) + \mu_2(\{a\}) = \beta p = \frac{1}{n} = \bar{\mu}_4(\{a\})$;
+at $\card{S} \ge 2$, all three vanish. Hence $\mu_1 + \mu_2 = \bar{\mu}_4$ identically on $\mathcal{A}_n$. For any $\eta \in \E^{\SA_k}_{n,2}$ with witness $y \in \mathcal{A}_n$ (even non-symmetric and of arbitrary degree), pairing~\eqref{eq:cert-system} against $\mu_1$, $\mu_2$, and $\bar{\mu}_4$ cancels $\langle \mu_1 + \mu_2 - \bar{\mu}_4, y \rangle = 0$ and gives
+\[
+  0 \;\le\; \langle \mu_1, y \rangle + \langle \mu_2, y - 1 + e_1 \rangle + \frac{1}{n}\sum_{i=1}^n \langle \delta_{e_i}, \eta - y - x_i \rangle
+  \;=\; \eta - 1 - \alpha \;=\; \eta - \frac{3n - k}{2n}.
+\]
+
+\medskip
+\noindent\textbf{Part (II): Primal upper bound for all $0 \le k \le n-1$.}
+First observe the one-line algebraic annihilation identity in $\mathcal{A}_n$: since $e_r \cdot (2 - e_1) = (2 - r) e_r - (r+1) e_{r+1}$, for every $3 \le r \le k+1$,
+\begin{equation}\label{eq:sa-annihilate}
+  -e_r \;=\; \frac{1}{r}\Bigl[e_{r-1}(2 - e_1) + (r - 3) e_{r-1}\Bigr] \;\in\; \SA_k^*(\U_{n,2}),
+\end{equation}
+as $e_{r-1} = \sum_{\card{S}=r-1} p_{S,\emptyset}$ has $r - 1 \le k$. Consequently, \emph{both} $+e_r$ and $-e_r$ belong to $\SA_k^*(\U_{n,2})$ for every $3 \le r \le k+1$, so arbitrary linear combinations of $e_3,\dots,e_{k+1}$ can be added to or canceled from any polynomial in $\SA_k^*(\U_{n,2})$.
+
+For $0 \le k \le n-2$, set $t := k/n \in [0,1)$ and $y_t := 1 - \frac{1+t}{2} e_1 + t e_2$ with $\eta_t := \frac{3-t}{2} = \frac{3n-k}{2n}$. Averaging the budget-localized atoms over all $k$-subsets $J \in \binom{[n]}{k}$,
+\[
+  \mathrm{base}_k \;:=\; \frac{1}{2\binom{n}{k}} \sum_{\card{J}=k} p_{\emptyset, J}(2 - e_1)
+  \;=\; \sum_{r=0}^{k+1} c_r e_r \;\in\; \SA_k^*(\U_{n,2}),
+\]
+where exact binomial counting gives $c_0 = 1$, $c_1 = -\frac{n+k}{2n} = -\frac{1+t}{2}$, and $c_2 = \frac{k}{n} = t$ (for $k \ge 1$; for $k=0$, $\mathrm{base}_0 = 1 - \tfrac{1}{2}e_1 = y_0$ directly). Adding $\sum_{r=3}^{k+1} (-c_r) e_r \in \SA_k^*(\U_{n,2})$ via~\eqref{eq:sa-annihilate} certifies $y_t \in \SA_k^*(\U_{n,2})$.
+For $k = n-1$ ($t = 1$, $\eta = 1$, $y_1 = y_Q^*$), the single atom $p_{\emptyset,[n]} = \sum_{r=0}^n (-1)^r e_r \in \SA_{n-1}^*(\U_{n,2})$ already has degree $n = k+1$ and low-order expansion $1 - e_1 + e_2 + \sum_{r=3}^n (-1)^r e_r$; canceling $r \ge 3$ via~\eqref{eq:sa-annihilate} certifies $y_Q^* \in \SA_{n-1}^*(\U_{n,2})$.
+Constraint (R2) is immediate: $y_t - (1 - e_1) = \frac{1-t}{2} e_1 + t e_2 \in \SA_k^*(\U_{n,2})$ (using $t=0$ when $k=0$).
+Finally, for every $t \in [0,1]$ and $i \in [n]$, a direct pair-counting identity gives
+\[
+  \eta_t - y_t - x_i
+  \;=\; \frac{1-t}{2}\,p_{\emptyset,\{i\}} + \frac{1-t}{2}\sum_{j \ne i} p_{\{j\},\emptyset}
+       + \frac{t}{2}\sum_{j \ne i} p_{\{j\},\{i\}} + \frac{t}{2}\sum_{j \ne i} p_{\{j\},\emptyset}(2 - e_1),
+\]
+which lies in $\SA_k^*(\U_{n,2})$ for all $k \ge 1$ (and for $k=0$ since $t=0$). Since $\frac{3n-k}{2n} > 1$ for $k \le n-2$, collapse occurs iff $k = n-1$.
+
+\medskip
+\noindent\textbf{Part (III): Exact $\Las_2$ barrier ($10/9$) for $n \ge 4$.}
+For the upper bound, set $y_{10/9} = 1 - \tfrac{8}{9} e_1 + \tfrac{8}{9} e_2$. Since $e_1^2 = e_1 + 2e_2$ in $\mathcal{A}_n$, we have
+\[
+  y_{10/9} = \frac{4}{9}\Bigl(e_1 - \frac{3}{2}\Bigr)^2 \in \Las_2^*(\U_{n,2}),
+  \qquad
+  y_{10/9} - (1 - e_1) = \frac{1}{9}\sum_i x_i^2 + \frac{8}{9}\sum_{i<j} (x_i x_j)^2 \in \Las_2^*(\U_{n,2}).
+\]
+Moreover, using the shared identity (valid for all $d \ge 2$):
+\begin{equation}\label{eq:r4-sos}
+  (e_1 - x_i) - e_2 \;=\; \frac{1}{2}(2 - e_1)\sum_{j \ne i} x_j^2 + \frac{1}{2}\sum_{j \ne i} \bigl((1 - x_i) x_j\bigr)^2 \;\in\; \Las_2^*(\U_{n,2}),
+\end{equation}
+we immediately certify $\frac{10}{9} - y_{10/9} - x_i = \frac{1}{9}(1 - x_i)^2 + \frac{8}{9}\bigl((e_1 - x_i) - e_2\bigr) \in \Las_2^*(\U_{n,2})$.
+
+For the dual lower bound over all (possibly non-symmetric) quadratic rules $y$, let $\tilde{\mu}_{3/2}$ be the $S_n$-symmetric Boolean falling-factorial pseudo-moment at $s = 3/2$~\cite{grig01,klm16}, whose degree-$r$ entry ($0 \le r \le 4$) is
+\begin{align*}
+  m_r \;=\; \frac{(3/2)_r}{(n)_r}: \qquad
+  & m_0 = 1,\qquad m_1 = \frac{3}{2n},\qquad m_2 = \frac{3}{4n(n-1)}, \\
+  & m_3 = -\frac{3}{8n(n-1)(n-2)},\qquad m_4 = \frac{9}{16n(n-1)(n-2)(n-3)}.
+\end{align*}
+To prove constructively that $M_2(\tilde{\mu}_{3/2}) \succeq 0$ for every $n \ge 4$, take any degree-$2$ polynomial $p(x) = c_0 + \sum_i c_{1,i} x_i + \tfrac{1}{2}\sum_{i \ne j} c_{2,ij} x_i x_j$ ($c_{2,ij}=c_{2,ji}$, $c_{2,ii}=0$). Define the degree vector $\deg_i := \sum_j c_{2,ij}$, the $7$ scalar invariants $u_1 = \sum_i c_{1,i}$, $S_1 = \sum_i c_{1,i}^2$, $u_2 = \tfrac{1}{2}\sum_i \deg_i$, $C_{12} = \sum_i c_{1,i}\deg_i$, $D_2 = \sum_i \deg_i^2$, $S_2 = \tfrac{1}{2}\sum_{i,j} c_{2,ij}^2$, and the Johnson-scheme centered projections $v_{1,i} = c_{1,i} - u_1/n$, $v_{2,i} = \deg_i - 2u_2/n$, and $w_{ij} = c_{2,ij} - \frac{v_{2,i}+v_{2,j}}{n-2} - \frac{2u_2}{n(n-1)}$ ($i \ne j$, $w_{ii} = 0$). Exact algebraic expansion yields the $3$-term SOS congruence identity
+\begin{align}\label{eq:7inv-sos}
+  \langle \tilde{\mu}_{3/2}, p^2 \rangle
+  &\;=\; \Bigl(c_0 + \frac{3}{2n}u_1 + \frac{3}{4n(n-1)}u_2\Bigr)^2
+       + \frac{3(2n-3)}{4n(n-1)}\sum_{i=1}^n \Bigl(v_{1,i} + \frac{v_{2,i}}{2(n-2)}\Bigr)^2 \nonumber\\
+  &\quad + \frac{3(2n-5)(2n-3)}{16n(n-1)(n-2)(n-3)}\cdot \frac{1}{2}\sum_{i,j=1}^n w_{ij}^2 \;\ge\; 0 \qquad (\forall n \ge 4).
+\end{align}
+For the budget localizing matrix $L_1((2-e_1)\tilde{\mu}_{3/2})$, the falling-factorial identity $(2-r)m_r - (n-r)m_{r+1} = \tfrac{1}{2}m_r$ holds identically for $r \in \{0,1,2\}$, giving $\langle \tilde{\mu}_{3/2}, (2-e_1)q^2 \rangle = \tfrac{1}{2}\langle \tilde{\mu}_{3/2}, q^2 \rangle \ge 0$ for all $\deg q \le 1$. Hence $\tilde{\mu}_{3/2} \in \Las_2^*(\U_{n,2})^\vee$.
+
+Now set $\mu_1 := \tfrac{8}{9}\tilde{\mu}_{3/2}$, $\mu_2 := \tfrac{1}{9}\delta_0$, and $\mu_4^{(i)} := \tfrac{2}{3}\delta_{e_i} + \frac{1}{3(n-1)}\sum_{j \ne i} \delta_{e_i + e_j} \in \Las_2^*(\U_{n,2})^\vee$, with average $\bar{\mu}_4 = \tfrac{1}{n}\sum_{i=1}^n \mu_4^{(i)}$. Direct inspection verifies exact degree-$\le 2$ moment matching:
+at $\card{S}=0$, $\tfrac{8}{9}\cdot 1 + \tfrac{1}{9} = 1 = \bar{\mu}_4(\emptyset)$;
+at $\card{S}=1$, $\tfrac{8}{9}\cdot\tfrac{3}{2n} = \tfrac{4}{3n} = \bar{\mu}_4(\{a\})$;
+at $\card{S}=2$, $\tfrac{8}{9}\cdot\tfrac{3}{4n(n-1)} = \tfrac{2}{3n(n-1)} = \bar{\mu}_4(\{a,b\})$.
+Because $\deg(y) \le 2$, $\langle \mu_1 + \mu_2 - \bar{\mu}_4, y \rangle = 0$, while $\mu_4^{(i)}(\emptyset) = \mu_4^{(i)}(\{i\}) = 1$. Weak duality immediately delivers
+\[
+  0 \;\le\; \langle \mu_1, y \rangle + \langle \mu_2, y - 1 + e_1 \rangle + \frac{1}{n}\sum_{i=1}^n \langle \mu_4^{(i)}, \eta - y - x_i \rangle
+  \;=\; \eta - 1 - \frac{1}{9} \;=\; \eta - \frac{10}{9}.
+\]
+
+\medskip
+\noindent\textbf{Part (IV): Constant-rank $\Las_3$ collapse ($n \ge 3$).}
+Since every $\eta \in \E^{\Las_3,2}_{n,2}$ satisfies $\eta \ge 1$ by evaluating against $\delta_0$ and $\delta_{e_i}$, it suffices to certify $y_Q^* = 1 - e_1 + e_2$ in $\Las_3^*(\U_{n,2})$. Constraints (R2) and (R4$_i$) already lie in $\Las_2^*(\U_{n,2}) \subset \Las_3^*(\U_{n,2})$ via $e_2 = \sum_{\card{S}=2} x_S^2$ and~\eqref{eq:r4-sos}. For (R1), since $(e_1 - 1)^2 = 1 - e_1 + 2e_2$ in $\mathcal{A}_n$ and $(2 - e_1)(1 - e_1 + 2e_2) = 2 - 2e_1 + 2e_2 - 6e_3$, we obtain the explicit rational level-$3$ SOS certificate
+\begin{equation}\label{eq:las3-cert}
+  1 - e_1 + e_2 \;=\; \frac{1}{2}(2 - e_1)(e_1 - 1)^2 + 3\sum_{\card{S}=3} x_S^2 \;\in\; \Las_3^*(\U_{n,2}),
+\end{equation}
+completing the proof.
+\end{proof}
+
+\begin{remark}[Honest note on unrestricted-degree $\Las_2$]\label{rem:las2-deg4}
+Part~(III) locks the exact level-$2$ Lasserre optimum over \emph{quadratic} decision rules ($\deg y \le 2$). Numerical SDP experiments (not formalized in Lean) reveal a subtle additional phenomenon when $\deg(y)$ is raised to $4$ at fixed Lasserre level $d = 2$: for $n \in \{4, 5\}$, the quartic rule $y_5^* = 1 - e_1 + e_2 - 2e_3 + 2e_4$ achieves $V^{\Las_2}_{\deg \le 4} = 1$, whereas for $n \ge 6$ level-$2$ Lasserre \emph{still fails to collapse} ($V^{\Las_2}_{\deg \le 4} \approx 1.010901$ at $n=6$, $1.021054$ at $n=7$). Characterizing the closed-form unrestricted-degree $\Las_2$ value for $n \ge 6$ remains an open problem.
+\end{remark}
+
+\subsection{Exact rational Sherali--Adams frontier on OPR-14}\label{subsec:opr14}
+
+As a complementary frontier probe on mixed 0--1 two-stage robust selection under continuous budgeted uncertainty (problem OPR-14~\cite{ghw26}, with single group, quota $p = n$, nominal cost $c = 0$, and budget $\Gamma = 1$), the exact reformulation reduces to minimizing $\sum_{i=1}^n C_i x_i + \theta$ over $x \in \{0,1\}^n$ and $\theta \ge 0$ subject to $\theta \ge D_i(1 - x_i)$ for $i \in [n]$---isomorphic to a $0$--$1$ mixing set~\cite{gp01,dg10}. We constructed and verified exact rational (\texttt{fractions.Fraction}, exact constraint violation $0$) mixed 0--1 Sherali--Adams relaxations $\SA_k$ across both the canonical geometric family $D_i = n^{i-1}(n-1)^{n-i}$, $C_i = D_i - D_{i-1}$ ($D_0 = 0$, which attains the worst-case $\SA_0$ ratio approaching $e/(e-1)$) and non-geometric integer instances (\Cref{tab:opr14}, \Cref{fig:hierarchy}b).
+
+\begin{table}[htbp]
+\centering
+\caption{Exact-rational (\texttt{Fraction}, constraint violation $= 0$) mixed 0--1 Sherali--Adams values and integrality ratios $V / V^{\SA_k}$ on OPR-14 ($\Gamma = 1, p = n, c = 0$). The geometric family collapses prematurely at $k=3$ for $n=5$, whereas the integer witness $D=(1,2,3,5,10)$ proves strict rank $\ge n-1 = 4$.}
+\label{tab:opr14}
+\footnotesize
+\setlength{\tabcolsep}{5.5pt}
+\begin{tabular}{@{}lccrrrr@{}}
+\toprule
+Instance family & $n$ & Level $k$ & Exact $V$ & Exact rational $V^{\SA_k}$ & Exact ratio $V/V^{\SA_k}$ & Decimal \\
+\midrule
+Geometric, $D=(1,2)$ & 2 & $0$ & 2 & $3/2$ & $4/3$ & 1.3333 \\
+Geometric, $D=(1,2)$ & 2 & $1$ & 2 & $2$ & $1$ & 1.0000 \\
+\addlinespace[2pt]
+Geometric, $D=(4,6,9)$ & 3 & $0$ & 9 & $19/3$ & $27/19$ & 1.4211 \\
+Geometric, $D=(4,6,9)$ & 3 & $1$ & 9 & $105/13$ & $39/35$ & 1.1143 \\
+Geometric, $D=(4,6,9)$ & 3 & $2$ & 9 & $9$ & $1$ & 1.0000 \\
+\addlinespace[2pt]
+Geometric ($n=4$) & 4 & $0$ & 64 & $175/4$ & $256/175$ & 1.4629 \\
+Geometric ($n=4$) & 4 & $1$ & 64 & $25024/445$ & $445/391$ & 1.1381 \\
+Geometric ($n=4$) & 4 & $2$ & 64 & $6248/101$ & $808/781$ & 1.0346 \\
+Geometric ($n=4$) & 4 & $3$ & 64 & $64$ & $1$ & 1.0000 \\
+\addlinespace[2pt]
+Geometric ($n=5$) & 5 & $0$ & 625 & $2101/5$ & $3125/2101$ & 1.4874 \\
+Geometric ($n=5$) & 5 & $1$ & 625 & $28884125/53741$ & $268705/231073$ & 1.1629 \\
+Geometric ($n=5$) & 5 & $2$ & 625 & $14825375/24847$ & $124235/118603$ & 1.0475 \\
+Geometric ($n=5$) & 5 & $3$ & 625 & $625$ & $1$ & 1.0000 \\
+\midrule
+Uniform, $D=(1,2,3)$ & 3 & $1$ & 3 & $8/3$ & $9/8$ & 1.1250 \\
+Integer, $D=(3,6,8,10)$ & 4 & $2$ & 10 & $164/17$ & $85/82$ & 1.0366 \\
+Integer, $D=(1,2,3,5,10)$ & 5 & $3$ & 10 & $823/83$ & $830/823$ & 1.0085 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two empirical insights emerge: first, the geometric worst-case $\SA_0$ family is \emph{not} worst-case for higher levels (it collapses early at $k=3 < n-1$ for $n=5$); second, non-geometric integer instances maintain strictly positive integrality gap at $k = n-2$ through $n=5$, supporting the conjecture that mixed 0--1 $\SA$ rank on OPR-14 is $\Omega(n)$ in general.
+
+% =============================================================================
+\section{Quadratic LDR Sparsity Breakdown under Cross-Period Budget Coupling}\label{sec:p6}
+% =============================================================================
+
+In multistage robust inventory control with box demand uncertainty, Lu and Sturt~\cite{ls25} established a striking sparsity theorem: there always exists an optimal linear decision rule with $O(T)$ nonzero recourse entries rather than the dense $\binom{T}{2}$ causal lower triangle. Does linear sparsity survive when a single global cross-period budget couples demand shocks across time?
+
+Consider the $T$-horizon durable inventory model (\texttt{AroProofs.P6}) with strictly positive ordering cost $c$ and holding cost $h$ ($0 < h < c$), shared demand budget $\Gamma = 2$ over $z \in \mathrm{Adm}(T,2) := \{z : \forall i < T,\; 0 \le z_i \le 1,\; D_T(z) \le 2\}$ where $D_n(z) := \sum_{i=0}^{n-1} z_i$. A strictly causal linear decision rule specifies cumulative production $X_n(z) = \sum_{i=0}^{n-1}\bigl(a_i + \sum_{k=0}^{i-1} A_{i,k} z_k\bigr)$ (with $X_0 = 0$) subject to nonnegative orders ($X_i(z) \le X_{i+1}(z)$) and cumulative demand coverage ($X_{i+1}(z) \ge D_{i+1}(z)$ for all $i < T$), incurring total cost $J(X,z) = c X_T(z) + h \sum_{i=0}^{T-1}(X_{i+1}(z) - D_{i+1}(z))$. Let $\supp(A) := \{(i,k) : 0 \le k < i < T,\; A_{i,k} \ne 0\}$.
+
+\begin{theorem}[Exact Dense LDR Value and Quadratic $\Omega(T^2)$ Sparsity Breakdown]\label{thm:p6}
+For every horizon $T \ge 3$ and every $0 < h < c$:
+\begin{enumerate}[label=\textup{(\Roman*)}]
+  \item \textbf{Exact dense LDR value.} The optimal worst-case cost over all strictly causal dense LDRs is attained and equals
+  \begin{equation}\label{eq:p6-value}
+    V^{\mathrm{dense}}_{\LDR}(T,2) \;=\; 2c + h(T-1) + \frac{h(c-h)(T-3)}{c + h(T-1)}.
+  \end{equation}
+  \item \textbf{Strict three-way separation ($T \ge 4$).} Writing $V^*_{\mathrm{adapt}}(T,2) := \inf \E^{\mathrm{all}}(T,2)$ ($= 2c + h(T-1)$ by \texttt{AroProofs.P6.adaptive\_value}) and $V_{\mathrm{lag}}(T,2) := 3c + h(T-2)$ (attained by the $(T-1)$-sparse one-step lag rule in \texttt{AroProofs.P6.sparse\_bracket}), we have
+  \[
+    V^*_{\mathrm{adapt}}(T,2) \;<\; V^{\mathrm{dense}}_{\LDR}(T,2) \;<\; V_{\mathrm{lag}}(T,2).
+  \]
+  \item \textbf{Quadratic minimum support.} Define $s_{\min}(T) := \binom{T}{2}$ for $T \in \{3,4\}$ and $s_{\min}(T) := \binom{T}{2} - 2$ for $T \ge 5$. \emph{Every} feasible LDR $(a, A)$ attaining worst-case cost $\le V^{\mathrm{dense}}_{\LDR}(T,2)$ satisfies
+  \begin{equation}\label{eq:p6-support}
+    \card{\supp(A)} \;\ge\; s_{\min}(T) \;=\; \Theta(T^2).
+  \end{equation}
+  \item \textbf{Sharpness.} There exists an explicit feasible LDR $(a^*, A^*)$ attaining worst-case cost $V^{\mathrm{dense}}_{\LDR}(T,2)$ with $\card{\supp(A^*)} = s_{\min}(T)$ exactly.
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig2_p6_sparsity_and_cost.pdf}
+  \caption{\textbf{(a)} Excess worst-case cost over $V^*_{\mathrm{adapt}}(T,2)$ at $c=2, h=1$: dense LDR strictly separates from both $V^*_{\mathrm{adapt}}$ and the $(T-1)$-sparse lag rule for all $T \ge 4$, while the lag penalty decays as $O(1/T)$. \textbf{(b)} Exact minimum optimal LDR support cardinality $s_{\min}(T) = \binom{T}{2}-2$ ($T \ge 5$) versus linear box/terminal-buffer sparsity $2T-3$ and lag sparsity $T-1$.}
+  \label{fig:p6}
+\end{figure}
+
+\paragraph{Proof mechanism and honest practical caveats.}
+The exact formula~\eqref{eq:p6-value} arises from matching an explicit telescoping primal LDR (\texttt{teleA}, \texttt{teleSlope} in \texttt{Solution/\allowbreak PrimalPolicy.lean}) defined via the rational parameter sequence
+\[
+  r(d) \;:=\; \frac{(c - h)(c + 2h)}{(c + d h)\bigl(c + (d + 1) h\bigr)} \qquad (1 \le d \le T - 2)
+\]
+against a parametric family of exact dual certificates (\texttt{Degree\allowbreak One\allowbreak Two\allowbreak Graph} in \texttt{Solution/\allowbreak Dual\allowbreak Certificate.lean}) supported on the zero vector, single-unit impulses, and pairs of impulses $(e_s + e_t)$ across $0 \le s < t < T$. Complementary slackness across all valid degree-$(1,1,2,\dots,2)$ dual graphs forces every strictly lower-triangular entry $A_{t,s}$ (except at most two slack boundary positions for $T \ge 5$, where exact cancellation permits two zeros) to be strictly nonzero.
+
+Two caveats are essential for an honest interpretation of \Cref{thm:p6}:
+\begin{itemize}
+  \item \emph{Zero-baseline boundary sensitivity:} The quadratic breakdown holds at zero lower demand bound ($\underline{z} = 0$). As already shown in \texttt{AroProofs.P6.terminal\_buffer\_exact}, adding a sufficiently large terminal baseline demand restores an exact $(2T-3)$-sparse optimal LDR.
+  \item \emph{Exact vs.\ $\epsilon$-approximate sparsity:} While \emph{exact} optimality demands $\binom{T}{2}-2$ nonzeros, the excess cost of the $(T-1)$-sparse lag rule over dense LDR is
+  \[
+    V_{\mathrm{lag}}(T,2) - V^{\mathrm{dense}}_{\LDR}(T,2)
+    \;=\; (c - h)\,\frac{c + 2h}{c + h(T-1)},
+  \]
+  which is $O(1/T)$ when $T \gg c/h$ (though it approaches the full $c - h$ gap whenever $c/h \gg T$, i.e., high ordering-to-holding cost ratio). Thus \Cref{thm:p6} refutes universal \emph{exact} linear sparsity under budget coupling, while highlighting an interesting open question regarding $\epsilon$-approximate sparsity.
+\end{itemize}
+
+% =============================================================================
+\section{Three-Stage Causal Local Affine Gluing vs.\ Tetrahedron Collapse}\label{sec:p5}
+% =============================================================================
+
+In two-stage fixed-recourse ARO, affine decision rules are globally exact whenever the uncertainty set $U$ is a simplex~\cite{bg12,zhs18}. Recently, Dai and Ho~\cite{dh26} proved that even on general non-simplicial \emph{simple} polytopes, two-stage fixed-recourse feasibility always implies \emph{local} affine feasibility on an $\varepsilon$-neighborhood of every vertex. In three-stage ARO, the uncertainty decomposes causally as $(\xi_1, \xi_2) \in U \subset \R^{d_1} \times \R^{d_2}$, where the stage-$1$ action $u_1(\xi_1)$ must be non-anticipative (independent of $\xi_2$) while the stage-$2$ action $u_2(\xi_1, \xi_2)$ sees both stages.
+
+Does vertex simplicity---or even global simpliciality of $U$---preserve local causal affine feasibility in three stages? \Cref{thm:p5} resolves this with a sharp dichotomy between \emph{multi-shear fiber-simplicial gluing} (positive) and \emph{apex collapse on a $3$-simplex} (negative).
+
+\begin{theorem}[Multi-Shear Fiber Gluing vs.\ Tetrahedron Causal Collapse]\label{thm:p5}
+Consider a three-stage fixed-recourse system $P$ over $U \subset \R^{d_1} \times \R^{d_2}$.
+\begin{enumerate}[label=\textup{(\Roman*)}]
+  \item \textbf{Multi-shear fiber-simplicial gluing.} Let $\Delta_{d_1,d_2} := \{(s_1, s_2) \ge 0 : \sum s_1 + \sum s_2 \le 1\}$ be the joint corner simplex, let $v_0 \in \R^{d_1}$, let $M_1 \in \mathrm{GL}(\R^{d_1})$, and let $\{(w_0(\alpha), G(\alpha), M_2(\alpha))\}_{\alpha \in \iota}$ be an arbitrary indexed family of fiber basepoints, linear fiber shears $G(\alpha) : \R^{d_1} \to \R^{d_2}$, and invertible stage-$2$ frames $M_2(\alpha) \in \mathrm{GL}(\R^{d_2})$ such that
+  \[
+    \bigl(v_0 + M_1 s_1,\; w_0(\alpha) + G(\alpha) s_1 + M_2(\alpha) s_2\bigr) \in U \qquad \forall \alpha \in \iota,\; \forall (s_1, s_2) \in \Delta_{d_1,d_2}.
+  \]
+  If $P$ is globally causally feasible on $U$, then there exists a \emph{single shared} non-anticipative affine stage-$1$ policy $u_1(\xi_1) = a_1 + A_1 \xi_1$ that glues simultaneously with affine stage-$2$ policies $u_2^{(\alpha)}(\xi_1, \xi_2) = a_2(\alpha) + A_{21}(\alpha)\xi_1 + A_{22}(\alpha)\xi_2$ across every chart $\alpha \in \iota$.
+  \item \textbf{Joint standard simplex corollary.} On $U = \Delta_{d_1,d_2}$, global causal feasibility implies simultaneous causal fiber local affine feasibility across all $d_2 + 1$ vertices of the fiber over $v_0 = 0$ at radius $1$.
+  \item \textbf{Sharp tetrahedron causal collapse.} Define the $3$-dimensional tetrahedron
+  \begin{equation}\label{eq:tetrahedron}
+    T_3 \;:=\; \bigl\{(x, t; w) \in \R^2 \times \R^1 : x - t + w \le 0,\;\; -x - t + w \le 0,\;\; w \ge 0,\;\; t \le 1\bigr\}.
+  \end{equation}
+  Then: (a)~$T_3$ is linearly isomorphic to the standard $3$-simplex $\Delta_3$ (hence affinely isomorphic to $\Delta_3$, simple, and two-stage globally ADR-exact~\cite{bg12,zhs18}); (b)~its stage-$1$ projection $\pi_1(T_3) = \{(x,t) : |x| \le t \le 1\}$ is linearly isomorphic to $\Delta_2$ sending $0 \mapsto 0$ (so the apex $(0,0)$ is simple); (c)~the fiber over $(0,0)$ is the singleton $\{(0,0;0)\}$; yet (d)~there exists a globally causally feasible three-stage fixed-recourse system $P$ ($k = 3$ constraints) on $T_3$ that is locally causally affine feasible on radius $1/2$ around both base vertices $((1,1),0)$ and $((-1,1),0)$, yet admits \emph{no} causal affine stage-$1$ policy on \emph{any} $\varepsilon$-ball around $(0,0)$ ($\forall \varepsilon > 0$).
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig3_p5_tetrahedron_geometry.pdf}
+  \caption{\textbf{(a)} The affinely embedded $3$-simplex $T_3 \subset \R^2 \times \R^1$ from~\eqref{eq:tetrahedron}: its fiber over $(0,1)$ is the full segment $w \in [0,1]$, whereas the fiber over the apex $(0,0)$ collapses to the singleton $w=0$. \textbf{(b)} Stage-$1$ projection $\pi_1(T_3) \simeq \Delta_2$: the system forces $u_1(x,|x|) = |x|$ along the two base ridges, creating an apex kink unrepresentable by any affine rule on any $\varepsilon$-ball around $(0,0)$, even though radius-$1/2$ local affine rules exist at $v_1$ and $v_2$.}
+  \label{fig:p5}
+\end{figure}
+
+\paragraph{Geometric mechanism.}
+The verified $3$-constraint witness system $P$ (\texttt{tetraCollapseProblem} in \texttt{Solution/\allowbreak TetrahedronCollapse.lean}, with $d_1=2, d_2=1, m_1=1, m_2=1, k=3$ and $B_2 = 0$) constrains the scalar stage-$1$ action $u_1 \in \R$ directly via $u_1 \ge x$, $u_1 \ge -x$, and $u_1 + w \le t$ (leaving $u_2 \in \R$ unconstrained). Global causal feasibility holds via the nonlinear stage-$1$ rule $u_1(x,t) = |x|$ and $u_2(x,t,w) = 0$ (since $|x| + w \le t$ on $T_3$). At any point along the two base edges $w=0, t=|x|$, the inequalities squeeze $u_1(x,|x|) \in [|x|, t - 0] = \{|x|\}$, uniquely pinning $u_1(x,x) = x$ and $u_1(-x,x) = x$ for every $x \in (0,\varepsilon)$. No affine function $a + b x + c t$ can simultaneously satisfy $a + (b+c)x = x$, $a + (-b+c)x = x$, and $a \le 0$ without forcing $b=0, c=1, a=0$, which gives $u_1(0,t) = t$ and violates $u_1 + w \le t$ on the lifted ridge $(0, t; t) \in T_3$ (where $u_1(0,t) + t = 2t > t$). Geometrically, the collapse occurs precisely because the vertical fiber dimension drops from $1$ to $0$ at $(0,0)$, violating the invertible stage-$2$ frame hypothesis $M_2(\alpha) \in \mathrm{GL}(\R^{d_2})$ of Part~(I). Notice also that Part~(II) is a direct barycentric-simplex corollary of Part~(I) and is reported as such rather than as an independent result.
+
+% =============================================================================
+\section{Causal Lifting Collapse and Multistage Quantifier Gaps}\label{sec:p7o8}
+% =============================================================================
+
+\subsection{Order-\texorpdfstring{$(d-1)$}{(d-1)} junta stagnation vs.\ rank-\texorpdfstring{$1$}{1} full-support collapse}
+
+Lifted decision rules~\cite{kwg11,gwk15,gtw20} approximate nonlinear recourse $y(\xi)$ on $[-1,1]^d$ by piecewise-affine functions of linear projections $g_a^\top \xi$ with $k$ breakpoints each. Coordinate-wise (axial) liftings use $1$-sparse projections $g_a = e_a$, while general oblique dictionaries may use full-support directions. On the $d$-dimensional rank-$1$ single-closure guaranteed-control system \texttt{bridgeRank1Data d} ($A=E=H=I_d$, $B=(1,\dots,1)^\top$, $x_0=0$, $u_0, u_1 \in [-1,1]$, $w_0, w_1 \in [-1,1]^d$, terminal bounds $0 \le x_2 \le 4$, cost $c^\top x_2 = \sum_{i=1}^d x_{2,i}$), \Cref{thm:p7-parity} proves a stark separation between $(d-1)$-sparse dictionaries and a single full-support generator.
+
+\begin{theorem}[Order-$(d-1)$ Stagnation vs.\ Rank-$1$ Full-Support Collapse]\label{thm:p7-parity}
+For every dimension $d \ge 2$, on \texttt{bridgeRank1Data d}:
+\begin{enumerate}[label=\textup{(\Roman*)}]
+  \item The exact closed-loop ARO/OGU optimal value is $V^*_{\ARO} = V^*_{\mathrm{OGU}} = 4d - 2$ (with $4d - 2 \in \E_{\ARO}$ attained), while the open-loop value is $V(\emptyset) = 4d$ (attained).
+  \item \textbf{Infinite-rank $(d-1)$-junta barrier.} Every policy whose stage-$2$ action is a finite sum of arbitrary (even nonlinear or discontinuous) functions each independent of at least one coordinate---and in particular every causal lifting dictionary whose generator directions are $(d-1)$-sparse, for \emph{arbitrarily many} directions $r \in \N$ and \emph{arbitrarily many} knots $k \in \N$---is trapped at $\eta \ge 4d = V(\emptyset)$, leaving an unclosed gap $2 > 0$.
+  \item \textbf{Rank-$1$, $1$-knot collapse.} Adding the single full-support direction $g(x) = \sum_{i=1}^d x_i$ with $k = 1$ knot at $t = d - 2$ drops the lifted infimum from $4d$ ($k=0$) to exact $4d - 2 = V^*_{\ARO}$ (attained on $[-1,1]^d$).
+\end{enumerate}
+\end{theorem}
+
+The barrier follows from evaluating the discrete $d$-th order finite difference (Boolean hypercube parity averaging) over $\{-1,1\}^d$: every $(d-1)$-junta annihilates the alternating parity functional, whereas the feasibility constraints at the all-ones vertex $(1,\dots,1)$ and its neighbors require a nonzero parity component that the single continuous hinge $\max(0, \sum_i x_i - (d-2))$ supplies (reducing lifting feature count from $d!$ Kuhn simplices to $d + 1$ features).
+
+\begin{benchmark}[Optimal-knot $1/(k+1)^2$ convergence rate on $y(\xi) \ge \xi^2$]\label{bench:parabola}
+On the scalar parabolic epigraph problem $y(\xi) \ge \xi^2$, $\mathrm{cost}(\xi,y) = y(\xi) - \xi^2$ over $\xi \in [-1,1]$ ($V^* = 0$), every $1$-generator $k$-knot dictionary $G \in \texttt{Dictionary 1 1}$ (arbitrary direction and knot placement) satisfies $\eta \ge 1/(k+1)^2$, and the uniform $k$-knot dictionary attains $\inf \E = 1/(k+1)^2$ for every $k \in \N$.
+\end{benchmark}
+
+\begin{remark}[Honest classification of \Cref{bench:parabola}]
+Although formally verified inside our Lean~4 \texttt{P7GeneratorHierarchy} framework to calibrate the lifting interface, the $1/(k+1)^2$ optimal-knot rate for upper piecewise-linear approximation of $x^2$ on $[-1,1]$ is a classical textbook fact in constructive approximation theory~\cite{dl93} and univariate piecewise-linear lifting~\cite{gwk15}. We classify it explicitly as a \emph{formalized calibration benchmark}, not an original discovery.
+\end{remark}
+
+\subsection{Multistage higher-dimensional weighted-\texorpdfstring{$\ell_1$}{l1} quantifier-gap law}
+
+In the Minsk formulation of multiply closable optimal guaranteed control~\cite{a4}, a central question is quantifying the strict gap between the causal single-closure minimax value $V(\{r\})$ and the prefix-clairvoyant maximin relaxation $V^{\mathrm{pre}}_{\mathrm{mm}}$ where the prefix disturbance block $w^{\mathrm{pre}}$ is revealed prior to prefix controls. For diagonal $n$-dimensional multistage dynamics $x_{t+1,i} = \lambda_i x_{t,i} + u_{t,i} + w_{t,i}$ over prefix length $r$ and suffix length $q$, box bounds $|u_{t,i}| \le u^{\mathrm{pre}}_i$ ($t < r$), $|u_{t,i}| \le u^{\mathrm{suf}}_i$ ($t \ge r$), $|w_{t,i}| \le \rho_i$, and weighted-$\ell_1$ terminal cost $\sum_{i=1}^n \alpha_i |x_{r+q,i}|$ ($\alpha_i \ge 0$), define the propagated modal quantities:
+\[
+  X_i := \lambda_i^{r+q} x_{0,i},\quad
+  P_i := G^{\mathrm{pre}}_i u^{\mathrm{pre}}_i,\quad
+  R_i := G^{\mathrm{pre}}_i \rho_i,\quad
+  S_i := G^{\mathrm{suf}}_i u^{\mathrm{suf}}_i,\quad
+  F_i := G^{\mathrm{suf}}_i \rho_i,
+\]
+where $G^{\mathrm{pre}}_i = \sum_{t=0}^{r-1} |\lambda_i|^{r+q-1-t}$ and $G^{\mathrm{suf}}_i = \sum_{t=0}^{q-1} |\lambda_i|^{q-1-t}$.
+
+\begin{theorem}[Exact Four-Level Epigraph Infima and Prefix Quantifier-Gap Law]\label{thm:o8}
+For all $n, r, q \in \N$, arbitrary $\lambda, x_0 \in \R^n$, and nonnegative $\alpha, u^{\mathrm{pre}}, u^{\mathrm{suf}}, \rho \in \R_{\ge 0}^n$:
+\begin{align*}
+  V(\emptyset) &= \sum_{i=1}^n \alpha_i\bigl((|X_i| - P_i - S_i)_+ + R_i + F_i\bigr), &
+  V(\{r\}) &= \sum_{i=1}^n \alpha_i\bigl(((|X_i| - P_i)_+ + R_i - S_i)_+ + F_i\bigr), \\
+  V^{\mathrm{pre}}_{\mathrm{mm}} &= \sum_{i=1}^n \alpha_i\bigl((|X_i| + R_i - P_i - S_i)_+ + F_i\bigr), &
+  V^{\mathrm{full}}_{\mathrm{mm}} &= \sum_{i=1}^n \alpha_i\bigl(|X_i| + R_i + F_i - P_i - S_i\bigr)_+.
+\end{align*}
+Consequently, the exact prefix quantifier gap equals
+\begin{equation}\label{eq:o8-gap}
+  V(\{r\}) - V^{\mathrm{pre}}_{\mathrm{mm}}
+  \;=\; \sum_{i=1}^n \alpha_i \min\bigl((R_i - S_i)_+,\; (P_i - |X_i|)_+\bigr),
+\end{equation}
+and $V(\{r\}) = V^{\mathrm{pre}}_{\mathrm{mm}}$ holds \emph{if and only if} every active mode ($\alpha_i > 0$) satisfies either suffix coverage ($R_i \le S_i$) or initial-drift prefix saturation ($P_i \le |X_i|$).
+\end{theorem}
+
+\noindent\emph{Scope boundary.} \Cref{thm:o8} resolves the higher-dimensional multistage quantifier-gap characterization cleanly for \emph{coordinate-decoupled (diagonal)} modal systems; extending~\eqref{eq:o8-gap} to coupled non-diagonal $(A, B, E)$ matrices remains open.
+
+% =============================================================================
+\section{Switched-Linear Dynamic Regret and the Markov Phase Transition}\label{sec:regret}
+% =============================================================================
+
+Consider the finite-horizon switched scalar linear system
+\begin{equation}\label{eq:switched-sys}
+  x_0 = 0, \qquad x_{t+1} = a_t x_t + u_t + w_t \quad (t = 0, \dots, T-1),
+\end{equation}
+with arbitrary known mode-switching sequence $a = (a_0, \dots, a_{T-1}) \in \R^T$ and quadratic control-plus-terminal cost $J(u, w) := \sum_{t=0}^{T-1} u_t^2 + q x_T^2$ ($q > 0$). Let $J^*(w) := \inf_{u \in \R^T} J(u, w)$ be the offline clairvoyant optimal cost. A strictly causal controller $\pi$ (where $u_t = \pi(w)_t$ depends only on $w_0, \dots, w_{t-1}$) achieves worst-case dynamic regret $\gamma$ iff $J(\pi(w), w) - J^*(w) \le \gamma \sum_{t=0}^{T-1} w_t^2$ for all $w \in \R^T$.
+
+Define the backward mode-propagation gains $\alpha_t := \prod_{s=t+1}^{T-1} a_s$ (with $\alpha_{T-1}=1$) and the cumulative prefix, suffix, and total gain energies
+\[
+  P_t := \sum_{i=0}^{t} \alpha_i^2, \qquad
+  S_k := \sum_{i=k}^{T-1} \alpha_i^2 \;\;(S_T := 0), \qquad
+  A_T := \sum_{i=0}^{T-1} \alpha_i^2.
+\]
+
+\begin{theorem}[Exact Minimax Dynamic Regret, Rational SOS Certificate, and Markov Phase Boundary]\label{thm:regret}
+For every horizon $T \ge 1$, mode sequence $a \in \R^T$, and terminal weight $q > 0$:
+\begin{enumerate}[label=\textup{(\Roman*)}]
+  \item \textbf{Clairvoyant benchmark and universal nonlinear causal lower bound.}
+  For all $w \in \R^T$, $J^*(w) = \frac{q}{1 + q A_T}\bigl(\sum_{t=0}^{T-1} \alpha_t w_t\bigr)^2$ (attained). Every strictly causal policy $\pi$---even arbitrarily nonlinear and full-history---has worst-case dynamic regret at least
+  \begin{equation}\label{eq:gamma-star}
+    \gamma^*(T, a, q) \;:=\; \max_{0 \le t < T} \frac{q^2 P_t S_t}{(1 + q A_T)(1 + q S_{t+1})}.
+  \end{equation}
+  \item \textbf{Constructive strictly causal linear controller and explicit $T$-term SOS certificate.}
+  There exist a strictly causal linear controller $\pi^* : \R^T \to \R^T$, nonnegative SOS weights $c_t \ge 0$ with $c_{t^*} = 0$ for some $t^* \in \{0,\dots,T-1\}$, and linear forms $L_t : \R^T \to \R$ such that for every $w \in \R^T$,
+  \begin{equation}\label{eq:sos-cert}
+    \gamma^*(T, a, q) \sum_{t=0}^{T-1} w_t^2 - \bigl(J(\pi^*(w), w) - J^*(w)\bigr) \;=\; \sum_{t=0}^{T-1} c_t\, \bigl(L_t(w)\bigr)^2 \;\ge\; 0.
+  \end{equation}
+  (In our constructive proof \texttt{Solution/\allowbreak RiccatiSOS.lean}, $\pi^*$ is realized explicitly by a $2$-state recursion, the weights $c_t$ are explicit rational functions of $(a, q)$, and $t^*$ is a bottleneck stage attaining~\eqref{eq:gamma-star}.)
+  \item \textbf{Exact two-threshold phase diagram and non-Markovian memory transition ($a \equiv 1$).}
+  For the unit-gain integrator $a_t \equiv 1$ at every $T \ge 1$ and $q > 0$:
+  \begin{itemize}
+    \item \emph{Terminal-vs-interior bottleneck:} $\gamma^*(T, 1, q) = \frac{q^2 T}{1 + q T} \iff q \ge \frac{T-2}{T}$.
+    \item \emph{Exact linear Markov phase boundary:} Throughout the terminal-bottleneck regime $q \ge \frac{T-2}{T}$, a memoryless Markov linear state-feedback controller $u_t = -f_t x_t$ attains $\gamma^*(T, 1, q)$ \emph{if and only if}
+    \begin{equation}\label{eq:markov-iff}
+      (T - 1)^2 \;\le\; 1 + q T \qquad \bigl(\text{equivalently } q \ge T - 2 \text{ for all } T \ge 1\bigr).
+    \end{equation}
+    In particular, for every $T \ge 3$ and $\frac{T-2}{T} \le q < T - 2$, every memoryless linear state-feedback law $u_t = -f_t x_t$ suffers a strictly higher worst-case dynamic regret than the $2$-state causal controller $\pi^*$.
+  \end{itemize}
+  \item \textbf{$T=2$ switched-mode bifurcation and strict $H_2$/LQR separation.}
+  For $T = 2$ and arbitrary $a \in \R^2$, $\gamma^*(2,a,q) = \frac{q^2(a_1^2+1)}{1+q(a_1^2+1)}\max\bigl(1, \frac{a_1^2}{1+q}\bigr)$ (bifurcating sharply at $|a_1| = \sqrt{1+q}$), and whenever $a_1 \ne 0$ the certainty-equivalent $H_2$/LQR controller $u_0 = 0$, $u_1 = -\frac{q}{1+q} a_1 w_0$ has strictly larger worst-case dynamic regret than $\gamma^*(2,a,q)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig4_regret_phase_diagram.pdf}
+  \caption{\textbf{(a)} Exact two-threshold phase diagram in the $(T,q)$ plane for $a \equiv 1$: interior bottleneck ($q < (T-2)/T$), non-Markovian gap window ($(T-2)/T \le q < T-2$) where $2$-state dynamic memory strictly beats all memoryless linear state-feedback laws $u_t = -f_t x_t$, and Markov-exact regime ($q \ge T-2$). \textbf{(b)} Switched-mode $T=2$ dynamic-regret bifurcation at $|a_1|=\sqrt{1+q}$ ($q=1$) showing strict separation from certainty-equivalent $H_2$/LQR for all $a_1 \ne 0$.}
+  \label{fig:regret}
+\end{figure}
+
+\paragraph{Positioning relative to Goel--Hassibi~\cite{gh23} and scope.}
+Goel and Hassibi~\cite{gh23} and Sabag et al.~\cite{sglh21} showed in general multivariable linear-quadratic control that regret-optimal controllers are linear, dynamic (requiring a $2n$-dimensional state realization via Riccati/Nehari factorization), and strictly outperform $H_2$/LQR; we therefore do \emph{not} claim the existence of a linear dynamic controller or LQR suboptimality as original in isolation. What \Cref{thm:regret} contributes beyond numerical Riccati/SDP bisection is: (i)~the exact analytic formula~\eqref{eq:gamma-star} with universal nonlinear lower bound and rational $T$-term SOS certificate~\eqref{eq:sos-cert}, and (ii)~the sharp necessary-and-sufficient linear Markov phase boundary~\eqref{eq:markov-iff} mapping the exact parameter window $(T-2)/T \le q < T-2$ where memoryless linear state feedback fails. Its primary limitation is reliance on scalar state ($n=1$), purely terminal state penalty ($Q_0 = \dots = Q_{T-1} = 0$, which makes the clairvoyant cost matrix rank-$1$), and linear memoryless state feedback in~\eqref{eq:markov-iff}.
+
+% =============================================================================
+\section{Related Work, Prior-Art Audit, and Open Problems}\label{sec:related}
+% =============================================================================
+
+\subsection{Brutally honest prior-art audit}
+
+\Cref{tab:prior-art} summarizes our audit of all five formal discoveries against the principal comparator papers in robust optimization, lift-and-project hierarchies, and online control.
+
+\begin{table}[htbp]
+\centering
+\caption{Prior-art audit separating genuinely original advances from known special cases, literature overlaps, and explicit scope limitations across all five verified results.}
+\label{tab:prior-art}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}
+  >{\raggedright\arraybackslash}p{2.35cm}
+  >{\raggedright\arraybackslash}p{3.05cm}
+  >{\raggedright\arraybackslash}X
+  >{\raggedright\arraybackslash}X@{}}
+\toprule
+Result & Primary Comparators & Genuine Original Contribution & Known Overlap / Explicit Limitation \\
+\midrule
+\Cref{thm:sa-las} ($\SA_k$ vs.\ $\Las_d$ on $\U_{n,2}$) &
+Grigoriev~\cite{grig01}, KLM~\cite{klm16}, Xu--Burer~\cite{xb18}, AJD~\cite{ajd21}, Zhen et al.~\cite{zrz22} &
+Exact $\Theta(n)$ vs.\ $O(1)$ ($n-1$ vs.\ $3$) collapse-rank separation on a feasible two-stage budgeted LP; closed forms $(3n-k)/(2n)$ and $10/9$ over non-symmetric rules; constructive $7$-invariant SOS PSD proof. &
+$s=3/2$ falling-factorial pseudo-moment technique originates in~\cite{grig01,klm16} (for infeasible equality knapsack); Pt.~(III) caps $\deg y \le 2$ (unrestricted $\deg y \le 4$ fails for $n \ge 6$ numerically, \Cref{rem:las2-deg4}). \\[4pt]
+
+\Cref{thm:p6} (Budget-coupled LDR sparsity) &
+Lu--Sturt~\cite{ls25}, Bertsimas--Iancu--Parrilo~\cite{bip10} &
+Exact dense LDR value + sharp $\binom{T}{2}-2$ quadratic support lower bound proving universal $O(T)$ box sparsity~\cite{ls25} breaks under a single budget $\Gamma = 2$. &
+Applies to \emph{exact} optimal LDRs at zero baseline ($\underline{z}=0$); large terminal buffer restores $(2T-3)$-sparsity; $(T-1)$-sparse lag loss is $O(1/T)$ when $T \gg c/h$. \\[4pt]
+
+\Cref{thm:p5} (3-stage local affine vs.\ collapse) &
+Bertsimas--Goyal~\cite{bg12}, ZHS~\cite{zhs18}, Dai--Ho~\cite{dh26} &
+Sharp $3$-stage simplex-to-simplex apex collapse ($T_3 \simeq \Delta_3$, $\pi_1(T_3) \simeq \Delta_2$) + multi-shear fiber gluing, proving 2-stage simplicial/simple exactness fails in 3 stages. &
+Pt.~(II) ($\Delta_{d_1+d_2}$) is a direct barycentric-simplex corollary of Pt.~(I), not an independent theorem. \\[4pt]
+
+Thms.~\ref{thm:p7-parity}, \ref{thm:o8}; Bench.~\ref{bench:parabola} (P7 / O8) &
+KWG~\cite{kwg11}, GWK~\cite{gwk15}, GTW~\cite{gtw20}, DeVore--Lorentz~\cite{dl93}, Dmitruk~\cite{a4} &
+Pt.~I: exact $(d-1)$-junta infinite-rank stagnation vs.\ $r=1, k=1$ collapse. Pt.~III: exact $n$-D 4-level infima and iff prefix quantifier-gap vanishing law. &
+\textbf{Pt.~II ($1/(k+1)^2$) is classical~\cite{dl93,gwk15}} (calibration benchmark only); Pt.~I builds on Boolean hypercube parity; Pt.~III covers diagonal modes only. \\[4pt]
+
+\Cref{thm:regret} (Switched dynamic regret) &
+Goel--Hassibi~\cite{gh23}, Sabag et al.~\cite{sglh21} &
+Closed-form $\gamma^*(T,a,q)$ + universal nonlinear lower bound + explicit $T$-term rational SOS certificate + exact iff Markov boundary $q \ge T-2$. &
+Linear dynamic controller existence ($2n$-state) and LQR suboptimality are already known in~\cite{gh23,sglh21}; closed form relies on scalar state ($n=1$) and terminal-only state cost ($Q_t=0$). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Limitations and open frontier problems}
+
+Four concrete open questions stand directly beyond our certified results:
+\begin{enumerate}
+  \item \textbf{Asymptotic $\SA_k$ rank on OPR-14 and unrestricted-degree $\Las_2$ on $(\mathrm{LP}_{n,2})$.}
+  While \Cref{tab:opr14} certifies exact mixed 0--1 $\SA_{n-2}$ gaps on OPR-14 through $n = 5$, proving an analytic $\Omega(n)$ Sherali--Adams rank lower bound for arbitrary $n$ on the $0$--$1$ mixing set formulation remains open. Likewise, characterizing the exact closed-form value of $V^{\Las_2}_{\deg \le 4}(\mathrm{LP}_{n,2})$ for $n \ge 6$ (\Cref{rem:las2-deg4}) is open.
+  \item \textbf{$\epsilon$-approximate LDR sparsity under budget coupling.}
+  \Cref{thm:p6} shows exact optimality requires $\Omega(T^2)$ support while a $(T-1)$-sparse lag rule achieves additive error $O(1/T)$ for fixed $c/h$. Whether a $o(T^2)$-sparse LDR achieves $O(\epsilon)$ error uniformly over all $c/h > 1$ remains open.
+  \item \textbf{Coupled non-diagonal multistage quantifier gaps.}
+  Extending \Cref{thm:o8} from diagonal modal dynamics to general coupled matrices $(A, B, E)$ requires characterizing when rotated zonotope prefix images interact non-separably with suffix control authority.
+  \item \textbf{Vector-state and running-cost Markov phase boundaries.}
+  Generalizing the exact iff Markov threshold $(T-1)^2 \le 1 + qT$ of \Cref{thm:regret} to systems with nonzero running state cost $Q_t \succ 0$ or state dimension $n \ge 2$ (where the clairvoyant operator has rank $> 1$) is a natural open problem connecting exact SOS certificates with the multivariable Riccati theory of~\cite{gh23}.
+\end{enumerate}
+
+% =============================================================================
+\section*{Reproducibility and Formal Artifacts}
+% =============================================================================
+
+All five Lean~4 specifications, modular proofs, and \texttt{bwrap-unshare-net} / \texttt{leanchecker} audit receipts reside under \texttt{research/\allowbreak v6/\allowbreak discoveries/\allowbreak track1/} in the repository (Lean~4.35.0-rc2). Each theorem in \Cref{tab:ledger} can be independently re-audited from scratch via \texttt{./bin/ar-v6 verify} without network access.
+
+{\small
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}

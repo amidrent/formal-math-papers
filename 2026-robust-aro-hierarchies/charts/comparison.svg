@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 282" width="600" height="282" role="img" aria-label="Budget two, dimension 8. Sherali–Adams reaches one at level 7 and quadratic Lasserre at three.">
+<title>Budget two, dimension 8. Sherali–Adams reaches one at level 7 and quadratic Lasserre at three.</title>
+<rect width="600" height="282" fill="#faf6ee"/>
+<g font-family="Lato, system-ui, sans-serif" font-size="19" style="font-variant-numeric:tabular-nums">
+<text style="paint-order:stroke;stroke:#faf6ee;stroke-width:4;stroke-linejoin:round" x="10" y="24" fill="#26201a" text-anchor="start" font-weight="700">Certified value</text>
+<text style="paint-order:stroke;stroke:#faf6ee;stroke-width:4;stroke-linejoin:round" x="585" y="24" fill="#5e5449" text-anchor="end" font-weight="400">Level  k or d   ·   n = 8</text>
+<path d="M55 238L568 238" fill="none" stroke="#d5cbb8" stroke-width="1" stroke-dasharray="none"/>
+<text style="paint-order:stroke;stroke:#faf6ee;stroke-width:4;stroke-linejoin:round" x="42" y="244" fill="#5e5449" text-anchor="end" font-weight="400">1</text>
+<path d="M55 147L568 147" fill="none" stroke="#d5cbb8" stroke-width="1" stroke-dasharray="none"/>
+<text style="paint-order:stroke;stroke:#faf6ee;stroke-width:4;stroke-linejoin:round" x="42" y="153" fill="#5e5449" text-anchor="end" font-weight="400">1.25</text>
+<path d="M55 56L568 56" fill="none" stroke="#d5cbb8" stroke-width="1" stroke-dasharray="none"/>
+<text style="paint-order:stroke;stroke:#faf6ee;stroke-width:4;stroke-linejoin:round" x="42" y="62" fill="#5e5449" text-anchor="end" font-weight="400">1.5</text>
+<text style="paint-order:stroke;stroke:#faf6ee;stroke-width:4;stroke-linejoin:round" x="55" y="267" fill="#5e5449" text-anchor="middle" font-weight="400">0</text>
+<text style="paint-order:stroke;stroke:#faf6ee;stroke-width:4;stroke-linejoin:round" x="128.29" y="267" fill="#5e5449" text-anchor="middle" font-weight="400">1</text>
+<text style="paint-order:stroke;stroke:#faf6ee;stroke-width:4;stroke-linejoin:round" x="201.57" y="267" fill="#5e5449" text-anchor="middle" font-weight="400">2</text>
+<text style="paint-order:stroke;stroke:#faf6ee;stroke-width:4;stroke-linejoin:round" x="274.86" y="267" fill="#5e5449" text-anchor="middle" font-weight="400">3</text>
+<text style="paint-order:stroke;stroke:#faf6ee;stroke-width:4;stroke-linejoin:round" x="348.14" y="267" fill="#5e5449" text-anchor="middle" font-weight="400">4</text>
+<text style="paint-order:stroke;stroke:#faf6ee;stroke-width:4;stroke-linejoin:round" x="421.43" y="267" fill="#5e5449" text-anchor="middle" font-weight="400">5</text>
+<text style="paint-order:stroke;stroke:#faf6ee;stroke-width:4;stroke-linejoin:round" x="494.71" y="267" fill="#5e5449" text-anchor="middle" font-weight="400">6</text>
+<text style="paint-order:stroke;stroke:#faf6ee;stroke-width:4;stroke-linejoin:round" x="568" y="267" fill="#5e5449" text-anchor="middle" font-weight="400">7</text>
+<polyline points="55,56 128.29,78.75 201.57,101.5 274.86,124.25 348.14,147 421.43,169.75 494.71,192.5 568,238" fill="none" stroke="#9d412b" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 5"/>
+<circle cx="55" cy="56" r="3.8" stroke="#9d412b" stroke-width="2.5" fill="#faf6ee"/>
+<circle cx="128.29" cy="78.75" r="3.8" stroke="#9d412b" stroke-width="2.5" fill="#faf6ee"/>
+<circle cx="201.57" cy="101.5" r="3.8" stroke="#9d412b" stroke-width="2.5" fill="#faf6ee"/>
+<circle cx="274.86" cy="124.25" r="3.8" stroke="#9d412b" stroke-width="2.5" fill="#faf6ee"/>
+<circle cx="348.14" cy="147" r="3.8" stroke="#9d412b" stroke-width="2.5" fill="#faf6ee"/>
+<circle cx="421.43" cy="169.75" r="3.8" stroke="#9d412b" stroke-width="2.5" fill="#faf6ee"/>
+<circle cx="494.71" cy="192.5" r="3.8" stroke="#9d412b" stroke-width="2.5" fill="#faf6ee"/>
+<circle cx="568" cy="238" r="3.8" stroke="#9d412b" stroke-width="2.5" fill="#faf6ee"/>
+<polyline points="201.57,197.56 274.86,238" fill="none" stroke="#1e4b7a" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<circle cx="201.57" cy="197.56" r="5" stroke="#1e4b7a" stroke-width="2.5" fill="#1e4b7a"/>
+<circle cx="274.86" cy="238" r="5" stroke="#1e4b7a" stroke-width="2.5" fill="#1e4b7a"/>
+<text style="paint-order:stroke;stroke:#faf6ee;stroke-width:4;stroke-linejoin:round" x="565" y="75" fill="#5e5449" text-anchor="end" font-weight="400">Affine  ·  3/2</text>
+<text style="paint-order:stroke;stroke:#faf6ee;stroke-width:4;stroke-linejoin:round" x="332" y="107" fill="#9d412b" text-anchor="middle" font-weight="700">Sherali–Adams</text>
+<path d="M336 114L319 134.95" fill="none" stroke="#9d412b" stroke-width="1" stroke-dasharray="none"/>
+<text style="paint-order:stroke;stroke:#faf6ee;stroke-width:4;stroke-linejoin:round" x="62" y="168" fill="#1e4b7a" text-anchor="start" font-weight="700">Lasserre</text>
+<path d="M119 174L196.57 194" fill="none" stroke="#1e4b7a" stroke-width="1" stroke-dasharray="none"/>
+<text style="paint-order:stroke;stroke:#faf6ee;stroke-width:4;stroke-linejoin:round" x="213.57" y="200.56" fill="#1e4b7a" text-anchor="start" font-weight="700">10/9</text>
+<text style="paint-order:stroke;stroke:#faf6ee;stroke-width:4;stroke-linejoin:round" x="394" y="225" fill="#315847" text-anchor="middle" font-weight="400">Adaptive  ·  1</text>
+</g></svg>

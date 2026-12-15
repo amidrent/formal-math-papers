@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 27Q12 -14 30 27Z' fill='%23315847'/%3E%3C/svg%3E">
+<title>Extragradient · Proof explorer</title>
+<style>
+:root{--paper:#faf6ee;--ink:#211c18;--soft:#5e5449;--line:#d5cbb8;--blue:#1e4b7a;--green:#315847;--rust:#9d412b;--well:#f2ece0;--display:"EB Garamond",Garamond,Georgia,serif;color:var(--ink);background:var(--paper);font:17px/1.5 Lato,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+body{max-width:1310px;padding:0 clamp(20px,5vw,74px) 36px;margin:auto}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3,.formula{font-family:var(--display);font-weight:400;line-height:1.05;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(2.65rem,6.1vw,5.2rem);margin:0 0 -.09em}
+h2{font-size:clamp(2rem,3vw,2.55rem)}
+h3{font-size:1.65rem}
+a{color:var(--blue);text-underline-offset:4px}
+button,input,summary,a{touch-action:manipulation;cursor:pointer;min-height:44px}
+button,summary,a{display:inline-flex;align-items:center;gap:.5em}
+button{border:0;background:transparent;color:var(--ink);font:inherit;padding:7px 12px;line-height:1.25;text-align:left}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+a:hover{color:var(--rust)}
+button:hover{background:var(--well)}
+button,a{transition:color .17s ease-out,background .17s ease-out,transform .17s ease-out}
+.primary{border-radius:4px;background:var(--green);color:var(--paper);padding:10px 17px;text-decoration:none;box-shadow:inset 0 1px #ffffff3d,inset 0 -1px #0002,0 2px 3px #241d1014}
+.primary:hover{background:#204435;color:#fff}
+.primary:active,button:active{transform:translateY(1px)}
+header,.mast,.links,.caption,.controls,footer,.verify,.stamp,.sourceHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:80px;border-bottom:1px solid var(--ink)}
+header,.caption,footer,.meta,summary,small,.stamp,.sourceHead,.controls,.nav{font-size:.91rem;color:var(--soft)}
+header a,footer a{color:inherit;text-decoration:none}
+.identity{font-weight:700;display:flex;align-items:center;gap:10px;color:var(--ink)}
+.identity svg{flex-shrink:0}
+.links{justify-content:flex-start;gap:26px;flex-wrap:wrap}
+.mast{padding:42px 0 40px;border-bottom:2px solid var(--ink);align-items:flex-end}
+.stamp{display:block;line-height:1.6;text-align:right}
+.papers,.focus,.study{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+article{padding:29px 0 34px;display:flex;flex-direction:column;align-items:flex-start}
+article:first-child{padding-right:clamp(16px,3vw,46px);border-right:1px solid var(--line)}
+article:last-child{padding-left:clamp(16px,3vw,46px)}
+.caption{justify-content:flex-start;margin-bottom:14px;gap:14px}
+.numeral{color:var(--rust);font:italic 1.5rem/1 var(--display)}
+article p{margin:13px 0 19px;line-height:1.5;color:var(--soft);max-width:59ch}
+article img{display:block;margin-top:auto;width:100%;height:auto}
+article .links{margin-top:21px}
+footer{border-top:1px solid var(--ink);padding:21px 0 0;align-items:baseline;flex-wrap:wrap}
+details{border-top:1px solid var(--ink);padding:14px 0}
+summary{color:var(--green);display:flex;justify-content:space-between;list-style:none;font-weight:700}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';font-size:1.35rem;font-weight:400}
+details[open] summary:after{content:'−'}
+details p{max-width:83ch;padding:10px 0;overflow-wrap:anywhere}
+code,pre{font-family:ui-monospace,"DejaVu Sans Mono",monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+code{font-size:.87em}
+.nav{display:flex;align-items:stretch;gap:0;border-bottom:1px solid var(--line);flex-wrap:wrap;padding:9px 0}
+.nav button{padding:8px 16px;min-height:46px}
+.nav button[aria-pressed=true],.switch button[aria-pressed=true]{color:var(--green);background:#fffdf7;border-radius:3px;box-shadow:inset 0 0 0 1px #d5cbb8,0 2px 3px #49331c0d}
+.focus{align-items:center;gap:6%;padding:26px 0 30px}
+.focus h1{font-size:clamp(2.45rem,4.2vw,3.75rem);margin:0 0 12px}
+.focus p{max-width:54ch}
+.formula{font-size:clamp(1.4rem,2.2vw,1.85rem);color:var(--blue);margin:18px 0;letter-spacing:0;line-height:1.2}
+.formula sub,.formula sup{font-size:.62em}
+#note{color:var(--soft);font-size:.93rem}
+#plot svg{display:block;width:100%;height:auto}
+.controls{margin:4px 0 0;gap:16px}
+.controls label{min-width:86px}
+input{min-width:64px;flex:1;accent-color:var(--green);margin:0}
+output{display:block;color:var(--blue);font-size:.94rem;text-align:center}
+.verify{padding:13px 0;border-block:1px solid var(--ink);flex-wrap:wrap}
+.verify summary{justify-content:flex-start;gap:12px;color:var(--green)}
+.verify details{border:0;padding:0}
+.verify details[open]{flex-basis:100%}
+.verify p{font-size:.92rem}
+.study{grid-template-columns:minmax(226px,28%) minmax(0,1fr);gap:4%;padding:24px 0 36px}
+.study h3{margin:7px 0 17px}
+#tree button{width:100%;position:relative;display:flex;justify-content:space-between;font-size:.94rem;border-radius:3px}
+#tree button[aria-pressed=true]{background:var(--green);color:white;box-shadow:inset 0 1px #fff3,0 2px 3px #23150015}
+#tree button:after{content:'→';visibility:hidden}
+#tree button[aria-pressed=true]:after{visibility:visible}
+#tree .child{width:calc(100% - 32px);margin-left:32px}
+.child:before{content:'';position:absolute;left:-17px;top:0;width:16px;height:50%;border-left:1.5px solid #897c6a;border-bottom:1.5px solid #897c6a}
+.child+.child:before{top:-50%;height:100%}
+#tree{margin-bottom:10px}
+.sourceHead{flex-wrap:wrap;gap:6px}
+.switch{display:inline-flex;padding:3px;border-radius:4px;background:var(--well);box-shadow:inset 0 1px 3px #49331c13}
+#filename{overflow-wrap:anywhere;min-height:42px;display:flex;align-items:center}
+pre{color:#25211a;background:#f3eee4;font-size:.84rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;max-height:455px;margin:0;padding:20px;border-top:2px solid var(--green);tab-size:2}
+.kw{color:var(--blue);font-weight:bold}
+.comment{color:var(--soft);font-style:italic}
+@media(max-width:940px){
+  body{padding-inline:26px}.links{gap:16px}.mast{padding:32px 0}.stamp{font-size:.84rem}
+  .focus{gap:3%}article .links{font-size:.9rem}article:first-child{padding-right:20px}article:last-child{padding-left:20px}
+  .study{gap:22px}.controls{gap:12px}
+}
+@media(max-width:760px){
+  :root{font-size:16px}body{padding-inline:20px}
+  header{height:auto;min-height:68px;font-size:.87rem}.optional{display:none}
+  .mast,.papers,.focus,.study{display:block}.mast{padding:26px 0 21px}.mast h1{font-size:clamp(2.8rem,10vw,4rem)}
+  .stamp{text-align:left;margin-top:16px}.stamp br{display:none}
+  article:first-child{border:0;border-bottom:1px solid var(--ink);padding-right:0}
+  article:last-child{padding-left:0}
+  article{padding:25px 0}.caption{margin-bottom:10px}article .links{margin-top:12px}
+  .links{gap:15px}.primary{padding:10px 13px}.focus{padding-top:22px}
+  .nav button{padding:7px 10px}.verify{gap:1px}.study{padding:18px 0}figure{margin-top:23px}
+  .sourceHead{padding-top:16px}.switch button{padding:7px 10px}pre{padding:13px;font-size:.8rem}
+  .study h3{margin-bottom:10px}.verify h3{width:100%}footer{gap:2px}
+  .identity{gap:6px}#filename{font-size:.85rem}
+}
+@media(max-width:385px){
+  body{padding-inline:14px}.links{gap:12px}.nav button{padding-inline:8px}
+  .links a{font-size:.85rem}header .identity svg{width:27px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;transform:none!important}}
+@media print{.controls,.nav,.links{display:none}pre{max-height:none}article,figure{break-inside:avoid}}
+.mobile{display:none}
+#tree .grand{margin-left:64px;width:calc(100% - 64px)}
+.child+.grand:before{top:0;height:50%}
+@media(max-width:760px){.mobile{display:inline}}
+#tree{position:relative}
+#tree:before{content:"";position:absolute;inset:44px auto 22px 15px;border-left:1px solid #897c6a}
+#tree:has(.grand:last-child):before{bottom:66px}
+#tree .grand:before{left:-17px}
+#tree .child:not(.grand):before{top:0;height:50%;border-left:0}
+.stamp .mobile{display:none}
+@media(max-width:760px){.stamp .mobile{display:inline}}
+</style>
+</head>
+<body>
+<header>
+<a class="identity" href="../../index.html"><svg viewBox="0 0 43 37" width="39" height="34" fill="none" stroke="#315847" stroke-width="1.9" aria-hidden="true"><path d="M2 31 Q17 -20 41 31M2 31 Q17 -4 41 31M2 31 Q17 12 41 31"/><path d="M2 31H41" stroke="#9d412b"/></svg> <span class="optional">Formal optimization results</span><span class="mobile">Collection</span></a>
+<div class="links"><span class="optional">Extragradient</span><a href="../paper/paper.pdf">Paper · 16 pp. ↗</a></div>
+</header>
+<main>
+<nav class="nav" aria-label="Theorems" id="nav"></nav>
+<section class="focus" aria-labelledby="title">
+<div>
+<div class="caption"><span class="numeral">01</span><span id="ref"></span></div>
+<h1 id="title"></h1>
+<p id="text"></p>
+<div class="formula" id="formula"></div>
+<p id="note"></p>
+</div>
+<figure aria-label="Bound comparison">
+<div id="plot"></div>
+<div class="controls"><label id="parameter" for="range"></label><input type="range" id="range"></div>
+<output id="reading" for="range"></output>
+</figure>
+</section>
+<div class="verify"><h3>Proof explorer</h3><details id="verification"><summary>✓ Lean 4 · #print axioms · leanchecker</summary>
+<p>Run <code>./verify.sh</code> in this paper’s directory. It checks the original statement hashes, builds the proofs and audits all local declarations. The only axioms used are <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>. The recorded run found zero proof holes and replayed the compiled modules with <code>leanchecker</code>.</p>
+<p>These results describe the packaged sources. The browser displays the proofs offline. Replaying them requires Lean 4.35.0-rc2 and Mathlib.</p>
+<div class="links"><a href="../lean/Statement.lean">Statements</a><a href="../lean/AxiomAudit.lean">Axiom audit</a><a href="../verify.sh">Verification script</a></div></details></div>
+<section class="study" aria-label="Lean proof">
+<div>
+<h3>Dependencies</h3>
+<div id="tree" role="group" aria-label="Selected proof dependencies"></div>
+<small>Each branch shows a direct dependency. Select a lemma to read its proof.</small>
+</div>
+<div id="source">
+<div class="sourceHead">
+<div class="switch" role="group" aria-label="Source view" id="switch"></div>
+<a id="openFile" href="../lean/Statement.lean">Open source ↗</a>
+</div>
+<div id="filename" class="meta" aria-live="polite"></div>
+<pre id="lean" tabindex="0" aria-label="Lean code"></pre>
+</div>
+</section>
+</main>
+<footer><a href="../../index.html">← All results</a><div class="links"><a href="../paper/paper.tex">TeX</a><a href="../numerical_check.py">Numerical check</a><a href="../CITATION.cff">Cite</a></div></footer>
+<noscript>Enable JavaScript to browse the local proofs, or open the paper above.</noscript>
+<script id="sources" type="application/json">{
+  "EG": {
+    "tab": "Extragradient",
+    "ref": "3.2",
+    "title": "Increasing steps in extragradient",
+    "text": "Two equal steps start the schedule. Each later step grows with the improvement in the bound. A planar rotation attains the bound at every horizon.",
+    "formula": "P₃ = (25 − √301) / 18 ≈ 0.42504",
+    "note": "For monotone L-Lipschitz operators with a zero, the worst-case squared residual is P(N) in units of L²R². Multiplying by N gives a limit of 1 here and 4 for the GLG bound.",
+    "control": [
+      "Horizon",
+      1,
+      20,
+      10
+    ],
+    "nodes": [
+      {
+        "label": "Main theorem",
+        "name": "pep_eg_increasing_exact",
+        "file": "Pep/EG/Solution/Main.lean",
+        "line": 16,
+        "parent": 0,
+        "signatureLines": 1,
+        "lastLine": 37
+      },
+      {
+        "label": "Potential upper bound",
+        "name": "eg_increasing_upper_bound",
+        "file": "Pep/EG/Solution/Potential.lean",
+        "line": 125,
+        "parent": 0,
+        "signatureLines": 4,
+        "lastLine": 192
+      },
+      {
+        "label": "Potential decrease",
+        "name": "eg_one_step_potential",
+        "file": "Pep/EG/Solution/Potential.lean",
+        "line": 35,
+        "parent": 1,
+        "signatureLines": 9,
+        "lastLine": 120
+      },
+      {
+        "label": "Planar lower bound",
+        "name": "eg_increasing_exact_lower_bound",
+        "file": "Pep/EG/Solution/LowerBound.lean",
+        "line": 89,
+        "parent": 0,
+        "signatureLines": 7,
+        "lastLine": 102
+      },
+      {
+        "label": "Reciprocal identity",
+        "name": "egRate_inv_rec",
+        "file": "Pep/EG/Solution/Schedule.lean",
+        "line": 246,
+        "parent": 0,
+        "signatureLines": 2,
+        "lastLine": 252
+      },
+      {
+        "label": "Finite horizons",
+        "name": "egRate_nonasymptotic_domination",
+        "file": "Pep/EG/Solution/Schedule.lean",
+        "line": 298,
+        "parent": 0,
+        "signatureLines": 2,
+        "lastLine": 316
+      },
+      {
+        "label": "Asymptotic bound",
+        "name": "egRate_asymp_one",
+        "file": "Pep/EG/Solution/Schedule.lean",
+        "line": 320,
+        "parent": 0,
+        "signatureLines": 2,
+        "lastLine": 386
+      },
+      {
+        "label": "Three-step constant",
+        "name": "egRate_three_exact",
+        "file": "Pep/EG/Solution/Schedule.lean",
+        "line": 120,
+        "parent": 0,
+        "signatureLines": 2,
+        "lastLine": 136
+      },
+      {
+        "label": "Plastic root",
+        "name": "plastic_reciprocal_exists",
+        "file": "Pep/EG/Solution/LowerBound.lean",
+        "line": 105,
+        "parent": 0,
+        "signatureLines": 1,
+        "lastLine": 111
+      },
+      {
+        "label": "Constant-step upper bound",
+        "name": "eg_plastic_n3_upper_bound",
+        "file": "Pep/EG/Solution/Potential.lean",
+        "line": 197,
+        "parent": 0,
+        "signatureLines": 5,
+        "lastLine": 253
+      },
+      {
+        "label": "Constant-step lower bound",
+        "name": "eg_plastic_n3_lower_bound",
+        "file": "Pep/EG/Solution/LowerBound.lean",
+        "line": 114,
+        "parent": 0,
+        "signatureLines": 7,
+        "lastLine": 132
+      },
+      {
+        "label": "Rate ordering",
+        "name": "eg_plastic_n3_hierarchy",
+        "file": "Pep/EG/Solution/LowerBound.lean",
+        "line": 136,
+        "parent": 0,
+        "signatureLines": 2,
+        "lastLine": 162
+      }
+    ],
+    "challenge": "Pep/EG/Challenge.lean",
+    "files": {
+      "Pep/EG/Challenge.lean": "import Mathlib.Analysis.InnerProductSpace.Basic\nimport Mathlib.Analysis.Complex.Basic\nimport Mathlib.Data.Real.Sqrt\n\nnamespace Challenge\n\n/-- Textbook continuous-domain definition of an `L`-Lipschitz monotone operator\n    `F : E → E` on an arbitrary real inner product space `E`:\n    global monotonicity `⟨F(x) - F(y), x - y⟩ ≥ 0` and global `L`-Lipschitzness\n    `‖F(x) - F(y)‖² ≤ L² ‖x - y‖²` for all `x, y ∈ E`. -/\nstructure MonotoneLipschitzOn {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    (L : ℝ) (F : E → E) : Prop where\n  L_pos : 0 \u003c L\n  monotone : ∀ x y : E, 0 ≤ @inner ℝ E _ (F x - F y) (x - y)\n  lipschitz : ∀ x y : E, ‖F x - F y‖ ^ 2 ≤ L ^ 2 * ‖x - y‖ ^ 2\n\n/-- Exact all-`N` worst-case rate sequence `P(N)` of the novel increasing-stepsize\n    Extragradient schedule:\n    - `P(0) = 1`, `P(1) = 3/4`, `P(2) = 9/16`,\n    - for `k ≥ 2`, `P(k + 1) = (1 + P(k) - √((1 - P(k))(1 + 3 P(k)))) / (2 P(k))`,\n      uniquely solving `P(k) (1 - P(k+1) + P(k+1)²) = P(k+1)` in `(0, 1)`,\n      hence satisfying `1 / P(k + 1) = 1 / P(k) + 1 - P(k + 1)` and `P(N) ~ 1 / N`. -/\nnoncomputable def egRate : ℕ → ℝ\n  | 0 => 1\n  | 1 => 3 / 4\n  | 2 => 9 / 16\n  | k + 3 =>\n    let p := egRate (k + 2)\n    (1 + p - Real.sqrt ((1 - p) * (1 + 3 * p))) / (2 * p)\n\n/-- Squared dimensionless stepsize `u_k = g_k² ∈ [1/2, 1)` of the increasing-stepsize\n    Extragradient schedule: `u_0 = u_1 = 1/2`, and `u_k = 1 - P(k + 1) > 1/2` for all `k ≥ 2`. -/\nnoncomputable def egStepSq (k : ℕ) : ℝ :=\n  if k \u003c 2 then 1 / 2 else 1 - egRate (k + 1)\n\n/-- Dimensionless stepsize schedule `g_k = √(u_k) ∈ [1/√2, 1)` (monotonically increasing to `1`\n    for `k ≥ 2`, strictly exceeding the classical Gorbunov–Loizou–Gidel `1/√2` stepsize). -/\nnoncomputable def egStep (k : ℕ) : ℝ :=\n  Real.sqrt (egStepSq k)\n\n/-- Korpelevich's Extragradient iteration with an arbitrary predetermined dimensionless\n    stepsize schedule `g : ℕ → ℝ` on an arbitrary real inner product space `E`:\n    `y_k = x_k - (g_k / L) F(x_k)`, `x_{k+1} = x_k - (g_k / L) F(y_k)`. -/\nnoncomputable def egIterate {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    (L : ℝ) (F : E → E) (g : ℕ → ℝ) (x0 : E) : ℕ → E\n  | 0 => x0\n  | k + 1 =>\n    let xk := egIterate L F g x0 k\n    let yk := xk - (g k / L) • F xk\n    xk - (g k / L) • F yk\n\n/-- Immutable target specification (Novelty Breakthrough A):\n    Exact all-`N` worst-case performance of the increasing-stepsize Extragradient schedule\n    `g_k = egStep k` and exact `N = 3` algebraic optima (`(25 - √301) / 18` and plastic-constant\n    constant-stepsize optimum `1 / ψ³`) for `L`-Lipschitz monotone operators:\n    (1) Universal all-`N` upper bound `‖F(x_N)‖² ≤ P(N) L² ‖x_0 - x*‖²` on arbitrary real\n        inner product spaces `E` via a zero-slack (`rank(S) = 0`) telescoping potential.\n    (2) Universal all-`N` matching 2D skew-symmetric lower bound on `ℂ ≅ ℝ²` achieving\n        EXACT EQUALITY `‖F(x_N)‖² = P(N) L² R²` for every `N ≥ 1`, `L > 0`, `R ≥ 0`.\n    (3) Exact reciprocal recurrence `1/P(k+1) = 1/P(k) + 1 - P(k+1)` (`k ≥ 2`), universal\n        non-asymptotic domination `P(N) \u003c 4 / (3 N)` and `P(N) \u003c 4 / (N + 4)` (beating\n        Gorbunov–Loizou–Gidel 2022 for all `N ≥ 1`), and exact asymptotic constant `1/N`\n        (`∀ ε > 0, ∃ N0, ∀ N ≥ N0, N * P(N) \u003c 1 + ε`, a full 4× asymptotic improvement).\n    (4) Exact `N = 3` closed-form quadratic-root stepsize and worst-case constant:\n        `u_2 = (√301 - 7) / 18` and `P(3) = (25 - √301) / 18`.\n    (5) Exact `N = 3` plastic-constant constant-stepsize theorem: existence of the positive root\n        `γ_p = 1/ψ` of `γ_p³ + γ_p² = 1`, exact two-sided `[L, U]` rate `γ_p³ L² ‖x_0 - x*‖²`\n        for constant-step 3-step EG, and strict hierarchy `1/√2 \u003c γ_p`, `P(3) \u003c γ_p³ \u003c 4/7`. -/\ndef pep_eg_increasing_exact : Prop :=\n  (∀ (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n      (N : ℕ) (_hN : 1 ≤ N) (L : ℝ) (F : E → E) (_hF : MonotoneLipschitzOn L F)\n      (x0 xStar : E) (_hzero : F xStar = 0),\n      ‖F (egIterate L F egStep x0 N)‖ ^ 2 ≤ egRate N * L ^ 2 * ‖x0 - xStar‖ ^ 2) ∧\n  (∀ (N : ℕ) (_hN : 1 ≤ N) (L R : ℝ) (_hL : 0 \u003c L) (_hR : 0 ≤ R),\n      ∃ (F : ℂ → ℂ) (x0 : ℂ),\n        MonotoneLipschitzOn L F ∧\n        F 0 = 0 ∧\n        ‖x0‖ = R ∧\n        ‖F (egIterate L F egStep x0 N)‖ ^ 2 = egRate N * L ^ 2 * R ^ 2) ∧\n  ((∀ k : ℕ, 2 ≤ k → 1 / egRate (k + 1) = 1 / egRate k + 1 - egRate (k + 1)) ∧\n   (∀ N : ℕ, 1 ≤ N → egRate N \u003c 4 / (3 * (N : ℝ)) ∧ egRate N \u003c 4 / ((N : ℝ) + 4)) ∧\n   (∀ ε : ℝ, 0 \u003c ε → ∃ N0 : ℕ, ∀ N : ℕ, N0 ≤ N → (N : ℝ) * egRate N \u003c 1 + ε)) ∧\n  (egStepSq 2 = (Real.sqrt 301 - 7) / 18 ∧ egRate 3 = (25 - Real.sqrt 301) / 18) ∧\n  ((∃ γp : ℝ, 0 \u003c γp ∧ γp ^ 3 + γp ^ 2 = 1) ∧\n   (∀ γp : ℝ, 0 \u003c γp → γp ^ 3 + γp ^ 2 = 1 →\n      (∀ (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n          (L : ℝ) (F : E → E) (_hF : MonotoneLipschitzOn L F)\n          (x0 xStar : E) (_hzero : F xStar = 0),\n          ‖F (egIterate L F (fun _ => γp) x0 3)‖ ^ 2 ≤ γp ^ 3 * L ^ 2 * ‖x0 - xStar‖ ^ 2) ∧\n      (∀ (L R : ℝ), 0 \u003c L → 0 ≤ R →\n          ∃ (F : ℂ → ℂ) (x0 : ℂ),\n            MonotoneLipschitzOn L F ∧\n            F 0 = 0 ∧\n            ‖x0‖ = R ∧\n            ‖F (egIterate L F (fun _ => γp) x0 3)‖ ^ 2 = γp ^ 3 * L ^ 2 * R ^ 2) ∧\n      (1 / Real.sqrt 2 \u003c γp ∧ egRate 3 \u003c γp ^ 3 ∧ γp ^ 3 \u003c 4 / 7)))\n\nend Challenge\n",
+      "Pep/EG/Solution/LowerBound.lean": "import Pep.EG.Challenge\nimport Pep.EG.Solution.Schedule\nimport Mathlib.Topology.Order.IntermediateValue\nimport Mathlib.Tactic.Linarith\nimport Mathlib.Tactic.Ring\nimport Mathlib.Tactic.FieldSimp\nimport Mathlib.Tactic.Positivity\nimport Mathlib.Tactic.NormNum\n\nnamespace Solution.LowerBound\n\nopen Challenge Solution.Schedule\n\n/-- 2D skew-symmetric linear operator `F(z) = L * i * z` on `ℂ ≅ ℝ²`. -/\nnoncomputable def skewOp (L : ℝ) (z : ℂ) : ℂ :=\n  (L : ℂ) * Complex.I * z\n\n/-- `skewOp L` is unconditionally `L`-Lipschitz and monotone on `ℂ` for every `L > 0`. -/\nlemma skewOp_monotoneLipschitz {L : ℝ} (hL : 0 \u003c L) :\n    MonotoneLipschitzOn L (skewOp L) where\n  L_pos := hL\n  monotone := by\n    intro x y\n    rw [Complex.inner]\n    have hsub : skewOp L x - skewOp L y = (L : ℂ) * Complex.I * (x - y) := by\n      simp only [skewOp]; ring\n    rw [hsub]\n    have hconj : (starRingEnd ℂ) ((L : ℂ) * Complex.I * (x - y)) =\n        (L : ℂ) * (-Complex.I) * (starRingEnd ℂ) (x - y) := by\n      simp [map_mul, Complex.conj_ofReal, Complex.conj_I]\n    rw [hconj]\n    have hre : ((x - y) * ((L : ℂ) * -Complex.I * (starRingEnd ℂ) (x - y))).re = 0 := by\n      have h1 : (x - y) * ((L : ℂ) * -Complex.I * (starRingEnd ℂ) (x - y)) =\n          -Complex.I * ((L : ℂ) * ((x - y) * (starRingEnd ℂ) (x - y))) := by ring\n      rw [h1, Complex.mul_conj]\n      simp [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im]\n    linarith\n  lipschitz := by\n    intro x y\n    have hsub : skewOp L x - skewOp L y = (L : ℂ) * Complex.I * (x - y) := by\n      simp only [skewOp]; ring\n    rw [hsub, norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hL,\n        Complex.norm_I, mul_one, mul_pow]\n\n/-- Exact 1-step complex contraction factor of Extragradient on `skewOp L`:\n    `x_{k+1} = ((1 - g_k²) - g_k * i) * x_k`, hence `‖x_{k+1}‖² = (1 - g_k² + g_k⁴) * ‖x_k‖²`. -/\nlemma skewOp_eg_step_norm_sq {L : ℝ} (hL : 0 \u003c L) (g : ℕ → ℝ) (x0 : ℂ) (k : ℕ) :\n    ‖egIterate L (skewOp L) g x0 (k + 1)‖ ^ 2 =\n      (1 - (g k) ^ 2 + (g k) ^ 4) * ‖egIterate L (skewOp L) g x0 k‖ ^ 2 := by\n  have hLne : (L : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (ne_of_gt hL)\n  set xk := egIterate L (skewOp L) g x0 k\n  have hstep : egIterate L (skewOp L) g x0 (k + 1) =\n      (((1 - (g k) ^ 2 : ℝ) : ℂ) - ((g k : ℝ) : ℂ) * Complex.I) * xk := by\n    simp only [egIterate, skewOp, Complex.real_smul, Complex.ofReal_div]\n    push_cast\n    field_simp [hLne]\n    ring_nf\n    simp [Complex.I_sq]\n    ring\n  rw [hstep, norm_mul, mul_pow, ← Complex.normSq_eq_norm_sq]\n  have hns : Complex.normSq (((1 - (g k) ^ 2 : ℝ) : ℂ) - ((g k : ℝ) : ℂ) * Complex.I) =\n      1 - (g k) ^ 2 + (g k) ^ 4 := by\n    set a : ℝ := 1 - (g k) ^ 2\n    set b : ℝ := g k\n    rw [Complex.normSq_apply]\n    simp only [Complex.sub_re, Complex.sub_im, Complex.mul_re, Complex.mul_im,\n      Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im]\n    simp only [a, b]\n    ring\n  rw [hns]\n\n/-- Exact all-`N` norm-squared formula for `egStep` on `skewOp L`:\n    `‖egIterate L (skewOp L) egStep x0 k‖² = egRate k * ‖x0‖²`. -/\nlemma skewOp_egStep_norm_sq {L : ℝ} (hL : 0 \u003c L) (x0 : ℂ) (k : ℕ) :\n    ‖egIterate L (skewOp L) egStep x0 k‖ ^ 2 = egRate k * ‖x0‖ ^ 2 := by\n  induction k with\n  | zero => simp [egIterate, egRate]\n  | succ k ih =>\n    rw [skewOp_eg_step_norm_sq hL egStep x0 k, ih]\n    have h2 : (egStep k) ^ 2 = egStepSq k := egStep_sq k\n    have h4 : (egStep k) ^ 4 = (egStepSq k) ^ 2 := by\n      calc (egStep k) ^ 4 = ((egStep k) ^ 2) ^ 2 := by ring\n        _ = (egStepSq k) ^ 2 := by rw [h2]\n    rw [h2, h4, egRate_mul_rec k]\n    ring\n\n/-- Universal all-`N` matching lower bound on `ℂ ≅ ℝ²` for the increasing-stepsize\n    Extragradient schedule `egStep`. -/\ntheorem eg_increasing_exact_lower_bound (N : ℕ) (_hN : 1 ≤ N) (L R : ℝ)\n    (hL : 0 \u003c L) (hR : 0 ≤ R) :\n    ∃ (F : ℂ → ℂ) (x0 : ℂ),\n      MonotoneLipschitzOn L F ∧\n      F 0 = 0 ∧\n      ‖x0‖ = R ∧\n      ‖F (egIterate L F egStep x0 N)‖ ^ 2 = egRate N * L ^ 2 * R ^ 2 := by\n  refine ⟨skewOp L, (R : ℂ), skewOp_monotoneLipschitz hL, ?_, ?_, ?_⟩\n  · simp [skewOp]\n  · rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hR]\n  · simp only [skewOp, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hL,\n      Complex.norm_I, mul_one, mul_pow]\n    rw [skewOp_egStep_norm_sq hL (R : ℂ) N, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hR]\n    ring\n\n/-- Existence of the positive reciprocal plastic constant `γp = 1/ψ` solving `γp³ + γp² = 1`. -/\ntheorem plastic_reciprocal_exists : ∃ γp : ℝ, 0 \u003c γp ∧ γp ^ 3 + γp ^ 2 = 1 := by\n  have hcont : ContinuousOn (fun x : ℝ => x ^ 3 + x ^ 2) (Set.Icc (3 / 4 : ℝ) 1) := by\n    fun_prop\n  have hmem : (1 : ℝ) ∈ Set.Icc (((3 / 4 : ℝ) ^ 3 + (3 / 4 : ℝ) ^ 2)) ((1 : ℝ) ^ 3 + (1 : ℝ) ^ 2) := by\n    constructor \u003c;> norm_num\n  obtain ⟨γp, hγ_mem, hγ_eq⟩ := intermediate_value_Icc (by norm_num : (3 / 4 : ℝ) ≤ 1) hcont hmem\n  exact ⟨γp, by linarith [hγ_mem.1], hγ_eq⟩\n\n/-- Matching 2D exact equality for constant-step 3-step Extragradient at the plastic constant `γp`. -/\ntheorem eg_plastic_n3_lower_bound {γp : ℝ} (_hγ0 : 0 \u003c γp) (hγeq : γp ^ 3 + γp ^ 2 = 1)\n    (L R : ℝ) (hL : 0 \u003c L) (hR : 0 ≤ R) :\n    ∃ (F : ℂ → ℂ) (x0 : ℂ),\n      MonotoneLipschitzOn L F ∧\n      F 0 = 0 ∧\n      ‖x0‖ = R ∧\n      ‖F (egIterate L F (fun _ => γp) x0 3)‖ ^ 2 = γp ^ 3 * L ^ 2 * R ^ 2 := by\n  refine ⟨skewOp L, (R : ℂ), skewOp_monotoneLipschitz hL, ?_, ?_, ?_⟩\n  · simp [skewOp]\n  · rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hR]\n  · simp only [skewOp, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hL,\n      Complex.norm_I, mul_one, mul_pow]\n    rw [skewOp_eg_step_norm_sq hL (fun _ => γp) (R : ℂ) 2,\n        skewOp_eg_step_norm_sq hL (fun _ => γp) (R : ℂ) 1,\n        skewOp_eg_step_norm_sq hL (fun _ => γp) (R : ℂ) 0]\n    simp only [egIterate, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hR]\n    have h_alpha : 1 - γp ^ 2 + γp ^ 4 = γp := by nlinarith\n    rw [h_alpha]\n    ring\n\n/-- Strict dominance hierarchy at `N = 3`:\n    `1 / √2 \u003c γp`, `egRate 3 = (25 - √301) / 18 \u003c γp³ \u003c 4 / 7`. -/\ntheorem eg_plastic_n3_hierarchy {γp : ℝ} (hγ0 : 0 \u003c γp) (hγeq : γp ^ 3 + γp ^ 2 = 1) :\n    1 / Real.sqrt 2 \u003c γp ∧ egRate 3 \u003c γp ^ 3 ∧ γp ^ 3 \u003c 4 / 7 := by\n  -- Tight rational bracket: 3/4 \u003c γp \u003c 755/1000\n  have hlo : (3 / 4 : ℝ) \u003c γp := by\n    by_contra hle; push Not at hle\n    have h2 : γp ^ 2 ≤ (3 / 4 : ℝ) ^ 2 := by nlinarith\n    have h3 : γp ^ 3 ≤ (3 / 4 : ℝ) ^ 3 := by nlinarith\n    linarith\n  have hhi : γp \u003c (755 / 1000 : ℝ) := by\n    by_contra hge; push Not at hge\n    have h2 : (755 / 1000 : ℝ) ^ 2 ≤ γp ^ 2 := by nlinarith\n    have h3 : (755 / 1000 : ℝ) ^ 3 ≤ γp ^ 3 := by nlinarith\n    linarith\n  have h1 : 1 / Real.sqrt 2 \u003c γp := by\n    have hs2_pos : 0 \u003c Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)\n    have hsq : (Real.sqrt 2) ^ 2 = 2 := Real.sq_sqrt (by norm_num)\n    have h14 : (14 / 10 : ℝ) \u003c Real.sqrt 2 := by\n      calc (14 / 10 : ℝ) = Real.sqrt ((14 / 10 : ℝ) ^ 2) := (Real.sqrt_sq (by norm_num)).symm\n        _ \u003c Real.sqrt 2 := Real.sqrt_lt_sqrt (by norm_num) (by norm_num)\n    rw [div_lt_iff₀ hs2_pos]\n    nlinarith\n  have h2 : egRate 3 \u003c γp ^ 3 := by\n    have hP3_lt : egRate 3 \u003c 4251 / 10000 := egRate_small_bounds.1\n    have hγ3_gt : (429 / 1000 : ℝ) \u003c γp ^ 3 := by nlinarith\n    linarith\n  have h3 : γp ^ 3 \u003c 4 / 7 := by nlinarith\n  exact ⟨h1, h2, h3⟩\n\nend Solution.LowerBound\n",
+      "Pep/EG/Solution/Main.lean": "import Pep.EG.Challenge\nimport Pep.EG.Solution.Schedule\nimport Pep.EG.Solution.Potential\nimport Pep.EG.Solution.LowerBound\n\nnamespace Solution.Main\n\nopen Challenge Solution.Schedule Solution.Potential Solution.LowerBound\n\n/-- Main target theorem matching `Challenge.pep_eg_increasing_exact` with zero statement drift:\n    certifies the all-`N` increasing-stepsize Extragradient schedule `g_k = egStep k`\n    (universal Hilbert-space upper bound, exact 2D skew-symmetric lower bound, exact recurrence\n    and `4 / (3 N)` / `1 / N` domination over Gorbunov–Loizou–Gidel 2022), the exact `N = 3`\n    closed-form optimum `(25 - √301) / 18`, and the exact `N = 3` plastic-constant constant-stepsize\n    theorem (`γ_p³ + γ_p² = 1`, rate `γ_p³ = 1/ψ³`). -/\ntheorem pep_eg_increasing_exact : Challenge.pep_eg_increasing_exact := by\n  refine ⟨?_, ?_, ?_, ?_, ?_⟩\n  · intro E _ _ N hN L F hF x0 xStar hzero\n    exact eg_increasing_upper_bound N hN L F hF x0 xStar hzero\n  · intro N hN L R hL hR\n    exact eg_increasing_exact_lower_bound N hN L R hL hR\n  · refine ⟨?_, ?_, ?_⟩\n    · intro k hk\n      exact egRate_inv_rec hk\n    · intro N hN\n      exact egRate_nonasymptotic_domination N hN\n    · intro ε hε\n      exact egRate_asymp_one ε hε\n  · exact egRate_three_exact\n  · refine ⟨plastic_reciprocal_exists, ?_⟩\n    intro γp hγ0 hγeq\n    refine ⟨?_, ?_, ?_⟩\n    · intro E _ _ L F hF x0 xStar hzero\n      exact eg_plastic_n3_upper_bound hγ0 hγeq L F hF x0 xStar hzero\n    · intro L R hL hR\n      exact eg_plastic_n3_lower_bound hγ0 hγeq L R hL hR\n    · exact eg_plastic_n3_hierarchy hγ0 hγeq\n\nend Solution.Main\n",
+      "Pep/EG/Solution/Potential.lean": "import Pep.EG.Challenge\nimport Pep.EG.Solution.Schedule\nimport Mathlib.Tactic.Linarith\nimport Mathlib.Tactic.Ring\nimport Mathlib.Tactic.FieldSimp\nimport Mathlib.Tactic.Positivity\n\nnamespace Solution.Potential\n\nopen Challenge Solution.Schedule\n\nlocal notation \"ip\" => @inner ℝ _ _\n\n/-- Pure-scalar zero-slack (`rank(S) = 0`) polynomial identity underlying the 1-step\n    Extragradient potential descent in Case 2 (`Wkp1 * (1 - g²) ≤ tau * g²`).\n    Variables represent:\n      `d2 = L² ‖x_k - x*‖²`, `u2 = ‖F(x_k)‖²`, `v2 = ‖F(y_k)‖²`, `w2 = ‖F(x_{k+1})‖²`,\n      `du = L ⟨x_k - x*, F(x_k)⟩`, `dv = L ⟨x_k - x*, F(y_k)⟩`,\n      `uv = ⟨F(x_k), F(y_k)⟩`, `vw = ⟨F(y_k), F(x_{k+1})⟩`. -/\nlemma eg_one_step_scalar_identity (g tau Wkp1 d2 u2 v2 w2 _du dv uv vw : ℝ) (hgne : g ≠ 0) :\n    let Wk := Wkp1 * (1 - g ^ 2 + g ^ 4) - tau * g ^ 2 * (1 - g ^ 2)\n    (Wk * u2 + tau * d2) - (Wkp1 * w2 + tau * (d2 - 2 * g * dv + g ^ 2 * v2)) =\n    (2 * tau * g) * (dv - g * uv) +\n    (2 * Wkp1 / g) * (g * (uv - vw)) +\n    Wkp1 * (g ^ 2 * (v2 - 2 * uv + u2) - (v2 - 2 * vw + w2)) +\n    (tau * g ^ 2 - Wkp1 * (1 - g ^ 2)) * (g ^ 2 * u2 - (u2 - 2 * uv + v2)) := by\n  dsimp only\n  field_simp [hgne]\n  ring\n\n/-- Universal 1-step zero-slack Extragradient potential descent on any real inner product space `E`:\n    whenever `0 \u003c g`, `0 \u003c tau`, `0 ≤ Wkp1`, and `Wkp1 * (1 - g²) ≤ tau * g²`, setting\n    `Wk = Wkp1 * (1 - g² + g⁴) - tau * g² * (1 - g²)` gives\n    `Wkp1 * ‖F(x_{k+1})‖² + tau * L² * ‖x_{k+1} - x*‖² ≤ Wk * ‖F(x_k)‖² + tau * L² * ‖x_k - x*‖²`. -/\nlemma eg_one_step_potential {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    {L : ℝ} {F : E → E} (hF : MonotoneLipschitzOn L F) {xStar : E} (hzero : F xStar = 0)\n    {g tau Wkp1 : ℝ} (hg : 0 \u003c g) (htau : 0 \u003c tau) (hWkp1 : 0 ≤ Wkp1)\n    (hcase2 : Wkp1 * (1 - g ^ 2) ≤ tau * g ^ 2) (xk : E) :\n    let yk := xk - (g / L) • F xk\n    let xkp1 := xk - (g / L) • F yk\n    let Wk := Wkp1 * (1 - g ^ 2 + g ^ 4) - tau * g ^ 2 * (1 - g ^ 2)\n    Wkp1 * ‖F xkp1‖ ^ 2 + tau * L ^ 2 * ‖xkp1 - xStar‖ ^ 2 ≤\n      Wk * ‖F xk‖ ^ 2 + tau * L ^ 2 * ‖xk - xStar‖ ^ 2 := by\n  dsimp only\n  have hL : 0 \u003c L := hF.L_pos\n  have hLne : L ≠ 0 := ne_of_gt hL\n  have hgne : g ≠ 0 := ne_of_gt hg\n  set yk : E := xk - (g / L) • F xk\n  set xkp1 : E := xk - (g / L) • F yk\n  set dx : E := xk - xStar\n  set u : E := F xk\n  set v : E := F yk\n  set w : E := F xkp1\n  -- The 4 local inequalities from monotonicity and L-Lipschitzness:\n  -- (1) L * ⟨F(yk), yk - x*⟩ ≥ 0\n  have hmon_y : 0 ≤ L * ip v dx - g * ip u v := by\n    have h1 := hF.monotone yk xStar\n    rw [hzero, sub_zero] at h1\n    have hdy : yk - xStar = dx - (g / L) • u := by simp only [yk, dx, u]; abel\n    rw [hdy, inner_sub_right, inner_smul_right] at h1\n    change 0 ≤ ip v dx - (g / L) * ip v u at h1\n    rw [real_inner_comm u v] at h1\n    have h2 : 0 ≤ L * (ip v dx - (g / L) * ip u v) := mul_nonneg (le_of_lt hL) h1\n    have hrew : L * (ip v dx - (g / L) * ip u v) = L * ip v dx - g * ip u v := by\n      field_simp [hLne]\n    linarith\n  -- (2) L * ⟨F(xk) - F(xkp1), xk - xkp1⟩ ≥ 0\n  have hmon_x : 0 ≤ g * (ip u v - ip v w) := by\n    have h1 := hF.monotone xk xkp1\n    have hdxk : xk - xkp1 = (g / L) • v := by simp only [xkp1, v]; abel\n    rw [hdxk, inner_smul_right, inner_sub_left] at h1\n    change 0 ≤ (g / L) * (ip u v - ip w v) at h1\n    rw [real_inner_comm v w] at h1\n    have h2 : 0 ≤ L * ((g / L) * (ip u v - ip v w)) := mul_nonneg (le_of_lt hL) h1\n    have hrew : L * ((g / L) * (ip u v - ip v w)) = g * (ip u v - ip v w) := by\n      field_simp [hLne]\n    linarith\n  -- (3) L² ‖yk - xkp1‖² - ‖F(yk) - F(xkp1)‖² ≥ 0\n  have hlip_y : 0 ≤ g ^ 2 * (‖v‖ ^ 2 - 2 * ip u v + ‖u‖ ^ 2) - (‖v‖ ^ 2 - 2 * ip v w + ‖w‖ ^ 2) := by\n    have h1 := hF.lipschitz yk xkp1\n    have hdyx : yk - xkp1 = (g / L) • (v - u) := by\n      simp only [yk, xkp1, u, v, smul_sub]; abel\n    rw [hdyx, norm_smul, Real.norm_eq_abs, abs_of_pos (div_pos hg hL), mul_pow,\n        norm_sub_sq_real v u, norm_sub_sq_real v w, real_inner_comm u v] at h1\n    have hrew : L ^ 2 * ((g / L) ^ 2 * (‖v‖ ^ 2 - 2 * ip u v + ‖u‖ ^ 2)) =\n        g ^ 2 * (‖v‖ ^ 2 - 2 * ip u v + ‖u‖ ^ 2) := by field_simp [hLne]\n    rw [hrew] at h1\n    linarith\n  -- (4) L² ‖xk - yk‖² - ‖F(xk) - F(yk)‖² ≥ 0\n  have hlip_x : 0 ≤ g ^ 2 * ‖u‖ ^ 2 - (‖u‖ ^ 2 - 2 * ip u v + ‖v‖ ^ 2) := by\n    have h1 := hF.lipschitz xk yk\n    have hdxy : xk - yk = (g / L) • u := by simp only [yk, u]; abel\n    rw [hdxy, norm_smul, Real.norm_eq_abs, abs_of_pos (div_pos hg hL), mul_pow,\n        norm_sub_sq_real u v] at h1\n    have hrew : L ^ 2 * ((g / L) ^ 2 * ‖u‖ ^ 2) = g ^ 2 * ‖u‖ ^ 2 := by field_simp [hLne]\n    rw [hrew] at h1\n    linarith\n  -- Expand L² ‖xkp1 - x*‖²:\n  have hnorm_next : L ^ 2 * ‖xkp1 - xStar‖ ^ 2 =\n      L ^ 2 * ‖dx‖ ^ 2 - 2 * g * (L * ip v dx) + g ^ 2 * ‖v‖ ^ 2 := by\n    have hdn : xkp1 - xStar = dx - (g / L) • v := by simp only [xkp1, dx, v]; abel\n    rw [hdn, norm_sub_sq_real, norm_smul, Real.norm_eq_abs, abs_of_pos (div_pos hg hL),\n        mul_pow, inner_smul_right, real_inner_comm v dx]\n    field_simp [hLne]\n  have hsum_nn :\n      0 ≤ (2 * tau * g) * (L * ip v dx - g * ip u v) +\n          (2 * Wkp1 / g) * (g * (ip u v - ip v w)) +\n          Wkp1 * (g ^ 2 * (‖v‖ ^ 2 - 2 * ip u v + ‖u‖ ^ 2) - (‖v‖ ^ 2 - 2 * ip v w + ‖w‖ ^ 2)) +\n          (tau * g ^ 2 - Wkp1 * (1 - g ^ 2)) * (g ^ 2 * ‖u‖ ^ 2 - (‖u‖ ^ 2 - 2 * ip u v + ‖v‖ ^ 2)) := by\n    have t1 := mul_nonneg (by positivity : 0 ≤ 2 * tau * g) hmon_y\n    have t2 := mul_nonneg (by positivity : 0 ≤ 2 * Wkp1 / g) hmon_x\n    have t3 := mul_nonneg hWkp1 hlip_y\n    have t4 := mul_nonneg (by linarith : 0 ≤ tau * g ^ 2 - Wkp1 * (1 - g ^ 2)) hlip_x\n    linarith\n  have hid := eg_one_step_scalar_identity g tau Wkp1\n    (L ^ 2 * ‖dx‖ ^ 2) (‖u‖ ^ 2) (‖v‖ ^ 2) (‖w‖ ^ 2)\n    (L * ip u dx) (L * ip v dx) (ip u v) (ip v w) hgne\n  rw [← hid] at hsum_nn\n  rw [mul_assoc tau (L ^ 2) (‖xkp1 - xStar‖ ^ 2), hnorm_next]\n  linarith\n\n/-- Universal all-`N` exact upper bound for the increasing-stepsize Extragradient schedule\n    `g_k = egStep k` on any real inner product space `E`:\n    `‖F(x_N)‖² ≤ egRate N * L² * ‖x_0 - x*‖²`. -/\ntheorem eg_increasing_upper_bound {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    (N : ℕ) (_hN : 1 ≤ N) (L : ℝ) (F : E → E) (hF : MonotoneLipschitzOn L F)\n    (x0 xStar : E) (hzero : F xStar = 0) :\n    ‖F (egIterate L F egStep x0 N)‖ ^ 2 ≤ egRate N * L ^ 2 * ‖x0 - xStar‖ ^ 2 := by\n  set tau : ℝ := egRate N\n  have htau : 0 \u003c tau := egRate_pos N\n  let W : ℕ → ℝ := fun k => tau * (1 / egRate k - 1)\n  have htele : ∀ k : ℕ, k ≤ N →\n      W k * ‖F (egIterate L F egStep x0 k)‖ ^ 2 +\n        tau * L ^ 2 * ‖egIterate L F egStep x0 k - xStar‖ ^ 2 ≤\n      tau * L ^ 2 * ‖x0 - xStar‖ ^ 2 := by\n    intro k hk\n    induction k with\n    | zero =>\n      simp only [W, egRate, egIterate]\n      norm_num\n    | succ k ih =>\n      have hkN : k + 1 ≤ N := hk\n      have hPk_pos : 0 \u003c egRate k := egRate_pos k\n      have hPkp1_pos : 0 \u003c egRate (k + 1) := egRate_pos (k + 1)\n      have hPkp1_le1 : egRate (k + 1) ≤ 1 := egRate_le_one (k + 1)\n      have hWkp1_nn : 0 ≤ W (k + 1) := by\n        simp only [W]\n        have h1 : 1 ≤ 1 / egRate (k + 1) := by\n          rw [le_div_iff₀ hPkp1_pos]; linarith\n        exact mul_nonneg (le_of_lt htau) (by linarith)\n      have hg_pos : 0 \u003c egStep k := egStep_pos k\n      have hg_sq : (egStep k) ^ 2 = egStepSq k := egStep_sq k\n      have hcase2 : W (k + 1) * (1 - (egStep k) ^ 2) ≤ tau * (egStep k) ^ 2 := by\n        rw [hg_sq]\n        simp only [W]\n        have hvalid := egStepSq_case2_valid k\n        have hdiv : (1 - egStepSq k) / egRate (k + 1) ≤ 1 := by\n          rw [div_le_iff₀ hPkp1_pos]; linarith\n        have hrew : tau * (1 / egRate (k + 1) - 1) * (1 - egStepSq k) =\n            tau * ((1 - egStepSq k) / egRate (k + 1) - 1 + egStepSq k) := by ring\n        rw [hrew]\n        nlinarith\n      have hWk_eq : W k = W (k + 1) * (1 - (egStep k) ^ 2 + (egStep k) ^ 4) -\n          tau * (egStep k) ^ 2 * (1 - (egStep k) ^ 2) := by\n        have h4 : (egStep k) ^ 4 = (egStepSq k) ^ 2 := by\n          calc (egStep k) ^ 4 = ((egStep k) ^ 2) ^ 2 := by ring\n            _ = (egStepSq k) ^ 2 := by rw [hg_sq]\n        rw [hg_sq, h4]\n        simp only [W]\n        have hmul := egRate_mul_rec k\n        have hpne : egRate k ≠ 0 := ne_of_gt hPk_pos\n        have hqne : egRate (k + 1) ≠ 0 := ne_of_gt hPkp1_pos\n        field_simp [hpne, hqne]\n        nlinarith [hmul]\n      have hstep := eg_one_step_potential hF hzero hg_pos htau hWkp1_nn hcase2\n        (egIterate L F egStep x0 k)\n      dsimp only at hstep\n      rw [← hWk_eq] at hstep\n      exact le_trans hstep (ih (by omega))\n  have hfinal := htele N le_rfl\n  have hWN : W N = 1 - tau := by\n    simp only [W, tau]\n    have hne : egRate N ≠ 0 := ne_of_gt htau\n    field_simp [hne]\n  rw [hWN] at hfinal\n  have hlipN := hF.lipschitz (egIterate L F egStep x0 N) xStar\n  rw [hzero, sub_zero] at hlipN\n  have hcombine : ‖F (egIterate L F egStep x0 N)‖ ^ 2 ≤\n      (1 - tau) * ‖F (egIterate L F egStep x0 N)‖ ^ 2 +\n        tau * L ^ 2 * ‖egIterate L F egStep x0 N - xStar‖ ^ 2 := by\n    nlinarith\n  exact le_trans hcombine hfinal\n\n/-- Exact `N = 3` constant-stepsize Plastic-Constant upper bound:\n    for any `γp > 0` solving `γp³ + γp² = 1` (the reciprocal plastic constant `1/ψ ≈ 0.754878`),\n    3 steps of constant-stepsize Extragradient achieve `‖F(x_3)‖² ≤ γp³ L² ‖x_0 - x*‖²`. -/\ntheorem eg_plastic_n3_upper_bound {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    {γp : ℝ} (hγ0 : 0 \u003c γp) (hγeq : γp ^ 3 + γp ^ 2 = 1)\n    (L : ℝ) (F : E → E) (hF : MonotoneLipschitzOn L F)\n    (x0 xStar : E) (hzero : F xStar = 0) :\n    ‖F (egIterate L F (fun _ => γp) x0 3)‖ ^ 2 ≤ γp ^ 3 * L ^ 2 * ‖x0 - xStar‖ ^ 2 := by\n  have hγ1 : γp \u003c 1 := by\n    by_contra hge\n    push Not at hge\n    have h2 : (1 : ℝ) ≤ γp ^ 2 := by nlinarith\n    have h3 : (1 : ℝ) ≤ γp ^ 3 := by nlinarith\n    linarith\n  set tau : ℝ := γp ^ 3\n  have htau : 0 \u003c tau := by positivity\n  -- Algebraic magic of the plastic constant: 1 - γp² = γp³, 1 - γp² + γp⁴ = γp!\n  have h_alpha : 1 - γp ^ 2 + γp ^ 4 = γp := by nlinarith\n  set W3 : ℝ := 1 - γp ^ 3\n  set W2 : ℝ := γp - γp ^ 3\n  set W1 : ℝ := γp ^ 2 - γp ^ 3\n  have hW3_nn : 0 ≤ W3 := by simp only [W3]; nlinarith\n  have hW2_nn : 0 ≤ W2 := by simp only [W2]; nlinarith\n  have hW1_nn : 0 ≤ W1 := by simp only [W1]; nlinarith\n  have hc3 : W3 * (1 - γp ^ 2) ≤ tau * γp ^ 2 := by simp only [W3, tau]; nlinarith\n  have hc2 : W2 * (1 - γp ^ 2) ≤ tau * γp ^ 2 := by simp only [W2, tau]; nlinarith\n  have hc1 : W1 * (1 - γp ^ 2) ≤ tau * γp ^ 2 := by simp only [W1, tau]; nlinarith\n  have hr2 : W2 = W3 * (1 - γp ^ 2 + γp ^ 4) - tau * γp ^ 2 * (1 - γp ^ 2) := by\n    simp only [W2, W3, tau]; rw [h_alpha]; nlinarith\n  have hr1 : W1 = W2 * (1 - γp ^ 2 + γp ^ 4) - tau * γp ^ 2 * (1 - γp ^ 2) := by\n    simp only [W1, W2, tau]; rw [h_alpha]; nlinarith\n  have hr0 : (0 : ℝ) = W1 * (1 - γp ^ 2 + γp ^ 4) - tau * γp ^ 2 * (1 - γp ^ 2) := by\n    simp only [W1, tau]; rw [h_alpha]; nlinarith\n  set x1 := egIterate L F (fun _ => γp) x0 1\n  set x2 := egIterate L F (fun _ => γp) x0 2\n  set x3 := egIterate L F (fun _ => γp) x0 3\n  have hs0 := eg_one_step_potential hF hzero hγ0 htau hW1_nn hc1 x0\n  dsimp only at hs0\n  rw [← hr0] at hs0\n  have hs1 := eg_one_step_potential hF hzero hγ0 htau hW2_nn hc2 x1\n  dsimp only at hs1\n  rw [← hr1] at hs1\n  have hs2 := eg_one_step_potential hF hzero hγ0 htau hW3_nn hc3 x2\n  dsimp only at hs2\n  rw [← hr2] at hs2\n  have hchain : W3 * ‖F x3‖ ^ 2 + tau * L ^ 2 * ‖x3 - xStar‖ ^ 2 ≤ tau * L ^ 2 * ‖x0 - xStar‖ ^ 2 := by\n    have h0' : W1 * ‖F x1‖ ^ 2 + tau * L ^ 2 * ‖x1 - xStar‖ ^ 2 ≤ tau * L ^ 2 * ‖x0 - xStar‖ ^ 2 := by\n      simpa [x1, egIterate] using hs0\n    have h1' : W2 * ‖F x2‖ ^ 2 + tau * L ^ 2 * ‖x2 - xStar‖ ^ 2 ≤\n        W1 * ‖F x1‖ ^ 2 + tau * L ^ 2 * ‖x1 - xStar‖ ^ 2 := by\n      simpa [x2, x1, egIterate] using hs1\n    have h2' : W3 * ‖F x3‖ ^ 2 + tau * L ^ 2 * ‖x3 - xStar‖ ^ 2 ≤\n        W2 * ‖F x2‖ ^ 2 + tau * L ^ 2 * ‖x2 - xStar‖ ^ 2 := by\n      simpa [x3, x2, egIterate] using hs2\n    linarith\n  have hlip3 := hF.lipschitz x3 xStar\n  rw [hzero, sub_zero] at hlip3\n  have hcomb : ‖F x3‖ ^ 2 ≤ W3 * ‖F x3‖ ^ 2 + tau * L ^ 2 * ‖x3 - xStar‖ ^ 2 := by\n    simp only [W3, tau]; nlinarith\n  exact le_trans hcomb hchain\n\nend Solution.Potential\n",
+      "Pep/EG/Solution/Schedule.lean": "import Pep.EG.Challenge\nimport Mathlib.Tactic.Linarith\nimport Mathlib.Tactic.Ring\nimport Mathlib.Tactic.FieldSimp\nimport Mathlib.Tactic.Positivity\nimport Mathlib.Tactic.NormNum\n\nnamespace Solution.Schedule\n\nopen Challenge\n\n/-- Helper: algebraic step function `q = (1 + p - √((1 - p)(1 + 3 p))) / (2 p)`\n    for `0 \u003c p \u003c 1` satisfies `0 \u003c q \u003c p`, `q \u003c 1/2` whenever `p ≤ 9/16`, and\n    the exact quadratic identity `p * (1 - q + q²) = q`. -/\nlemma eg_step_map_props {p : ℝ} (hp0 : 0 \u003c p) (hp1 : p \u003c 1) :\n    let q := (1 + p - Real.sqrt ((1 - p) * (1 + 3 * p))) / (2 * p)\n    0 \u003c q ∧ q \u003c p ∧ p * (1 - q + q ^ 2) = q := by\n  dsimp only\n  set s := Real.sqrt ((1 - p) * (1 + 3 * p))\n  have hrad_pos : 0 \u003c (1 - p) * (1 + 3 * p) := by nlinarith\n  have hs2 : s ^ 2 = (1 - p) * (1 + 3 * p) := Real.sq_sqrt (le_of_lt hrad_pos)\n  have hs_pos : 0 \u003c s := Real.sqrt_pos.mpr hrad_pos\n  have h1 : (1 - p) * (1 + 3 * p) \u003c (1 + p) ^ 2 := by nlinarith\n  have hs_lt_1pp : s \u003c 1 + p := by\n    have hnn : 0 ≤ 1 + p := by linarith\n    calc s = Real.sqrt ((1 - p) * (1 + 3 * p)) := rfl\n      _ \u003c Real.sqrt ((1 + p) ^ 2) := Real.sqrt_lt_sqrt (le_of_lt hrad_pos) h1\n      _ = 1 + p := Real.sqrt_sq hnn\n  have h2 : (1 + p - 2 * p ^ 2) ^ 2 \u003c (1 - p) * (1 + 3 * p) := by\n    -- (1-p)(1+3p) - (1+p-2p^2)^2 = 4p^2(1-p)(1-p+p^2)? Let's expand:\n    -- 1 + 2p - 3p^2 - (1 + 2p - 3p^2 - 4p^3 + 4p^4) = 4 p^3 (1 - p) > 0!\n    have hdiff : (1 - p) * (1 + 3 * p) - (1 + p - 2 * p ^ 2) ^ 2 = 4 * p ^ 3 * (1 - p) := by ring\n    have hpos : 0 \u003c 4 * p ^ 3 * (1 - p) := by positivity\n    linarith\n  have h_lt_s : 1 + p - 2 * p ^ 2 \u003c s := by\n    by_cases hneg : 1 + p - 2 * p ^ 2 ≤ 0\n    · linarith\n    · push Not at hneg\n      calc 1 + p - 2 * p ^ 2 = Real.sqrt ((1 + p - 2 * p ^ 2) ^ 2) :=\n            (Real.sqrt_sq (le_of_lt hneg)).symm\n        _ \u003c Real.sqrt ((1 - p) * (1 + 3 * p)) := Real.sqrt_lt_sqrt (by positivity) h2\n        _ = s := rfl\n  have hq_pos : 0 \u003c (1 + p - s) / (2 * p) := div_pos (by linarith) (by linarith)\n  have hq_lt_p : (1 + p - s) / (2 * p) \u003c p := by\n    rw [div_lt_iff₀ (by linarith : 0 \u003c 2 * p)]\n    nlinarith\n  have hquad : p * (1 - (1 + p - s) / (2 * p) + ((1 + p - s) / (2 * p)) ^ 2) =\n      (1 + p - s) / (2 * p) := by\n    have hpne : p ≠ 0 := ne_of_gt hp0\n    field_simp [hpne]\n    nlinarith [hs2]\n  exact ⟨hq_pos, hq_lt_p, hquad⟩\n\n/-- Bounds on `egRate k`: strictly positive, bounded by `1`, and `≤ 9/16` for all `k ≥ 2`. -/\nlemma egRate_bounds (k : ℕ) :\n    0 \u003c egRate k ∧ egRate k ≤ 1 ∧ (2 ≤ k → egRate k ≤ 9 / 16) := by\n  induction k with\n  | zero =>\n    simp only [egRate]\n    refine ⟨by norm_num, by norm_num, fun h => by omega⟩\n  | succ k ih =>\n    cases k with\n    | zero =>\n      simp only [egRate]\n      refine ⟨by norm_num, by norm_num, fun h => by omega⟩\n    | succ k' =>\n      cases k' with\n      | zero =>\n        simp only [egRate]\n        refine ⟨by norm_num, by norm_num, fun _ => by norm_num⟩\n      | succ m =>\n        have hm : 2 ≤ m + 2 := by omega\n        have hp0 : 0 \u003c egRate (m + 2) := ih.1\n        have hp916 : egRate (m + 2) ≤ 9 / 16 := ih.2.2 hm\n        have hp1 : egRate (m + 2) \u003c 1 := by linarith\n        have hstep := eg_step_map_props hp0 hp1\n        dsimp only at hstep\n        simp only [egRate]\n        refine ⟨hstep.1, by linarith [hstep.2.1], fun _ => by linarith [hstep.2.1]⟩\n\nlemma egRate_pos (k : ℕ) : 0 \u003c egRate k := (egRate_bounds k).1\n\nlemma egRate_le_one (k : ℕ) : egRate k ≤ 1 := (egRate_bounds k).2.1\n\nlemma egRate_le_9_16 {k : ℕ} (hk : 2 ≤ k) : egRate k ≤ 9 / 16 := (egRate_bounds k).2.2 hk\n\n/-- Strict monotonicity `egRate (k + 1) \u003c egRate k` for all `k : ℕ`. -/\nlemma egRate_succ_lt (k : ℕ) : egRate (k + 1) \u003c egRate k := by\n  cases k with\n  | zero => simp [egRate]; norm_num\n  | succ k' =>\n    cases k' with\n    | zero => simp [egRate]; norm_num\n    | succ m =>\n      have hp0 : 0 \u003c egRate (m + 2) := egRate_pos (m + 2)\n      have hp1 : egRate (m + 2) \u003c 1 := lt_of_le_of_lt (egRate_le_9_16 (by omega)) (by norm_num)\n      exact (eg_step_map_props hp0 hp1).2.1\n\n/-- Antitonicity: `m ≤ n → egRate n ≤ egRate m`. -/\nlemma egRate_antitone {m n : ℕ} (h : m ≤ n) : egRate n ≤ egRate m := by\n  induction h with\n  | refl => exact le_rfl\n  | step _ ih => exact le_trans (le_of_lt (egRate_succ_lt _)) ih\n\n/-- Exact quadratic identity for `k ≥ 2`: `P(k) * (1 - P(k+1) + P(k+1)²) = P(k+1)`. -/\nlemma egRate_quad_rec {k : ℕ} (hk : 2 ≤ k) :\n    egRate k * (1 - egRate (k + 1) + (egRate (k + 1)) ^ 2) = egRate (k + 1) := by\n  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hk\n  have hp0 : 0 \u003c egRate (2 + m) := egRate_pos (2 + m)\n  have hp1 : egRate (2 + m) \u003c 1 := lt_of_le_of_lt (egRate_le_9_16 (by omega)) (by norm_num)\n  have hstep := eg_step_map_props hp0 hp1\n  have heq : 2 + m + 1 = m + 3 := by omega\n  have heq2 : m + 2 = 2 + m := by omega\n  rw [heq]\n  simp only [egRate, heq2]\n  exact hstep.2.2\n\n/-- Exact `P(3)` and `u_2` closed forms:\n    `egRate 3 = (25 - √301) / 18` and `egStepSq 2 = (√301 - 7) / 18`. -/\ntheorem egRate_three_exact :\n    egStepSq 2 = (Real.sqrt 301 - 7) / 18 ∧ egRate 3 = (25 - Real.sqrt 301) / 18 := by\n  have hP3 : egRate 3 = (25 - Real.sqrt 301) / 18 := by\n    simp only [egRate]\n    have hrad : (1 - (9 / 16 : ℝ)) * (1 + 3 * (9 / 16 : ℝ)) = 301 / 256 := by norm_num\n    rw [hrad]\n    have hsq : Real.sqrt (301 / 256 : ℝ) = Real.sqrt 301 / 16 := by\n      rw [Real.sqrt_div (by norm_num : (0 : ℝ) ≤ 301)]\n      have h16 : Real.sqrt (256 : ℝ) = 16 := by\n        calc Real.sqrt (256 : ℝ) = Real.sqrt ((16 : ℝ) ^ 2) := by norm_num\n          _ = 16 := Real.sqrt_sq (by norm_num)\n      rw [h16]\n    rw [hsq]\n    ring\n  refine ⟨?_, hP3⟩\n  simp only [egStepSq, show ¬ (2 \u003c 2) by decide, ↓reduceIte, hP3]\n  ring\n\n/-- Tight rational bounds on `√301`: `17349/1000 \u003c √301 \u003c 1735/100`. -/\nlemma sqrt_301_bounds : (17349 / 1000 : ℝ) \u003c Real.sqrt 301 ∧ Real.sqrt 301 \u003c (1735 / 100 : ℝ) := by\n  constructor\n  · calc (17349 / 1000 : ℝ) = Real.sqrt ((17349 / 1000 : ℝ) ^ 2) := (Real.sqrt_sq (by norm_num)).symm\n      _ \u003c Real.sqrt 301 := Real.sqrt_lt_sqrt (by norm_num) (by norm_num)\n  · calc Real.sqrt 301 \u003c Real.sqrt ((1735 / 100 : ℝ) ^ 2) := Real.sqrt_lt_sqrt (by norm_num) (by norm_num)\n      _ = (1735 / 100 : ℝ) := Real.sqrt_sq (by norm_num)\n\n/-- Monotonicity criterion for upper-bounding `egRate (k + 1)` without nested square roots:\n    if `k ≥ 2`, `0 \u003c b \u003c 1`, and `egRate k * (1 - b + b²) \u003c b`, then `egRate (k + 1) \u003c b`. -/\nlemma egRate_succ_lt_of_poly {k : ℕ} (hk : 2 ≤ k) {b : ℝ} (_hb0 : 0 \u003c b) (hb1 : b \u003c 1)\n    (hpoly : egRate k * (1 - b + b ^ 2) \u003c b) : egRate (k + 1) \u003c b := by\n  set p := egRate k\n  set q := egRate (k + 1)\n  have hp0 : 0 \u003c p := egRate_pos k\n  have hp1 : p \u003c 1 := lt_of_le_of_lt (egRate_le_9_16 hk) (by norm_num)\n  have hq0 : 0 \u003c q := egRate_pos (k + 1)\n  have hq1 : q \u003c 1 := lt_of_le_of_lt (egRate_le_9_16 (by omega)) (by norm_num)\n  have hrec : p * (1 - q + q ^ 2) = q := egRate_quad_rec hk\n  by_contra hge\n  push Not at hge\n  -- Since b ≤ q \u003c 1 and p \u003c 1: (q - b) * (1 + p - p*(q + b)) = (q - p(1-q+q^2)) - (b - p(1-b+b^2))\n  have hid : (b - p * (1 - b + b ^ 2)) - (q - p * (1 - q + q ^ 2)) =\n      (b - q) * (1 + p - p * (q + b)) := by ring\n  have hfac : 0 \u003c 1 + p - p * (q + b) := by nlinarith\n  have hnonpos : (b - q) * (1 + p - p * (q + b)) ≤ 0 :=\n    mul_nonpos_of_nonpos_of_nonneg (by linarith) (le_of_lt hfac)\n  linarith\n\n/-- Sharp rational upper bounds on `egRate 3, 4, 5, 6` (used for the universal `4 / (3 N)` bound). -/\nlemma egRate_small_bounds :\n    egRate 3 \u003c 4251 / 10000 ∧\n    egRate 4 \u003c 331 / 1000 ∧\n    egRate 5 \u003c 2664 / 10000 ∧\n    egRate 6 \u003c 221 / 1000 := by\n  have h3 : egRate 3 \u003c 4251 / 10000 := by\n    rw [egRate_three_exact.2]\n    have hs := sqrt_301_bounds.1\n    linarith\n  have h4 : egRate 4 \u003c 331 / 1000 := by\n    apply egRate_succ_lt_of_poly (k := 3) (by omega) (by norm_num) (by norm_num)\n    nlinarith\n  have h5 : egRate 5 \u003c 2664 / 10000 := by\n    apply egRate_succ_lt_of_poly (k := 4) (by omega) (by norm_num) (by norm_num)\n    nlinarith\n  have h6 : egRate 6 \u003c 221 / 1000 := by\n    apply egRate_succ_lt_of_poly (k := 5) (by omega) (by norm_num) (by norm_num)\n    nlinarith\n  exact ⟨h3, h4, h5, h6⟩\n\n/-- Every `egStepSq k` satisfies `1/2 ≤ egStepSq k \u003c 1`, and for `k ≥ 2`, `1/2 \u003c egStepSq k`. -/\nlemma egStepSq_bounds (k : ℕ) :\n    1 / 2 ≤ egStepSq k ∧ egStepSq k \u003c 1 := by\n  unfold egStepSq\n  split_ifs with h\n  · constructor \u003c;> norm_num\n  · have hk : 2 ≤ k := by omega\n    have hpos : 0 \u003c egRate (k + 1) := egRate_pos (k + 1)\n    have hle : egRate (k + 1) ≤ egRate 3 := egRate_antitone (by omega)\n    have h3 : egRate 3 \u003c 4251 / 10000 := egRate_small_bounds.1\n    constructor \u003c;> linarith\n\nlemma egStep_pos (k : ℕ) : 0 \u003c egStep k := by\n  unfold egStep\n  exact Real.sqrt_pos.mpr (by linarith [(egStepSq_bounds k).1])\n\nlemma egStep_sq (k : ℕ) : (egStep k) ^ 2 = egStepSq k := by\n  unfold egStep\n  exact Real.sq_sqrt (by linarith [(egStepSq_bounds k).1])\n\n/-- Universal multiplicative recurrence `P(k + 1) = P(k) * (1 - u_k + u_k²)` for ALL `k : ℕ`. -/\nlemma egRate_mul_rec (k : ℕ) :\n    egRate (k + 1) = egRate k * (1 - egStepSq k + (egStepSq k) ^ 2) := by\n  cases k with\n  | zero =>\n    simp only [egRate, egStepSq, show (0 \u003c 2) by decide, ↓reduceIte]\n    norm_num\n  | succ k' =>\n    cases k' with\n    | zero =>\n      simp only [egRate, egStepSq, show (1 \u003c 2) by decide, ↓reduceIte]\n      norm_num\n    | succ m =>\n      have hk : 2 ≤ m + 2 := by omega\n      have hnot : ¬ (m + 2 \u003c 2) := by omega\n      simp only [egStepSq, hnot, ↓reduceIte]\n      have hq := egRate_quad_rec hk\n      have halg : 1 - (1 - egRate (m + 2 + 1)) + (1 - egRate (m + 2 + 1)) ^ 2 =\n          1 - egRate (m + 2 + 1) + (egRate (m + 2 + 1)) ^ 2 := by ring\n      rw [halg]\n      exact hq.symm\n\n/-- Case-2 validity inequality `1 - u_k ≤ P(k + 1)` for ALL `k : ℕ`\n    (strict for `k = 0, 1` and exact equality for all `k ≥ 2`). -/\nlemma egStepSq_case2_valid (k : ℕ) : 1 - egStepSq k ≤ egRate (k + 1) := by\n  cases k with\n  | zero =>\n    simp only [egStepSq, egRate, show (0 \u003c 2) by decide, ↓reduceIte]; norm_num\n  | succ k' =>\n    cases k' with\n    | zero =>\n      simp only [egStepSq, egRate, show (1 \u003c 2) by decide, ↓reduceIte]; norm_num\n    | succ m =>\n      have hnot : ¬ (m + 2 \u003c 2) := by omega\n      simp only [egStepSq, hnot, ↓reduceIte]\n      linarith\n\n/-- Exact reciprocal recurrence for all `k ≥ 2`: `1 / P(k + 1) = 1 / P(k) + 1 - P(k + 1)`. -/\ntheorem egRate_inv_rec {k : ℕ} (hk : 2 ≤ k) :\n    1 / egRate (k + 1) = 1 / egRate k + 1 - egRate (k + 1) := by\n  have hp : egRate k ≠ 0 := ne_of_gt (egRate_pos k)\n  have hq : egRate (k + 1) ≠ 0 := ne_of_gt (egRate_pos (k + 1))\n  have hquad := egRate_quad_rec hk\n  field_simp [hp, hq]\n  linarith\n\n/-- Universal non-asymptotic bound `1 / P(N) > (3 / 4) * N` for all `N ≥ 1`. -/\nlemma egRate_inv_gt_three_quarter (N : ℕ) (hN : 1 ≤ N) :\n    (3 / 4 : ℝ) * (N : ℝ) \u003c 1 / egRate N := by\n  have hsmall := egRate_small_bounds\n  match N with\n  | 0 => omega\n  | 1 => simp [egRate]; norm_num\n  | 2 => simp [egRate]; norm_num\n  | 3 =>\n    have hpos := egRate_pos 3\n    rw [lt_div_iff₀ hpos]\n    push_cast\n    nlinarith [hsmall.1]\n  | 4 =>\n    have hpos := egRate_pos 4\n    rw [lt_div_iff₀ hpos]\n    push_cast\n    nlinarith [hsmall.2.1]\n  | 5 =>\n    have hpos := egRate_pos 5\n    rw [lt_div_iff₀ hpos]\n    push_cast\n    nlinarith [hsmall.2.2.1]\n  | k + 6 =>\n    induction k with\n    | zero =>\n      have hpos := egRate_pos 6\n      rw [lt_div_iff₀ hpos]\n      push_cast\n      nlinarith [hsmall.2.2.2]\n    | succ m ih =>\n      have hstep : 1 / egRate (m + 6 + 1) = 1 / egRate (m + 6) + 1 - egRate (m + 6 + 1) :=\n        egRate_inv_rec (by omega)\n      have hle6 : egRate (m + 6 + 1) ≤ egRate 6 := egRate_antitone (by omega)\n      have hlt_q : egRate (m + 6 + 1) \u003c 1 / 4 := by linarith [hsmall.2.2.2]\n      have hih : (3 / 4 : ℝ) * ((m + 6 : ℕ) : ℝ) \u003c 1 / egRate (m + 6) := ih (by omega)\n      have hcast : ((m + 1 + 6 : ℕ) : ℝ) = ((m + 6 : ℕ) : ℝ) + 1 := by push_cast; ring\n      have heq : m + 1 + 6 = m + 6 + 1 := by omega\n      rw [heq, hstep]\n      rw [← heq, hcast]\n      linarith\n\n/-- Universal non-asymptotic rate domination for all `N ≥ 1`:\n    `P(N) \u003c 4 / (3 N)` and `P(N) \u003c 4 / (N + 4)` (strictly beating Gorbunov–Loizou–Gidel 2022). -/\ntheorem egRate_nonasymptotic_domination (N : ℕ) (hN : 1 ≤ N) :\n    egRate N \u003c 4 / (3 * (N : ℝ)) ∧ egRate N \u003c 4 / ((N : ℝ) + 4) := by\n  have hpos := egRate_pos N\n  have hNpos : (0 : ℝ) \u003c (N : ℝ) := Nat.cast_pos.mpr (by omega)\n  have hinv := egRate_inv_gt_three_quarter N hN\n  have h1 : egRate N \u003c 4 / (3 * (N : ℝ)) := by\n    rw [lt_div_iff₀ (by positivity : (0 : ℝ) \u003c 3 * (N : ℝ))]\n    have hmul : (3 / 4 : ℝ) * (N : ℝ) * egRate N \u003c 1 := by\n      rwa [lt_div_iff₀ hpos] at hinv\n    linarith\n  have h2 : egRate N \u003c 4 / ((N : ℝ) + 4) := by\n    by_cases h1eq : N = 1\n    · subst h1eq; simp [egRate]; norm_num\n    · have hN2 : (2 : ℝ) ≤ (N : ℝ) := by exact_mod_cast (show 2 ≤ N by omega)\n      have hle : 4 / (3 * (N : ℝ)) ≤ 4 / ((N : ℝ) + 4) := by\n        rw [div_le_div_iff₀ (by positivity) (by positivity)]\n        nlinarith\n      exact lt_of_lt_of_le h1 hle\n  exact ⟨h1, h2⟩\n\n/-- Exact asymptotic rate constant `1 / N`: for every `ε > 0`, eventually `N * P(N) \u003c 1 + ε`\n    (a full 4× asymptotic improvement over the `4 / (N + 4)` constant-step Lyapunov bound). -/\ntheorem egRate_asymp_one (ε : ℝ) (hε : 0 \u003c ε) :\n    ∃ N0 : ℕ, ∀ N : ℕ, N0 ≤ N → (N : ℝ) * egRate N \u003c 1 + ε := by\n  -- Choose δ = ε / (2 * (1 + ε)) > 0, so 1 - δ = (2 + ε) / (2 * (1 + ε)) > 1 / (1 + ε).\n  set δ : ℝ := ε / (2 * (1 + ε))\n  have hδ_pos : 0 \u003c δ := div_pos hε (by linarith)\n  have hδ_lt : δ \u003c 1 / 2 := by\n    rw [div_lt_iff₀ (by linarith : (0 : ℝ) \u003c 2 * (1 + ε))]\n    linarith\n  -- Choose M ≥ 2 such that 4 / (3 * M) ≤ δ, hence egRate M \u003c δ.\n  obtain ⟨M0, hM0⟩ := exists_nat_gt (4 / (3 * δ))\n  set M : ℕ := max M0 2\n  have hM2 : 2 ≤ M := le_max_right M0 2\n  have hM_gt : 4 / (3 * δ) \u003c (M : ℝ) :=\n    lt_of_lt_of_le hM0 (Nat.cast_le.mpr (le_max_left M0 2))\n  have hPM_lt : egRate M \u003c δ := by\n    have hdom := (egRate_nonasymptotic_domination M (by omega)).1\n    have hle : 4 / (3 * (M : ℝ)) \u003c δ := by\n      have hMpos : (0 : ℝ) \u003c (M : ℝ) := Nat.cast_pos.mpr (by omega)\n      rw [div_lt_iff₀ (by positivity : (0 : ℝ) \u003c 3 * (M : ℝ))]\n      rw [div_lt_iff₀ (by positivity : (0 : ℝ) \u003c 3 * δ)] at hM_gt\n      linarith\n    exact lt_trans hdom hle\n  -- By induction on m, 1 / egRate (M + m) ≥ 1 / egRate M + (1 - δ) * m.\n  have hlin : ∀ m : ℕ, 1 / egRate M + (1 - δ) * (m : ℝ) ≤ 1 / egRate (M + m) := by\n    intro m\n    induction m with\n    | zero => simp\n    | succ m ih =>\n      have hrec : 1 / egRate (M + m + 1) = 1 / egRate (M + m) + 1 - egRate (M + m + 1) :=\n        egRate_inv_rec (by omega)\n      have hleM : egRate (M + m + 1) ≤ egRate M := egRate_antitone (by omega)\n      have hcast : ((m + 1 : ℕ) : ℝ) = (m : ℝ) + 1 := by push_cast; ring\n      have heq : M + (m + 1) = M + m + 1 := by omega\n      rw [heq, hrec, hcast]\n      linarith\n  -- Gap between (1 - δ) and 1 / (1 + ε):\n  -- (1 - δ) - 1/(1 + ε) = ε / (2 * (1 + ε)) = δ > 0!\n  have hgap : (1 - δ) - 1 / (1 + ε) = δ := by\n    simp only [δ]\n    have h1pe : (1 + ε : ℝ) ≠ 0 := ne_of_gt (by linarith)\n    field_simp [h1pe]\n    ring\n  obtain ⟨N1, hN1⟩ := exists_nat_gt ((1 - δ) * (M : ℝ) / δ)\n  refine ⟨max N1 M, ?_⟩\n  intro N hN\n  have hNM : M ≤ N := le_trans (le_max_right N1 M) hN\n  have hNN1 : N1 ≤ N := le_trans (le_max_left N1 M) hN\n  have hN_gt : (1 - δ) * (M : ℝ) / δ \u003c (N : ℝ) :=\n    lt_of_lt_of_le hN1 (Nat.cast_le.mpr hNN1)\n  have hNpos : 0 \u003c egRate N := egRate_pos N\n  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hNM\n  have hinv_m := hlin m\n  have hPM_inv_pos : 0 \u003c 1 / egRate M := div_pos one_pos (egRate_pos M)\n  have hcast : ((M + m : ℕ) : ℝ) = (M : ℝ) + (m : ℝ) := by push_cast; ring\n  have h1 : (1 - δ) * ((M + m : ℕ) : ℝ) - (1 - δ) * (M : ℝ) \u003c 1 / egRate (M + m) := by\n    rw [hcast]\n    linarith\n  have h2 : ((M + m : ℕ) : ℝ) / (1 + ε) \u003c (1 - δ) * ((M + m : ℕ) : ℝ) - (1 - δ) * (M : ℝ) := by\n    have hmul : (1 - δ) * (M : ℝ) \u003c ((M + m : ℕ) : ℝ) * δ := by\n      rwa [div_lt_iff₀ hδ_pos] at hN_gt\n    have hrew : (1 - δ) * ((M + m : ℕ) : ℝ) - ((M + m : ℕ) : ℝ) / (1 + ε) =\n        ((1 - δ) - 1 / (1 + ε)) * ((M + m : ℕ) : ℝ) := by ring\n    rw [hgap] at hrew\n    linarith\n  have h3 : ((M + m : ℕ) : ℝ) / (1 + ε) \u003c 1 / egRate (M + m) := lt_trans h2 h1\n  rw [div_lt_div_iff₀ (by linarith : (0 : ℝ) \u003c 1 + ε) hNpos] at h3\n  linarith\n\nend Solution.Schedule\n"
+    },
+    "targetLine": 69
+  },
+  "Coco": {
+    "tab": "No hedging",
+    "ref": "4.2",
+    "title": "Unit steps uniquely minimize the worst case",
+    "text": "For every fixed real schedule, a two-dimensional cocoercive operator imposes a multiplicative penalty. Each factor exceeds one whenever that step differs from one.",
+    "formula": "C\u003csub>N\u003c/sub> = N\u003csup>N\u003c/sup> / (N + 1)\u003csup>N+1\u003c/sup>",
+    "note": "At N = 3 the plot varies h in (1, h, 1). For smooth convex gradients the Silver schedule (√2, 2, √2) guarantees (3 − 2√2)². The cocoercive minimum is over 3.58 times that bound.",
+    "control": [
+      "Step × 10",
+      -10,
+      30,
+      10
+    ],
+    "nodes": [
+      {
+        "label": "Main theorem",
+        "name": "pep_cocoercive_no_hedging_dichotomy",
+        "file": "Pep/Coco/Solution/Main.lean",
+        "line": 757,
+        "parent": 0,
+        "signatureLines": 1,
+        "lastLine": 767
+      },
+      {
+        "label": "Rotation penalty",
+        "name": "cocoercive_no_hedging_lower_bound",
+        "file": "Pep/Coco/Solution/Main.lean",
+        "line": 159,
+        "parent": 0,
+        "signatureLines": 11,
+        "lastLine": 204
+      },
+      {
+        "label": "Unit-step potential",
+        "name": "cocoercive_unit_step_upper_bound",
+        "file": "Pep/Coco/Solution/Main.lean",
+        "line": 365,
+        "parent": 0,
+        "signatureLines": 4,
+        "lastLine": 400
+      },
+      {
+        "label": "Potential decrease",
+        "name": "cocoPot_step_le",
+        "file": "Pep/Coco/Solution/Main.lean",
+        "line": 252,
+        "parent": 2,
+        "signatureLines": 4,
+        "lastLine": 360
+      },
+      {
+        "label": "Gradient embedding",
+        "name": "smoothConvex_imp_cocoercive",
+        "file": "Pep/Coco/Solution/Main.lean",
+        "line": 454,
+        "parent": 0,
+        "signatureLines": 2,
+        "lastLine": 476
+      },
+      {
+        "label": "Gradient upper bound",
+        "name": "smoothConvex_grad3_upper_bound",
+        "file": "Pep/Coco/Solution/Main.lean",
+        "line": 589,
+        "parent": 0,
+        "signatureLines": 5,
+        "lastLine": 734
+      },
+      {
+        "label": "Gram identity",
+        "name": "grad3_scalar_gram_identity",
+        "file": "Pep/Coco/Solution/Main.lean",
+        "line": 491,
+        "parent": 5,
+        "signatureLines": 19,
+        "lastLine": 555
+      },
+      {
+        "label": "Strict separation",
+        "name": "cyclic_monotonicity_separation_n3",
+        "file": "Pep/Coco/Solution/Main.lean",
+        "line": 738,
+        "parent": 0,
+        "signatureLines": 2,
+        "lastLine": 744
+      }
+    ],
+    "challenge": "Pep/Coco/Challenge.lean",
+    "files": {
+      "Pep/Coco/Challenge.lean": "import Mathlib.Analysis.InnerProductSpace.Basic\nimport Mathlib.Analysis.Complex.Basic\nimport Mathlib.Algebra.BigOperators.Group.Finset.Basic\nimport Mathlib.Data.Real.Sqrt\n\nopen scoped BigOperators\n\nnamespace Challenge\n\n/-- Textbook continuous-domain definition of a `(1 / L)`-cocoercive operator `F : E → E`\n    on an arbitrary real inner product space `E`:\n    `‖F(x) - F(y)‖² ≤ L ⟨F(x) - F(y), x - y⟩` for all `x, y ∈ E`.\n    Equivalently, `T = I - (1 / L) F` is firmly nonexpansive and `R = I - (2 / L) F`\n    is nonexpansive. -/\nstructure CocoerciveOn {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    (L : ℝ) (F : E → E) : Prop where\n  L_pos : 0 \u003c L\n  cocoercive : ∀ x y : E, ‖F x - F y‖ ^ 2 ≤ L * @inner ℝ E _ (F x - F y) (x - y)\n\n/-- Textbook continuous-domain definition of an `L`-smooth convex function `f : E → ℝ`\n    with gradient `g : E → E` on an arbitrary real inner product space `E`. -/\nstructure SmoothConvexOn {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    (L : ℝ) (f : E → ℝ) (g : E → E) : Prop where\n  L_pos : 0 \u003c L\n  convex : ∀ x y : E, f x + @inner ℝ E _ (g x) (y - x) ≤ f y\n  smooth : ∀ x y : E, f y ≤ f x + @inner ℝ E _ (g x) (y - x) + (L / 2) * ‖y - x‖ ^ 2\n\n/-- Forward-step (generalized Krasnosel'skii–Mann / gradient descent) iteration with an\n    arbitrary predetermined real stepsize schedule `h : ℕ → ℝ` (allowing arbitrary long\n    steps `h_k > 2`, Silver steps, or negative steps):\n    `x_{k+1} = x_k - (h_k / L) F(x_k)`. -/\nnoncomputable def forwardIter {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    (L : ℝ) (F : E → E) (h : ℕ → ℝ) (x0 : E) : ℕ → E\n  | 0 => x0\n  | k + 1 =>\n    let xk := forwardIter L F h x0 k\n    xk - (h k / L) • F xk\n\n/-- Exact minimax optimal worst-case rate `N^N / (N + 1)^(N + 1)` (~ `1 / (e N)`)\n    for `N` forward steps on `(1 / L)`-cocoercive operators. -/\nnoncomputable def cocoRate (N : ℕ) : ℝ :=\n  (N : ℝ) ^ N / ((N : ℝ) + 1) ^ (N + 1)\n\n/-- Optimal 3-step symmetric long-step gradient-norm schedule `h = (√2, 2, √2)`\n    for `L`-smooth convex functions (reaching the `2 / L` stability boundary at step 2). -/\nnoncomputable def hGrad3 : ℕ → ℝ\n  | 0 => Real.sqrt 2\n  | 1 => 2\n  | 2 => Real.sqrt 2\n  | _ => 1\n\n/-- Immutable target specification (Novelty Breakthrough B):\n    All-`N` Quantitative No-Hedging Impossibility & Cyclic-Monotonicity Dichotomy for\n    `(1 / L)`-Cocoercive Operators vs. `L`-Smooth Convex Gradients:\n    (1) Universal All-`N` Quantitative No-Hedging Lower Bound & Strict Uniqueness of `h ≡ 1`:\n        for EVERY horizon `N ≥ 1`, EVERY `L > 0`, `R > 0`, and EVERY predetermined real\n        stepsize schedule `h : ℕ → ℝ` (including arbitrarily large long steps, Silver steps,\n        and negative steps), there exists a `(1 / L)`-cocoercive linear operator `F : ℂ → ℂ`\n        with `F 0 = 0` and `x0 : ℂ` with `‖x0‖ = R` attaining the exact penalized rate\n          `‖F(x_N)‖² = (N^N / (N+1)^(N+1)) * (∏_{k=0}^{N-1} (1 + (1 - h_k)² / N)) * L² R²`,\n        which is ALWAYS `≥ cocoRate N * L² R²` and STRICTLY GREATER whenever `∃ k \u003c N, h k ≠ 1`.\n    (2) Universal All-`N` Matching Upper Bound at Constant Unit Stepsize `h ≡ 1`:\n        on EVERY real inner product space `E`, EVERY `(1 / L)`-cocoercive operator `F` with\n        zero `x*`, and EVERY `N ≥ 1`, constant `h_k ≡ 1` achieves exact tightness\n          `‖F(x_N)‖² ≤ cocoRate N * L² ‖x_0 - x*‖²`\n        via an exact all-`N` closed-form telescoping potential.\n    (3) Unconditional Baillon–Haddad Embedding: every gradient `g` of an `L`-smooth convex\n        function `f` on any real inner product space `E` is `(1 / L)`-cocoercive.\n    (4) Sharp Cyclic-Monotonicity Separation Witness at `N = 3`:\n        for `L`-smooth convex functions (cyclically monotone `(1 / L)`-cocoercive gradients),\n        the long-step schedule `h = (√2, 2, √2)` achieves\n          `‖g(x_3)‖² ≤ (3 - 2√2)² L² ‖x_0 - x*‖²`\n        via an exact rank-1 `ℚ(√2)` PEP Gram certificate `(3 - 2√2)² ‖L(x_3 - x*) - g_3‖²`,\n        strictly beating the universal cocoercive lower bound `27 / 256` by more than `3.5×`\n        (`(35 / 10) * (3 - 2√2)² \u003c cocoRate 3`). -/\ndef pep_cocoercive_no_hedging_dichotomy : Prop :=\n  (∀ (N : ℕ) (_hN : 1 ≤ N) (L R : ℝ) (_hL : 0 \u003c L) (_hR : 0 \u003c R) (h : ℕ → ℝ),\n      ∃ (F : ℂ → ℂ) (x0 : ℂ),\n        CocoerciveOn L F ∧\n        F 0 = 0 ∧\n        ‖x0‖ = R ∧\n        ‖F (forwardIter L F h x0 N)‖ ^ 2 =\n          cocoRate N * (∏ k ∈ Finset.range N, (1 + (1 - h k) ^ 2 / (N : ℝ))) * L ^ 2 * R ^ 2 ∧\n        cocoRate N * L ^ 2 * R ^ 2 ≤ ‖F (forwardIter L F h x0 N)‖ ^ 2 ∧\n        ((∃ k : ℕ, k \u003c N ∧ h k ≠ 1) →\n          cocoRate N * L ^ 2 * R ^ 2 \u003c ‖F (forwardIter L F h x0 N)‖ ^ 2)) ∧\n  (∀ (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n      (N : ℕ) (_hN : 1 ≤ N) (L : ℝ) (F : E → E) (_hF : CocoerciveOn L F)\n      (x0 xStar : E) (_hzero : F xStar = 0),\n      ‖F (forwardIter L F (fun _ => 1) x0 N)‖ ^ 2 ≤ cocoRate N * L ^ 2 * ‖x0 - xStar‖ ^ 2) ∧\n  (∀ (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n      (L : ℝ) (f : E → ℝ) (g : E → E), SmoothConvexOn L f g → CocoerciveOn L g) ∧\n  ((∀ (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n      (L : ℝ) (f : E → ℝ) (g : E → E) (_hf : SmoothConvexOn L f g)\n      (x0 xStar : E) (_hmin : g xStar = 0),\n      ‖g (forwardIter L g hGrad3 x0 3)‖ ^ 2 ≤\n        (3 - 2 * Real.sqrt 2) ^ 2 * L ^ 2 * ‖x0 - xStar‖ ^ 2) ∧\n   ((35 / 10 : ℝ) * (3 - 2 * Real.sqrt 2) ^ 2 \u003c cocoRate 3))\n\nend Challenge\n",
+      "Pep/Coco/Solution/Main.lean": "import Pep.Coco.Challenge\nimport Mathlib.Algebra.Order.BigOperators.Group.Finset\nimport Mathlib.Tactic.Linarith\nimport Mathlib.Tactic.Ring\nimport Mathlib.Tactic.FieldSimp\nimport Mathlib.Tactic.Positivity\nimport Mathlib.Tactic.NormNum\n\nopen scoped BigOperators\n\nnamespace Solution.NoHedgingLowerBound\n\nopen Challenge\n\n/-- Complex eigenvalue `λ_N = (1 + i √N) / (N + 1)` lying on the cocoercivity circle\n    `Re(λ_N) = |λ_N|² = 1 / (N + 1)`. -/\nnoncomputable def cocoEig (N : ℕ) : ℂ :=\n  ⟨1 / ((N : ℝ) + 1), Real.sqrt (N : ℝ) / ((N : ℝ) + 1)⟩\n\n/-- 2D rotated linear `(1 / L)`-cocoercive operator `F_N(z) = L * λ_N * z` on `ℂ ≅ ℝ²`. -/\nnoncomputable def rotCocoOp (N : ℕ) (L : ℝ) (z : ℂ) : ℂ :=\n  (L : ℂ) * cocoEig N * z\n\n/-- Exact circle identity: `Complex.normSq (cocoEig N) = 1 / (N + 1)` and `(cocoEig N).re = 1 / (N + 1)`. -/\nlemma cocoEig_circle (N : ℕ) :\n    Complex.normSq (cocoEig N) = 1 / ((N : ℝ) + 1) ∧ (cocoEig N).re = 1 / ((N : ℝ) + 1) := by\n  have hNnn : (0 : ℝ) ≤ (N : ℝ) := Nat.cast_nonneg N\n  have hNp1 : ((N : ℝ) + 1) ≠ 0 := ne_of_gt (by positivity)\n  have hsq : Real.sqrt (N : ℝ) ^ 2 = (N : ℝ) := Real.sq_sqrt hNnn\n  constructor\n  · rw [Complex.normSq_apply]\n    simp only [cocoEig]\n    have hmul : (1 / ((N : ℝ) + 1)) * (1 / ((N : ℝ) + 1)) +\n        (Real.sqrt (N : ℝ) / ((N : ℝ) + 1)) * (Real.sqrt (N : ℝ) / ((N : ℝ) + 1)) =\n        (1 + Real.sqrt (N : ℝ) ^ 2) / ((N : ℝ) + 1) ^ 2 := by\n      field_simp [hNp1]\n    rw [hmul, hsq]\n    field_simp [hNp1]\n    ring\n  · simp [cocoEig]\n\n/-- `rotCocoOp N L` is unconditionally `(1 / L)`-cocoercive on `ℂ` for every `N : ℕ` and `L > 0`. -/\nlemma rotCocoOp_cocoercive (N : ℕ) {L : ℝ} (hL : 0 \u003c L) :\n    CocoerciveOn L (rotCocoOp N L) where\n  L_pos := hL\n  cocoercive := by\n    intro x y\n    have hsub : rotCocoOp N L x - rotCocoOp N L y = (L : ℂ) * cocoEig N * (x - y) := by\n      simp only [rotCocoOp]; ring\n    rw [hsub]\n    have hlhs : ‖(L : ℂ) * cocoEig N * (x - y)‖ ^ 2 =\n        L ^ 2 * (1 / ((N : ℝ) + 1)) * ‖x - y‖ ^ 2 := by\n      rw [norm_mul, norm_mul, mul_pow, mul_pow, Complex.norm_real, Real.norm_eq_abs,\n          abs_of_pos hL, ← Complex.normSq_eq_norm_sq, (cocoEig_circle N).1]\n    have hrhs : L * @inner ℝ ℂ _ ((L : ℂ) * cocoEig N * (x - y)) (x - y) =\n        L ^ 2 * (1 / ((N : ℝ) + 1)) * ‖x - y‖ ^ 2 := by\n      rw [Complex.inner]\n      have hconj : (starRingEnd ℂ) ((L : ℂ) * cocoEig N * (x - y)) =\n          (L : ℂ) * (starRingEnd ℂ) (cocoEig N) * (starRingEnd ℂ) (x - y) := by\n        simp [map_mul, Complex.conj_ofReal]\n      rw [hconj]\n      have hrearr : (x - y) * ((L : ℂ) * (starRingEnd ℂ) (cocoEig N) * (starRingEnd ℂ) (x - y)) =\n          ((L : ℂ) * (starRingEnd ℂ) (cocoEig N)) * ((x - y) * (starRingEnd ℂ) (x - y)) := by ring\n      rw [hrearr, Complex.mul_conj]\n      have hre : (((L : ℂ) * (starRingEnd ℂ) (cocoEig N)) * (Complex.normSq (x - y) : ℂ)).re =\n          L * (cocoEig N).re * Complex.normSq (x - y) := by\n        simp [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, Complex.conj_re, Complex.conj_im]\n      rw [hre, (cocoEig_circle N).2, Complex.normSq_eq_norm_sq]\n      ring\n    linarith\n\n/-- Exact 1-step complex contraction identity for an arbitrary real stepsize `h_k`:\n    `‖x_{k+1}‖² = ((N / (N + 1)) * (1 + (1 - h_k)² / N)) * ‖x_k‖²`. -/\nlemma rotCocoOp_step_norm_sq {N : ℕ} (hN : 1 ≤ N) {L : ℝ} (hL : 0 \u003c L)\n    (h : ℕ → ℝ) (x0 : ℂ) (k : ℕ) :\n    ‖forwardIter L (rotCocoOp N L) h x0 (k + 1)‖ ^ 2 =\n      ((N : ℝ) / ((N : ℝ) + 1) * (1 + (1 - h k) ^ 2 / (N : ℝ))) *\n        ‖forwardIter L (rotCocoOp N L) h x0 k‖ ^ 2 := by\n  have hLne : (L : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (ne_of_gt hL)\n  have hNpos : (0 : ℝ) \u003c (N : ℝ) := Nat.cast_pos.mpr (by omega)\n  have hNne : (N : ℝ) ≠ 0 := ne_of_gt hNpos\n  have hNp1 : ((N : ℝ) + 1) ≠ 0 := ne_of_gt (by positivity)\n  have hsq : Real.sqrt (N : ℝ) ^ 2 = (N : ℝ) := Real.sq_sqrt (le_of_lt hNpos)\n  set xk := forwardIter L (rotCocoOp N L) h x0 k\n  have hstep : forwardIter L (rotCocoOp N L) h x0 (k + 1) =\n      (1 - (h k : ℂ) * cocoEig N) * xk := by\n    simp only [forwardIter, rotCocoOp, Complex.real_smul, Complex.ofReal_div]\n    field_simp [hLne]\n    ring\n  rw [hstep, norm_mul, mul_pow, ← Complex.normSq_eq_norm_sq]\n  have hns : Complex.normSq (1 - (h k : ℂ) * cocoEig N) =\n      (N : ℝ) / ((N : ℝ) + 1) * (1 + (1 - h k) ^ 2 / (N : ℝ)) := by\n    rw [Complex.normSq_apply]\n    simp only [Complex.sub_re, Complex.sub_im, Complex.one_re, Complex.one_im,\n      Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, cocoEig]\n    have h1 : (1 - (h k * (1 / ((N : ℝ) + 1)) - 0 * (Real.sqrt (N : ℝ) / ((N : ℝ) + 1)))) *\n        (1 - (h k * (1 / ((N : ℝ) + 1)) - 0 * (Real.sqrt (N : ℝ) / ((N : ℝ) + 1)))) +\n        (0 - (h k * (Real.sqrt (N : ℝ) / ((N : ℝ) + 1)) + 0 * (1 / ((N : ℝ) + 1)))) *\n        (0 - (h k * (Real.sqrt (N : ℝ) / ((N : ℝ) + 1)) + 0 * (1 / ((N : ℝ) + 1)))) =\n        (1 - h k / ((N : ℝ) + 1)) ^ 2 + (h k) ^ 2 * Real.sqrt (N : ℝ) ^ 2 / ((N : ℝ) + 1) ^ 2 := by\n      field_simp [hNp1]\n      ring\n    rw [h1, hsq]\n    field_simp [hNne, hNp1]\n    ring\n  rw [hns]\n\n/-- Exact `k`-step norm-squared product identity for `rotCocoOp N L` under arbitrary `h : ℕ → ℝ`. -/\nlemma rotCocoOp_iter_norm_sq {N : ℕ} (hN : 1 ≤ N) {L : ℝ} (hL : 0 \u003c L)\n    (h : ℕ → ℝ) (x0 : ℂ) (m : ℕ) :\n    ‖forwardIter L (rotCocoOp N L) h x0 m‖ ^ 2 =\n      ((N : ℝ) / ((N : ℝ) + 1)) ^ m *\n        (∏ k ∈ Finset.range m, (1 + (1 - h k) ^ 2 / (N : ℝ))) * ‖x0‖ ^ 2 := by\n  induction m with\n  | zero => simp [forwardIter]\n  | succ m ih =>\n    rw [rotCocoOp_step_norm_sq hN hL h x0 m, ih, Finset.prod_range_succ, pow_succ]\n    ring\n\n/-- Elementary `1 ≤ ∏` lemma over `ℝ` for factors `≥ 1`. -/\nlemma one_le_prod_real {s : Finset ℕ} {f : ℕ → ℝ} (hf : ∀ x ∈ s, 1 ≤ f x) :\n    1 ≤ ∏ x ∈ s, f x := by\n  classical\n  induction s using Finset.induction_on with\n  | empty => simp\n  | @insert a s ha ih =>\n    rw [Finset.prod_insert ha]\n    have h1 : 1 ≤ f a := hf a (Finset.mem_insert_self a s)\n    have h2 : 1 ≤ ∏ x ∈ s, f x := ih fun x hx => hf x (Finset.mem_insert_of_mem hx)\n    nlinarith\n\n/-- Product penalty factor is always `≥ 1`, and strictly `> 1` whenever `∃ k \u003c N, h k ≠ 1`. -/\nlemma prod_penalty_bounds {N : ℕ} (hN : 1 ≤ N) (h : ℕ → ℝ) :\n    1 ≤ (∏ k ∈ Finset.range N, (1 + (1 - h k) ^ 2 / (N : ℝ))) ∧\n    ((∃ k : ℕ, k \u003c N ∧ h k ≠ 1) →\n      1 \u003c (∏ k ∈ Finset.range N, (1 + (1 - h k) ^ 2 / (N : ℝ)))) := by\n  have hNpos : (0 : ℝ) \u003c (N : ℝ) := Nat.cast_pos.mpr (by omega)\n  have hge1 : ∀ k : ℕ, 1 ≤ 1 + (1 - h k) ^ 2 / (N : ℝ) := by\n    intro k\n    have hnn : 0 ≤ (1 - h k) ^ 2 / (N : ℝ) := div_nonneg (sq_nonneg _) (le_of_lt hNpos)\n    linarith\n  have hprod_ge : 1 ≤ ∏ k ∈ Finset.range N, (1 + (1 - h k) ^ 2 / (N : ℝ)) :=\n    one_le_prod_real fun k _ => hge1 k\n  refine ⟨hprod_ge, ?_⟩\n  rintro ⟨k0, hk0_lt, hk0_ne⟩\n  have hk0_mem : k0 ∈ Finset.range N := Finset.mem_range.mpr hk0_lt\n  rw [← Finset.mul_prod_erase (Finset.range N) (fun k => 1 + (1 - h k) ^ 2 / (N : ℝ)) hk0_mem]\n  have hgt1 : 1 \u003c 1 + (1 - h k0) ^ 2 / (N : ℝ) := by\n    have hsub : 1 - h k0 ≠ 0 := sub_ne_zero.mpr hk0_ne.symm\n    have hsq : 0 \u003c (1 - h k0) ^ 2 := sq_pos_of_ne_zero hsub\n    have hdiv : 0 \u003c (1 - h k0) ^ 2 / (N : ℝ) := div_pos hsq hNpos\n    linarith\n  have herase_ge : 1 ≤ ∏ k ∈ (Finset.range N).erase k0, (1 + (1 - h k) ^ 2 / (N : ℝ)) :=\n    one_le_prod_real fun k _ => hge1 k\n  nlinarith\n\n/-- Main Part 1 theorem: Universal all-`N` quantitative no-hedging impossibility and\n    strict uniqueness of constant unit stepsize `h ≡ 1` for `(1 / L)`-cocoercive operators. -/\ntheorem cocoercive_no_hedging_lower_bound (N : ℕ) (hN : 1 ≤ N) (L R : ℝ)\n    (hL : 0 \u003c L) (hR : 0 \u003c R) (h : ℕ → ℝ) :\n    ∃ (F : ℂ → ℂ) (x0 : ℂ),\n      CocoerciveOn L F ∧\n      F 0 = 0 ∧\n      ‖x0‖ = R ∧\n      ‖F (forwardIter L F h x0 N)‖ ^ 2 =\n        cocoRate N * (∏ k ∈ Finset.range N, (1 + (1 - h k) ^ 2 / (N : ℝ))) * L ^ 2 * R ^ 2 ∧\n      cocoRate N * L ^ 2 * R ^ 2 ≤ ‖F (forwardIter L F h x0 N)‖ ^ 2 ∧\n      ((∃ k : ℕ, k \u003c N ∧ h k ≠ 1) →\n        cocoRate N * L ^ 2 * R ^ 2 \u003c ‖F (forwardIter L F h x0 N)‖ ^ 2) := by\n  have hNpos : (0 : ℝ) \u003c (N : ℝ) := Nat.cast_pos.mpr (by omega)\n  have hNp1_pos : (0 : ℝ) \u003c (N : ℝ) + 1 := by positivity\n  have hNp1_ne : ((N : ℝ) + 1) ≠ 0 := ne_of_gt hNp1_pos\n  have hrate_pos : 0 \u003c cocoRate N := by\n    unfold cocoRate\n    positivity\n  have hEq : ‖rotCocoOp N L (forwardIter L (rotCocoOp N L) h (R : ℂ) N)‖ ^ 2 =\n      cocoRate N * (∏ k ∈ Finset.range N, (1 + (1 - h k) ^ 2 / (N : ℝ))) * L ^ 2 * R ^ 2 := by\n    simp only [rotCocoOp, norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hL]\n    rw [← Complex.normSq_eq_norm_sq (cocoEig N), (cocoEig_circle N).1,\n        rotCocoOp_iter_norm_sq hN hL h (R : ℂ) N, Complex.norm_real, Real.norm_eq_abs,\n        abs_of_pos hR]\n    unfold cocoRate\n    rw [div_pow, pow_succ]\n    field_simp [hNp1_ne]\n    ring\n  have hpen := prod_penalty_bounds hN h\n  have hbase_pos : 0 \u003c cocoRate N * L ^ 2 * R ^ 2 := by positivity\n  refine ⟨rotCocoOp N L, (R : ℂ), rotCocoOp_cocoercive N hL, ?_, ?_, hEq, ?_, ?_⟩\n  · simp [rotCocoOp]\n  · rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hR]\n  · rw [hEq]\n    have hrew : cocoRate N * (∏ k ∈ Finset.range N, (1 + (1 - h k) ^ 2 / (N : ℝ))) * L ^ 2 * R ^ 2 =\n        (cocoRate N * L ^ 2 * R ^ 2) * (∏ k ∈ Finset.range N, (1 + (1 - h k) ^ 2 / (N : ℝ))) := by\n      ring\n    rw [hrew]\n    nlinarith [hpen.1]\n  · intro hex\n    rw [hEq]\n    have hrew : cocoRate N * (∏ k ∈ Finset.range N, (1 + (1 - h k) ^ 2 / (N : ℝ))) * L ^ 2 * R ^ 2 =\n        (cocoRate N * L ^ 2 * R ^ 2) * (∏ k ∈ Finset.range N, (1 + (1 - h k) ^ 2 / (N : ℝ))) := by\n      ring\n    rw [hrew]\n    have hgt := hpen.2 hex\n    nlinarith\n\nend Solution.NoHedgingLowerBound\n\nnamespace Solution.CocoercivePotential\n\nopen Challenge\n\nlocal notation \"ip\" => @inner ℝ _ _\n\n/-- Pure-scalar exact polynomial identity certifying the 1-step drop of the scaled\n    all-`N` telescoping Lyapunov potential `N * Θ_k` for `(1 / L)`-cocoercive forward steps\n    at unit stepsize `h ≡ 1`.\n    Variables: `N` (as real `n > 0`), `k` (as real `kr`),\n    `d2 = L² ‖x_k - x*‖²`, `f2 = ‖F_k‖²`, `g2 = ‖F_{k+1}‖²`,\n    `df = L ⟨x_k - x*, F_k⟩`, `dg = L ⟨x_k - x*, F_{k+1}⟩`, `fg = ⟨F_k, F_{k+1}⟩`.\n    Notice `L(x_{k+1} - x*) = L(x_k - x*) - F_k`, so:\n      `L² ‖x_{k+1} - x*‖² = d2 - 2 df + f2`,\n      `L ⟨x_{k+1} - x*, F_{k+1}⟩ = dg - fg`,\n      `‖(n + 1) F_{k+1} - L(x_{k+1} - x*) - n F_k‖²`\n        `= ‖(n + 1) F_{k+1} - L(x_k - x*) - (n - 1) F_k‖²`. -/\nlemma coco_one_step_scalar_identity (n kr d2 f2 g2 df dg fg : ℝ) :\n    let lhs_k   := n * ((n - kr) * d2 + kr * (n - 1) * f2 + 2 * kr * df)\n    let lhs_kp1 := (n + 1) * ((n - (kr + 1)) * (d2 - 2 * df + f2) +\n                    (kr + 1) * (n - 1) * g2 + 2 * (kr + 1) * (dg - fg))\n    let sq_term := (n + 1) ^ 2 * g2 + d2 + (n - 1) ^ 2 * f2 -\n                    2 * (n + 1) * dg - 2 * (n + 1) * (n - 1) * fg + 2 * (n - 1) * df\n    lhs_k - lhs_kp1 =\n      2 * (kr + 1) * n * (n + 1) * (fg - g2) +\n      2 * (n - 1 - kr) * n * (df - f2) +\n      (kr + 1) * sq_term := by\n  dsimp only\n  ring\n\n/-- Scaled telescoping potential `N * Θ_m` for fixed horizon `N ≥ 1` and `0 ≤ m ≤ N`:\n    `cocoPot N L F x0 xStar m = (N^(N - m) / (N + 1)^(N + 1 - m)) * ((N - m) L² ‖x_m - x*‖² + m (N - 1) ‖F_m‖² + 2 m L ⟨x_m - x*, F_m⟩)`.\n    Uses strictly natural-number exponents `N - m` and `N + 1 - m`. -/\nnoncomputable def cocoPot {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    (N : ℕ) (L : ℝ) (F : E → E) (x0 xStar : E) (m : ℕ) : ℝ :=\n  let xm := forwardIter L F (fun _ => 1) x0 m\n  let fm := F xm\n  let dm := xm - xStar\n  ((N : ℝ) ^ (N - m) / ((N : ℝ) + 1) ^ (N + 1 - m)) *\n    (((N : ℝ) - (m : ℝ)) * L ^ 2 * ‖dm‖ ^ 2 +\n     (m : ℝ) * ((N : ℝ) - 1) * ‖fm‖ ^ 2 +\n     2 * (m : ℝ) * L * ip dm fm)\n\n/-- 1-step monotonicity `cocoPot N (k + 1) ≤ cocoPot N k` for every `k \u003c N`. -/\nlemma cocoPot_step_le {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    {N k : ℕ} (hN : 1 ≤ N) (hk : k \u003c N)\n    {L : ℝ} {F : E → E} (hF : CocoerciveOn L F) (x0 xStar : E) (hzero : F xStar = 0) :\n    cocoPot N L F x0 xStar (k + 1) ≤ cocoPot N L F x0 xStar k := by\n  have hL : 0 \u003c L := hF.L_pos\n  have hLne : L ≠ 0 := ne_of_gt hL\n  have hNpos : (0 : ℝ) \u003c (N : ℝ) := Nat.cast_pos.mpr (by omega)\n  have hNp1 : (0 : ℝ) \u003c (N : ℝ) + 1 := by positivity\n  set xk := forwardIter L F (fun _ => 1) x0 k\n  set xkp := forwardIter L F (fun _ => 1) x0 (k + 1)\n  set fk := F xk\n  set fkp := F xkp\n  set dk := xk - xStar\n  set dkp := xkp - xStar\n  have hxkp_eq : xkp = xk - (1 / L) • fk := by simp [xkp, forwardIter, xk, fk]\n  have hdkp_eq : dkp = dk - (1 / L) • fk := by simp only [dkp, dk, hxkp_eq]; abel\n  -- Local cocoercivity 1: ⟨fk, fkp⟩ - ‖fkp‖² ≥ 0 (from cocoercive xk xkp)\n  have hcoco_step : 0 ≤ ip fk fkp - ‖fkp‖ ^ 2 := by\n    have hc := hF.cocoercive xk xkp\n    have hdx : xk - xkp = (1 / L) • fk := by rw [hxkp_eq]; abel\n    rw [hdx, inner_smul_right, inner_sub_left] at hc\n    change ‖fk - fkp‖ ^ 2 ≤ L * (1 / L * (ip fk fk - ip fkp fk)) at hc\n    rw [real_inner_self_eq_norm_sq, real_inner_comm fk fkp, norm_sub_sq_real] at hc\n    have hmul : L * ((1 / L) * (‖fk‖ ^ 2 - ip fk fkp)) = ‖fk‖ ^ 2 - ip fk fkp := by\n      field_simp [hLne]\n    rw [hmul] at hc\n    linarith\n  -- Local cocoercivity 2: L ⟨dk, fk⟩ - ‖fk‖² ≥ 0 (from cocoercive xk xStar)\n  have hcoco_star : 0 ≤ L * ip dk fk - ‖fk‖ ^ 2 := by\n    have hc := hF.cocoercive xk xStar\n    rw [hzero, sub_zero] at hc\n    change ‖fk‖ ^ 2 ≤ L * ip fk dk at hc\n    rw [real_inner_comm dk fk] at hc\n    linarith\n  -- Auxiliary Hilbert-space square: ‖((N+1) : ℝ) • fkp - (L • dk) - ((N : ℝ) - 1) • fk‖² ≥ 0\n  set v : E := (((N : ℝ) + 1) • fkp) - (L • dk) - (((N : ℝ) - 1) • fk)\n  have hv_nn : 0 ≤ ‖v‖ ^ 2 := sq_nonneg _\n  have hv_exp : ‖v‖ ^ 2 =\n      ((N : ℝ) + 1) ^ 2 * ‖fkp‖ ^ 2 + L ^ 2 * ‖dk‖ ^ 2 + ((N : ℝ) - 1) ^ 2 * ‖fk‖ ^ 2 -\n      2 * ((N : ℝ) + 1) * (L * ip dk fkp) -\n      2 * ((N : ℝ) + 1) * ((N : ℝ) - 1) * ip fk fkp +\n      2 * ((N : ℝ) - 1) * (L * ip dk fk) := by\n    simp only [v]\n    rw [← real_inner_self_eq_norm_sq]\n    simp only [inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right,\n      RCLike.conj_to_real, real_inner_self_eq_norm_sq]\n    rw [real_inner_comm fkp dk, real_inner_comm fkp fk, real_inner_comm fk dk]\n    ring\n  -- Expand dkp terms:\n  have hdkp_norm : L ^ 2 * ‖dkp‖ ^ 2 = L ^ 2 * ‖dk‖ ^ 2 - 2 * (L * ip dk fk) + ‖fk‖ ^ 2 := by\n    rw [hdkp_eq, norm_sub_sq_real, norm_smul, Real.norm_eq_abs, abs_of_pos (div_pos one_pos hL),\n        mul_pow, inner_smul_right]\n    field_simp [hLne]\n  have hdkp_ip : L * ip dkp fkp = L * ip dk fkp - ip fk fkp := by\n    rw [hdkp_eq, inner_sub_left, inner_smul_left, RCLike.conj_to_real]\n    field_simp [hLne]\n  -- Nonnegativity of bracket:\n  have hN1mk : (0 : ℝ) ≤ (N : ℝ) - 1 - (k : ℝ) := by\n    have hle : k + 1 ≤ N := hk\n    have hcast : (k : ℝ) + 1 ≤ (N : ℝ) := by exact_mod_cast hle\n    linarith\n  have hbracket_nn :\n      0 ≤ 2 * ((k : ℝ) + 1) * (N : ℝ) * ((N : ℝ) + 1) * (ip fk fkp - ‖fkp‖ ^ 2) +\n          2 * ((N : ℝ) - 1 - (k : ℝ)) * (N : ℝ) * (L * ip dk fk - ‖fk‖ ^ 2) +\n          ((k : ℝ) + 1) * ‖v‖ ^ 2 := by\n    have t1 : 0 ≤ 2 * ((k : ℝ) + 1) * (N : ℝ) * ((N : ℝ) + 1) * (ip fk fkp - ‖fkp‖ ^ 2) :=\n      mul_nonneg (by positivity) hcoco_step\n    have t2 : 0 ≤ 2 * ((N : ℝ) - 1 - (k : ℝ)) * (N : ℝ) * (L * ip dk fk - ‖fk‖ ^ 2) :=\n      mul_nonneg (by positivity) hcoco_star\n    have t3 : 0 ≤ ((k : ℝ) + 1) * ‖v‖ ^ 2 := mul_nonneg (by positivity) hv_nn\n    linarith\n  rw [hv_exp] at hbracket_nn\n  have hid := coco_one_step_scalar_identity (N : ℝ) (k : ℝ)\n    (L ^ 2 * ‖dk‖ ^ 2) (‖fk‖ ^ 2) (‖fkp‖ ^ 2) (L * ip dk fk) (L * ip dk fkp) (ip fk fkp)\n  dsimp only at hid\n  rw [← hid] at hbracket_nn\n  -- Scale by the positive common factor N^(N - 1 - k) / (N + 1)^(N + 1 - k):\n  set fac : ℝ := (N : ℝ) ^ (N - 1 - k) / ((N : ℝ) + 1) ^ (N + 1 - k)\n  have hfac_nn : 0 ≤ fac := by positivity\n  have hscaled := mul_nonneg hfac_nn hbracket_nn\n  have hpowN : N - k = (N - 1 - k) + 1 := by omega\n  have hpowP : N + 1 - k = (N + 1 - (k + 1)) + 1 := by omega\n  have hpot_diff : cocoPot N L F x0 xStar k - cocoPot N L F x0 xStar (k + 1) =\n      fac * ((N : ℝ) * (((N : ℝ) - (k : ℝ)) * (L ^ 2 * ‖dk‖ ^ 2) + (k : ℝ) * ((N : ℝ) - 1) * ‖fk‖ ^ 2 +\n              2 * (k : ℝ) * (L * ip dk fk)) -\n             ((N : ℝ) + 1) * (((N : ℝ) - ((k : ℝ) + 1)) * (L ^ 2 * ‖dk‖ ^ 2 - 2 * (L * ip dk fk) + ‖fk‖ ^ 2) +\n              ((k : ℝ) + 1) * ((N : ℝ) - 1) * ‖fkp‖ ^ 2 +\n              2 * ((k : ℝ) + 1) * (L * ip dk fkp - ip fk fkp))) := by\n    simp only [cocoPot, fac]\n    change ((N : ℝ) ^ (N - k) / ((N : ℝ) + 1) ^ (N + 1 - k)) *\n        (((N : ℝ) - (k : ℝ)) * L ^ 2 * ‖dk‖ ^ 2 + (k : ℝ) * ((N : ℝ) - 1) * ‖fk‖ ^ 2 +\n          2 * (k : ℝ) * L * ip dk fk) -\n      ((N : ℝ) ^ (N - (k + 1)) / ((N : ℝ) + 1) ^ (N + 1 - (k + 1))) *\n        (((N : ℝ) - ((k + 1 : ℕ) : ℝ)) * L ^ 2 * ‖dkp‖ ^ 2 +\n          ((k + 1 : ℕ) : ℝ) * ((N : ℝ) - 1) * ‖fkp‖ ^ 2 +\n          2 * ((k + 1 : ℕ) : ℝ) * L * ip dkp fkp) = _\n    have hrew1 : ((N : ℝ) - ((k + 1 : ℕ) : ℝ)) * L ^ 2 * ‖dkp‖ ^ 2 =\n        ((N : ℝ) - ((k : ℝ) + 1)) * (L ^ 2 * ‖dkp‖ ^ 2) := by push_cast; ring\n    have hrew2 : 2 * ((k + 1 : ℕ) : ℝ) * L * ip dkp fkp =\n        2 * ((k : ℝ) + 1) * (L * ip dkp fkp) := by push_cast; ring\n    have hrew3 : ((k + 1 : ℕ) : ℝ) * ((N : ℝ) - 1) * ‖fkp‖ ^ 2 =\n        ((k : ℝ) + 1) * ((N : ℝ) - 1) * ‖fkp‖ ^ 2 := by push_cast; ring\n    rw [hrew1, hrew2, hrew3, hdkp_norm, hdkp_ip]\n    have hsub_eq : N - (k + 1) = N - 1 - k := by omega\n    rw [hsub_eq, hpowN, pow_succ, hpowP, pow_succ]\n    have hNp1_ne : ((N : ℝ) + 1) ≠ 0 := ne_of_gt hNp1\n    have hpow_ne : ((N : ℝ) + 1) ^ (N + 1 - (k + 1)) ≠ 0 := pow_ne_zero _ hNp1_ne\n    field_simp [hNp1_ne, hpow_ne]\n  linarith\n\n/-- Main Part 2 theorem: Universal all-`N` matching upper bound at constant unit stepsize `h ≡ 1`\n    on arbitrary real inner product spaces `E`:\n    `‖F(x_N)‖² ≤ (N^N / (N + 1)^(N + 1)) * L² * ‖x_0 - x*‖²`. -/\ntheorem cocoercive_unit_step_upper_bound {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    (N : ℕ) (hN : 1 ≤ N) (L : ℝ) (F : E → E) (hF : CocoerciveOn L F)\n    (x0 xStar : E) (hzero : F xStar = 0) :\n    ‖F (forwardIter L F (fun _ => 1) x0 N)‖ ^ 2 ≤ cocoRate N * L ^ 2 * ‖x0 - xStar‖ ^ 2 := by\n  have hNpos : (0 : ℝ) \u003c (N : ℝ) := Nat.cast_pos.mpr (by omega)\n  have hNp1 : (0 : ℝ) \u003c (N : ℝ) + 1 := by positivity\n  -- By induction on m ≤ N, cocoPot m ≤ cocoPot 0.\n  have hmono : ∀ m : ℕ, m ≤ N → cocoPot N L F x0 xStar m ≤ cocoPot N L F x0 xStar 0 := by\n    intro m hm\n    induction m with\n    | zero => exact le_rfl\n    | succ m ih =>\n      exact le_trans (cocoPot_step_le hN (by omega) hF x0 xStar hzero) (ih (by omega))\n  have hN0 := hmono N le_rfl\n  -- Evaluate cocoPot at m = 0: N * cocoRate N * L² ‖x_0 - x*‖²\n  have hpot0 : cocoPot N L F x0 xStar 0 = (N : ℝ) * (cocoRate N * L ^ 2 * ‖x0 - xStar‖ ^ 2) := by\n    simp only [cocoPot, cocoRate, Nat.sub_zero, Nat.cast_zero, sub_zero, zero_mul, add_zero,\n      forwardIter]\n    ring\n  -- Evaluate cocoPot at m = N: ≥ N * ‖F(x_N)‖² via cocoercive (x_N, x*)!\n  set xN := forwardIter L F (fun _ => 1) x0 N\n  have hcocoN : ‖F xN‖ ^ 2 ≤ L * ip (xN - xStar) (F xN) := by\n    have hc := hF.cocoercive xN xStar\n    rw [hzero, sub_zero, real_inner_comm (xN - xStar) (F xN)] at hc\n    exact hc\n  have hpotN : (N : ℝ) * ‖F xN‖ ^ 2 ≤ cocoPot N L F x0 xStar N := by\n    simp only [cocoPot, Nat.sub_self, pow_zero, sub_self, zero_mul, zero_add]\n    have h1 : N + 1 - N = 1 := by omega\n    rw [h1, pow_one]\n    change (N : ℝ) * ‖F xN‖ ^ 2 ≤\n      (1 / ((N : ℝ) + 1)) * ((N : ℝ) * ((N : ℝ) - 1) * ‖F xN‖ ^ 2 + 2 * (N : ℝ) * L * ip (xN - xStar) (F xN))\n    rw [one_div_mul_eq_div, le_div_iff₀ hNp1]\n    nlinarith\n  have hcomb : (N : ℝ) * ‖F xN‖ ^ 2 ≤ (N : ℝ) * (cocoRate N * L ^ 2 * ‖x0 - xStar‖ ^ 2) := by\n    linarith\n  exact le_of_mul_le_mul_left hcomb hNpos\n\nend Solution.CocoercivePotential\n\nnamespace Solution.SmoothConvexGrad3\n\nopen Challenge\n\nlocal notation \"ip\" => @inner ℝ _ _\n\n/-- Continuous-domain Baillon–Haddad interpolation inequality derived unconditionally from\n    `SmoothConvexOn L f g`:\n    `f(x) - f(y) - ⟨g(y), x - y⟩ - (1 / (2 L)) ‖g(x) - g(y)‖² ≥ 0`. -/\nlemma pep_bracket_nonneg {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    {L : ℝ} {f : E → ℝ} {g : E → E} (hf : SmoothConvexOn L f g) (x y : E) :\n    0 ≤ f x - f y - ip (g y) (x - y) - (1 / (2 * L)) * ‖g x - g y‖ ^ 2 := by\n  have hL : 0 \u003c L := hf.L_pos\n  have hLne : L ≠ 0 := ne_of_gt hL\n  set z : E := x - (1 / L) • (g x - g y)\n  have hconv : f y + ip (g y) (z - y) ≤ f z := hf.convex y z\n  have hsmo : f z ≤ f x + ip (g x) (z - x) + (L / 2) * ‖z - x‖ ^ 2 := hf.smooth x z\n  have hzx : z - x = -(1 / L) • (g x - g y) := by simp only [z, neg_smul]; abel\n  have hzy : z - y = (x - y) - (1 / L) • (g x - g y) := by simp only [z]; abel\n  have hnorm : (L / 2) * ‖z - x‖ ^ 2 = (1 / (2 * L)) * ‖g x - g y‖ ^ 2 := by\n    rw [hzx, norm_smul, Real.norm_eq_abs, abs_neg, abs_of_pos (div_pos one_pos hL), mul_pow]\n    field_simp [hLne]\n  have hip1 : ip (g x) (z - x) = -(1 / L) * ip (g x) (g x - g y) := by\n    rw [hzx, inner_smul_right]\n  have hip2 : ip (g y) (z - y) = ip (g y) (x - y) - (1 / L) * ip (g y) (g x - g y) := by\n    rw [hzy, inner_sub_right, inner_smul_right]\n  have hdiff : ip (g x) (g x - g y) - ip (g y) (g x - g y) = ‖g x - g y‖ ^ 2 := by\n    rw [← inner_sub_left, real_inner_self_eq_norm_sq]\n  have hmul : (1 / L) * (ip (g x) (g x - g y) - ip (g y) (g x - g y)) =\n      (1 / L) * ‖g x - g y‖ ^ 2 := by rw [hdiff]\n  have h2 : (1 / L) * ‖g x - g y‖ ^ 2 - (1 / (2 * L)) * ‖g x - g y‖ ^ 2 =\n      (1 / (2 * L)) * ‖g x - g y‖ ^ 2 := by field_simp [hLne]; ring\n  linarith\n\n/-- Division-free scaled Baillon–Haddad bracket (`2 L` times `pep_bracket_nonneg`):\n    `2 L f(x) - 2 L f(y) - 2 ⟨g(y), L • (x - y)⟩ - ‖g(x) - g(y)‖² ≥ 0`. -/\nlemma pep_bracket_scaled {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    {L : ℝ} {f : E → ℝ} {g : E → E} (hf : SmoothConvexOn L f g) (x y : E) :\n    0 ≤ 2 * L * f x - 2 * L * f y - 2 * ip (g y) (L • (x - y)) - ‖g x - g y‖ ^ 2 := by\n  have hL : 0 \u003c L := hf.L_pos\n  have hLne : L ≠ 0 := ne_of_gt hL\n  have h1 := pep_bracket_nonneg hf x y\n  have h2 := mul_nonneg (by positivity : (0 : ℝ) ≤ 2 * L) h1\n  rw [inner_smul_right]\n  have hrew : 2 * L * (f x - f y - ip (g y) (x - y) - 1 / (2 * L) * ‖g x - g y‖ ^ 2) =\n      2 * L * f x - 2 * L * f y - 2 * (L * ip (g y) (x - y)) - ‖g x - g y‖ ^ 2 := by\n    field_simp [hLne]\n  linarith only [h2, hrew]\n\n/-- Main Part 3 theorem: Unconditional Baillon–Haddad embedding `SmoothConvexOn L f g → CocoerciveOn L g`. -/\ntheorem smoothConvex_imp_cocoercive {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    (L : ℝ) (f : E → ℝ) (g : E → E) (hf : SmoothConvexOn L f g) : CocoerciveOn L g where\n  L_pos := hf.L_pos\n  cocoercive := by\n    intro x y\n    have hL : 0 \u003c L := hf.L_pos\n    have hLne : L ≠ 0 := ne_of_gt hL\n    have h1 := pep_bracket_nonneg hf x y\n    have h2 := pep_bracket_nonneg hf y x\n    rw [norm_sub_rev (g y) (g x)] at h2\n    have hadd : 0 ≤ -(ip (g y) (x - y) + ip (g x) (y - x)) - (1 / L) * ‖g x - g y‖ ^ 2 := by\n      have hhalf : (1 / (2 * L)) * ‖g x - g y‖ ^ 2 + (1 / (2 * L)) * ‖g x - g y‖ ^ 2 =\n          (1 / L) * ‖g x - g y‖ ^ 2 := by field_simp [hLne]; ring\n      linarith\n    have hip : -(ip (g y) (x - y) + ip (g x) (y - x)) = ip (g x - g y) (x - y) := by\n      have hny : ip (g x) (y - x) = -ip (g x) (x - y) := by rw [← inner_neg_right, neg_sub]\n      rw [hny, inner_sub_left]; ring\n    rw [hip] at hadd\n    have hmul : 0 ≤ L * (ip (g x - g y) (x - y) - (1 / L) * ‖g x - g y‖ ^ 2) :=\n      mul_nonneg (le_of_lt hL) hadd\n    have hrew : L * (ip (g x - g y) (x - y) - (1 / L) * ‖g x - g y‖ ^ 2) =\n        L * ip (g x - g y) (x - y) - ‖g x - g y‖ ^ 2 := by field_simp [hLne]\n    linarith\n\n/-- Tight rational bounds on `√2`: `1414/1000 \u003c √2 \u003c 1415/1000`. -/\nlemma sqrt_two_bounds : (1414 / 1000 : ℝ) \u003c Real.sqrt 2 ∧ Real.sqrt 2 \u003c (1415 / 1000 : ℝ) := by\n  constructor\n  · calc (1414 / 1000 : ℝ) = Real.sqrt ((1414 / 1000 : ℝ) ^ 2) := (Real.sqrt_sq (by norm_num)).symm\n      _ \u003c Real.sqrt 2 := Real.sqrt_lt_sqrt (by norm_num) (by norm_num)\n  · calc Real.sqrt 2 \u003c Real.sqrt ((1415 / 1000 : ℝ) ^ 2) := Real.sqrt_lt_sqrt (by norm_num) (by norm_num)\n      _ = (1415 / 1000 : ℝ) := Real.sqrt_sq (by norm_num)\n\n/-- Pure-integer polynomial certificate identity over `ℤ[r] / (r² - 2)` (zero divisions!)\n    certifying the exact rank-1 PEP Gram identity (divided by the unit `(3 - 2√2)² = (17 + 12√2)⁻¹`)\n    for `‖g_3‖² ≤ (3 - 2√2)² L² ‖x_0 - x*‖²` under `h = (√2, 2, √2)`.\n    All 12 dual multipliers are strictly positive in `ℤ[√2]`, and the single rank-1 Gram\n    square is `‖L (x_3 - x*) - g_3‖²`. -/\nlemma grad3_scalar_gram_identity (r F0 F1 F2 F3 Fs D0 n1 n2 n3 n4\n    p01 p02 p03 p04 p12 p13 p14 p23 p24 p34 : ℝ) (hr2 : r ^ 2 = 2) :\n    (1 + r) * (F0 - F1 - 2 * (r * p12) - (n1 - 2 * p12 + n2)) +\n    (F1 - F0 + 2 * (r * n1) - (n2 - 2 * p12 + n1)) +\n    (2 + r) * (F1 - F2 - 2 * (2 * p23) - (n2 - 2 * p23 + n3)) +\n    (1 + r) * (F1 - F3 - 2 * (2 * p24 + r * p34) - (n2 - 2 * p24 + n4)) +\n    (7 + 5 * r) * (F2 - F3 - 2 * (r * p34) - (n3 - 2 * p34 + n4)) +\n    (1 + r) * (F3 - F1 + 2 * (2 * n2 + r * p23) - (n4 - 2 * p24 + n2)) +\n    (5 + 3 * r) * (F3 - F2 + 2 * (r * n3) - (n4 - 2 * p34 + n3)) +\n    (3 + 2 * r) * (F3 - Fs - n4) +\n    r * (Fs - F0 + 2 * p01 - n1) +\n    2 * (Fs - F1 + 2 * (p02 - r * p12) - n2) +\n    r * (Fs - F2 + 2 * (p03 - r * p13 - 2 * p23) - n3) +\n    (Fs - F3 + 2 * (p04 - r * p14 - 2 * p24 - r * p34) - n4) +\n    (D0 + 2 * n1 + 4 * n2 + 2 * n3 + n4 -\n      2 * r * p01 - 4 * p02 - 2 * r * p03 - 2 * p04 +\n      4 * r * p12 + 4 * p13 + 2 * r * p14 +\n      4 * r * p23 + 4 * p24 + 2 * r * p34)\n    = D0 - (17 + 12 * r) * n4 := by\n  have hF :\n      (1 + r) * (F0 - F1) + (F1 - F0) + (2 + r) * (F1 - F2) + (1 + r) * (F1 - F3) +\n      (7 + 5 * r) * (F2 - F3) + (1 + r) * (F3 - F1) + (5 + 3 * r) * (F3 - F2) +\n      (3 + 2 * r) * (F3 - Fs) + r * (Fs - F0) + 2 * (Fs - F1) + r * (Fs - F2) + (Fs - F3) = 0 := by\n    ring\n  have hG :\n      (1 + r) * (-2 * (r * p12) - (n1 - 2 * p12 + n2)) +\n      (2 * (r * n1) - (n2 - 2 * p12 + n1)) +\n      (2 + r) * (-2 * (2 * p23) - (n2 - 2 * p23 + n3)) +\n      (1 + r) * (-2 * (2 * p24 + r * p34) - (n2 - 2 * p24 + n4)) +\n      (7 + 5 * r) * (-2 * (r * p34) - (n3 - 2 * p34 + n4)) +\n      (1 + r) * (2 * (2 * n2 + r * p23) - (n4 - 2 * p24 + n2)) +\n      (5 + 3 * r) * (2 * (r * n3) - (n4 - 2 * p34 + n3)) +\n      (3 + 2 * r) * (-n4) +\n      r * (2 * p01 - n1) +\n      2 * (2 * (p02 - r * p12) - n2) +\n      r * (2 * (p03 - r * p13 - 2 * p23) - n3) +\n      (2 * (p04 - r * p14 - 2 * p24 - r * p34) - n4) +\n      (2 * n1 + 4 * n2 + 2 * n3 + n4 -\n        2 * r * p01 - 4 * p02 - 2 * r * p03 - 2 * p04 +\n        4 * r * p12 + 4 * p13 + 2 * r * p14 +\n        4 * r * p23 + 4 * p24 + 2 * r * p34) =\n      -(17 + 12 * r) * n4 := by\n    have hsplit :\n        (1 + r) * (-2 * (r * p12) - (n1 - 2 * p12 + n2)) +\n        (2 * (r * n1) - (n2 - 2 * p12 + n1)) +\n        (2 + r) * (-2 * (2 * p23) - (n2 - 2 * p23 + n3)) +\n        (1 + r) * (-2 * (2 * p24 + r * p34) - (n2 - 2 * p24 + n4)) +\n        (7 + 5 * r) * (-2 * (r * p34) - (n3 - 2 * p34 + n4)) +\n        (1 + r) * (2 * (2 * n2 + r * p23) - (n4 - 2 * p24 + n2)) +\n        (5 + 3 * r) * (2 * (r * n3) - (n4 - 2 * p34 + n3)) +\n        (3 + 2 * r) * (-n4) +\n        r * (2 * p01 - n1) +\n        2 * (2 * (p02 - r * p12) - n2) +\n        r * (2 * (p03 - r * p13 - 2 * p23) - n3) +\n        (2 * (p04 - r * p14 - 2 * p24 - r * p34) - n4) +\n        (2 * n1 + 4 * n2 + 2 * n3 + n4 -\n          2 * r * p01 - 4 * p02 - 2 * r * p03 - 2 * p04 +\n          4 * r * p12 + 4 * p13 + 2 * r * p14 +\n          4 * r * p23 + 4 * p24 + 2 * r * p34) +\n        (17 + 12 * r) * n4 =\n        (r ^ 2 - 2) * (6 * n3 - 2 * p12 - 2 * p13 + 2 * p23 - 12 * p34) := by\n      ring\n    rw [hr2] at hsplit\n    linarith\n  linarith\n\n/-- Helper: expand `‖v0 - r•v1 - 2•v2 - r•v3 - v4‖²` in any real inner product space. -/\nlemma norm_grad3_cert_sq {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    (r : ℝ) (hr2 : r ^ 2 = 2) (v0 v1 v2 v3 v4 : E) :\n    ‖v0 - r • v1 - (2 : ℝ) • v2 - r • v3 - v4‖ ^ 2 =\n      ‖v0‖ ^ 2 + 2 * ‖v1‖ ^ 2 + 4 * ‖v2‖ ^ 2 + 2 * ‖v3‖ ^ 2 + ‖v4‖ ^ 2 -\n      2 * r * ip v1 v0 - 4 * ip v2 v0 - 2 * r * ip v3 v0 - 2 * ip v4 v0 +\n      4 * r * ip v2 v1 + 4 * ip v3 v1 + 2 * r * ip v4 v1 +\n      4 * r * ip v3 v2 + 4 * ip v4 v2 + 2 * r * ip v4 v3 := by\n  rw [← real_inner_self_eq_norm_sq]\n  simp only [inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right,\n    RCLike.conj_to_real, real_inner_self_eq_norm_sq]\n  rw [real_inner_comm v1 v0, real_inner_comm v2 v0, real_inner_comm v3 v0, real_inner_comm v4 v0,\n      real_inner_comm v2 v1, real_inner_comm v3 v1, real_inner_comm v4 v1,\n      real_inner_comm v3 v2, real_inner_comm v4 v2, real_inner_comm v4 v3]\n  have h1 :\n      ‖v0‖ ^ 2 - r * ip v1 v0 - 2 * ip v2 v0 - r * ip v3 v0 - ip v4 v0 -\n      (r * ip v1 v0 - r * (r * ‖v1‖ ^ 2) - r * (2 * ip v2 v1) - r * (r * ip v3 v1) - r * ip v4 v1) -\n      (2 * ip v2 v0 - 2 * (r * ip v2 v1) - 2 * (2 * ‖v2‖ ^ 2) - 2 * (r * ip v3 v2) - 2 * ip v4 v2) -\n      (r * ip v3 v0 - r * (r * ip v3 v1) - r * (2 * ip v3 v2) - r * (r * ‖v3‖ ^ 2) - r * ip v4 v3) -\n      (ip v4 v0 - r * ip v4 v1 - 2 * ip v4 v2 - r * ip v4 v3 - ‖v4‖ ^ 2) -\n      (‖v0‖ ^ 2 + 2 * ‖v1‖ ^ 2 + 4 * ‖v2‖ ^ 2 + 2 * ‖v3‖ ^ 2 + ‖v4‖ ^ 2 -\n        2 * r * ip v1 v0 - 4 * ip v2 v0 - 2 * r * ip v3 v0 - 2 * ip v4 v0 +\n        4 * r * ip v2 v1 + 4 * ip v3 v1 + 2 * r * ip v4 v1 +\n        4 * r * ip v3 v2 + 4 * ip v4 v2 + 2 * r * ip v4 v3) =\n      (r ^ 2 - 2) * (‖v1‖ ^ 2 + 2 * ip v3 v1 + ‖v3‖ ^ 2) := by\n    ring\n  rw [hr2] at h1\n  linarith\n\n/-- Main Part 4A theorem: Universal Hilbert-space upper bound for 3-step symmetric long-step\n    gradient descent `h = (√2, 2, √2)` on `L`-smooth convex functions:\n    `‖g(x_3)‖² ≤ (3 - 2√2)² L² ‖x_0 - x*‖²`. -/\ntheorem smoothConvex_grad3_upper_bound {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    (L : ℝ) (f : E → ℝ) (g : E → E) (hf : SmoothConvexOn L f g)\n    (x0 xStar : E) (hmin : g xStar = 0) :\n    ‖g (forwardIter L g hGrad3 x0 3)‖ ^ 2 ≤\n      (3 - 2 * Real.sqrt 2) ^ 2 * L ^ 2 * ‖x0 - xStar‖ ^ 2 := by\n  have hL : 0 \u003c L := hf.L_pos\n  have hLne : L ≠ 0 := ne_of_gt hL\n  set r : ℝ := Real.sqrt 2\n  have hr2 : r ^ 2 = 2 := Real.sq_sqrt (by norm_num)\n  have hr_pos : 0 \u003c r := Real.sqrt_pos.mpr (by norm_num)\n  set c : ℝ := (3 - 2 * r) ^ 2\n  have hc_nn : 0 ≤ c := sq_nonneg _\n  set x1 := forwardIter L g hGrad3 x0 1\n  set x2 := forwardIter L g hGrad3 x0 2\n  set x3 := forwardIter L g hGrad3 x0 3\n  set g0 := g x0\n  set g1 := g x1\n  set g2 := g x2\n  set g3 := g x3\n  set d0 : E := L • (x0 - xStar)\n  have hx1_def : x1 = x0 - (r / L) • g0 := rfl\n  have hx2_def : x2 = x1 - (2 / L) • g1 := rfl\n  have hx3_def : x3 = x2 - (r / L) • g2 := rfl\n  have hsmul_r : L • ((r / L) • g0) = r • g0 := by\n    rw [smul_smul, mul_div_cancel₀ r hLne]\n  have hsmul_2 : L • ((2 / L) • g1) = (2 : ℝ) • g1 := by\n    rw [smul_smul, mul_div_cancel₀ (2 : ℝ) hLne]\n  have hsmul_r2 : L • ((r / L) • g2) = r • g2 := by\n    rw [smul_smul, mul_div_cancel₀ r hLne]\n  have hx01 : L • (x0 - x1) = r • g0 := by\n    have : x0 - x1 = (r / L) • g0 := by rw [hx1_def]; abel\n    rw [this, hsmul_r]\n  have hx10 : L • (x1 - x0) = -(r • g0) := by\n    have : x1 - x0 = -(x0 - x1) := by abel\n    rw [this, smul_neg, hx01]\n  have hx12 : L • (x1 - x2) = (2 : ℝ) • g1 := by\n    have : x1 - x2 = (2 / L) • g1 := by rw [hx2_def]; abel\n    rw [this, hsmul_2]\n  have hx23 : L • (x2 - x3) = r • g2 := by\n    have : x2 - x3 = (r / L) • g2 := by rw [hx3_def]; abel\n    rw [this, hsmul_r2]\n  have hx13 : L • (x1 - x3) = (2 : ℝ) • g1 + r • g2 := by\n    have : x1 - x3 = (x1 - x2) + (x2 - x3) := by abel\n    rw [this, smul_add, hx12, hx23]\n  have hx31 : L • (x3 - x1) = -((2 : ℝ) • g1 + r • g2) := by\n    have : x3 - x1 = -(x1 - x3) := by abel\n    rw [this, smul_neg, hx13]\n  have hx32 : L • (x3 - x2) = -(r • g2) := by\n    have : x3 - x2 = -(x2 - x3) := by abel\n    rw [this, smul_neg, hx23]\n  have hx1s : L • (x1 - xStar) = d0 - r • g0 := by\n    have : x1 - xStar = (x0 - xStar) - (x0 - x1) := by abel\n    rw [this, smul_sub, hx01]\n  have hx2s : L • (x2 - xStar) = d0 - r • g0 - (2 : ℝ) • g1 := by\n    have : x2 - xStar = (x1 - xStar) - (x1 - x2) := by abel\n    rw [this, smul_sub, hx1s, hx12]\n  have hx3s : L • (x3 - xStar) = d0 - r • g0 - (2 : ℝ) • g1 - r • g2 := by\n    have : x3 - xStar = (x2 - xStar) - (x2 - x3) := by abel\n    rw [this, smul_sub, hx2s, hx23]\n  have hB01 := pep_bracket_scaled hf x0 x1\n  have hB10 := pep_bracket_scaled hf x1 x0\n  have hB12 := pep_bracket_scaled hf x1 x2\n  have hB13 := pep_bracket_scaled hf x1 x3\n  have hB23 := pep_bracket_scaled hf x2 x3\n  have hB31 := pep_bracket_scaled hf x3 x1\n  have hB32 := pep_bracket_scaled hf x3 x2\n  have hB3s : 0 ≤ 2 * L * f x3 - 2 * L * f xStar - ‖g3‖ ^ 2 := by\n    have h := pep_bracket_scaled hf x3 xStar\n    rw [hmin, inner_zero_left, mul_zero, sub_zero, sub_zero] at h\n    exact h\n  have hBs0 : 0 ≤ 2 * L * f xStar - 2 * L * f x0 + 2 * ip g0 d0 - ‖g0‖ ^ 2 := by\n    have h := pep_bracket_scaled hf xStar x0\n    have hnx : L • (xStar - x0) = -d0 := by simp only [d0, ← smul_neg, neg_sub]\n    rw [hmin, zero_sub, norm_neg, hnx, inner_neg_right, mul_neg, sub_neg_eq_add] at h\n    exact h\n  have hBs1 : 0 ≤ 2 * L * f xStar - 2 * L * f x1 + 2 * ip g1 (L • (x1 - xStar)) - ‖g1‖ ^ 2 := by\n    have h := pep_bracket_scaled hf xStar x1\n    have hnx : L • (xStar - x1) = -(L • (x1 - xStar)) := by rw [← smul_neg, neg_sub]\n    rw [hmin, zero_sub, norm_neg, hnx, inner_neg_right, mul_neg, sub_neg_eq_add] at h\n    exact h\n  have hBs2 : 0 ≤ 2 * L * f xStar - 2 * L * f x2 + 2 * ip g2 (L • (x2 - xStar)) - ‖g2‖ ^ 2 := by\n    have h := pep_bracket_scaled hf xStar x2\n    have hnx : L • (xStar - x2) = -(L • (x2 - xStar)) := by rw [← smul_neg, neg_sub]\n    rw [hmin, zero_sub, norm_neg, hnx, inner_neg_right, mul_neg, sub_neg_eq_add] at h\n    exact h\n  have hBs3 : 0 ≤ 2 * L * f xStar - 2 * L * f x3 + 2 * ip g3 (L • (x3 - xStar)) - ‖g3‖ ^ 2 := by\n    have h := pep_bracket_scaled hf xStar x3\n    have hnx : L • (xStar - x3) = -(L • (x3 - xStar)) := by rw [← smul_neg, neg_sub]\n    rw [hmin, zero_sub, norm_neg, hnx, inner_neg_right, mul_neg, sub_neg_eq_add] at h\n    exact h\n  set w : E := d0 - r • g0 - (2 : ℝ) • g1 - r • g2 - g3\n  have hw_nn : 0 ≤ ‖w‖ ^ 2 := sq_nonneg _\n  have hsum_nn :\n      0 ≤ (1 + r) * (2 * L * f x0 - 2 * L * f x1 - 2 * ip g1 (L • (x0 - x1)) - ‖g0 - g1‖ ^ 2) +\n          (2 * L * f x1 - 2 * L * f x0 - 2 * ip g0 (L • (x1 - x0)) - ‖g1 - g0‖ ^ 2) +\n          (2 + r) * (2 * L * f x1 - 2 * L * f x2 - 2 * ip g2 (L • (x1 - x2)) - ‖g1 - g2‖ ^ 2) +\n          (1 + r) * (2 * L * f x1 - 2 * L * f x3 - 2 * ip g3 (L • (x1 - x3)) - ‖g1 - g3‖ ^ 2) +\n          (7 + 5 * r) * (2 * L * f x2 - 2 * L * f x3 - 2 * ip g3 (L • (x2 - x3)) - ‖g2 - g3‖ ^ 2) +\n          (1 + r) * (2 * L * f x3 - 2 * L * f x1 - 2 * ip g1 (L • (x3 - x1)) - ‖g3 - g1‖ ^ 2) +\n          (5 + 3 * r) * (2 * L * f x3 - 2 * L * f x2 - 2 * ip g2 (L • (x3 - x2)) - ‖g3 - g2‖ ^ 2) +\n          (3 + 2 * r) * (2 * L * f x3 - 2 * L * f xStar - ‖g3‖ ^ 2) +\n          r * (2 * L * f xStar - 2 * L * f x0 + 2 * ip g0 d0 - ‖g0‖ ^ 2) +\n          2 * (2 * L * f xStar - 2 * L * f x1 + 2 * ip g1 (L • (x1 - xStar)) - ‖g1‖ ^ 2) +\n          r * (2 * L * f xStar - 2 * L * f x2 + 2 * ip g2 (L • (x2 - xStar)) - ‖g2‖ ^ 2) +\n          (2 * L * f xStar - 2 * L * f x3 + 2 * ip g3 (L • (x3 - xStar)) - ‖g3‖ ^ 2) +\n          ‖w‖ ^ 2 := by\n    have t1 := mul_nonneg (by linarith only [hr_pos] : (0 : ℝ) ≤ 1 + r) hB01\n    have t3 := mul_nonneg (by linarith only [hr_pos] : (0 : ℝ) ≤ 2 + r) hB12\n    have t4 := mul_nonneg (by linarith only [hr_pos] : (0 : ℝ) ≤ 1 + r) hB13\n    have t5 := mul_nonneg (by linarith only [hr_pos] : (0 : ℝ) ≤ 7 + 5 * r) hB23\n    have t6 := mul_nonneg (by linarith only [hr_pos] : (0 : ℝ) ≤ 1 + r) hB31\n    have t7 := mul_nonneg (by linarith only [hr_pos] : (0 : ℝ) ≤ 5 + 3 * r) hB32\n    have t8 := mul_nonneg (by linarith only [hr_pos] : (0 : ℝ) ≤ 3 + 2 * r) hB3s\n    have t9 := mul_nonneg (le_of_lt hr_pos) hBs0\n    have t10 := mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) hBs1\n    have t11 := mul_nonneg (le_of_lt hr_pos) hBs2\n    exact add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg\n      (add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg t1 hB10) t3) t4) t5) t6) t7)\n      t8) t9) t10) t11) hBs3) hw_nn\n  rw [hx01, hx10, hx12, hx13, hx23, hx31, hx32, hx1s, hx2s, hx3s] at hsum_nn\n  simp only [inner_neg_right, inner_add_right, inner_sub_right, inner_smul_right,\n    norm_sub_sq_real, real_inner_self_eq_norm_sq, mul_neg, sub_neg_eq_add] at hsum_nn\n  rw [norm_grad3_cert_sq r hr2 d0 g0 g1 g2 g3] at hsum_nn\n  simp only [real_inner_comm g1 g0, real_inner_comm g2 g1, real_inner_comm g3 g1,\n      real_inner_comm g3 g2] at hsum_nn\n  have hd0_norm : ‖d0‖ ^ 2 = L ^ 2 * ‖x0 - xStar‖ ^ 2 := by\n    simp only [d0, norm_smul, Real.norm_eq_abs, abs_of_pos hL, mul_pow]\n  rw [hd0_norm] at hsum_nn\n  have hid := grad3_scalar_gram_identity r\n    (2 * L * f x0) (2 * L * f x1) (2 * L * f x2) (2 * L * f x3) (2 * L * f xStar)\n    (L ^ 2 * ‖x0 - xStar‖ ^ 2) (‖g0‖ ^ 2) (‖g1‖ ^ 2) (‖g2‖ ^ 2) (‖g3‖ ^ 2)\n    (ip g0 d0) (ip g1 d0) (ip g2 d0) (ip g3 d0)\n    (ip g1 g0) (ip g2 g0) (ip g3 g0)\n    (ip g2 g1) (ip g3 g1) (ip g3 g2) hr2\n  rw [hid] at hsum_nn\n  have hunit : c * (17 + 12 * r) = 1 := by\n    dsimp only [c]\n    nlinarith only [hr2]\n  have hmul : 0 ≤ c * (L ^ 2 * ‖x0 - xStar‖ ^ 2 - (17 + 12 * r) * ‖g3‖ ^ 2) :=\n    mul_nonneg hc_nn hsum_nn\n  have hfinal : c * (L ^ 2 * ‖x0 - xStar‖ ^ 2 - (17 + 12 * r) * ‖g3‖ ^ 2) =\n      c * L ^ 2 * ‖x0 - xStar‖ ^ 2 - ‖g3‖ ^ 2 := by\n    calc c * (L ^ 2 * ‖x0 - xStar‖ ^ 2 - (17 + 12 * r) * ‖g3‖ ^ 2)\n        = c * L ^ 2 * ‖x0 - xStar‖ ^ 2 - (c * (17 + 12 * r)) * ‖g3‖ ^ 2 := by ring\n      _ = c * L ^ 2 * ‖x0 - xStar‖ ^ 2 - ‖g3‖ ^ 2 := by rw [hunit, one_mul]\n  linarith only [hmul, hfinal]\n\n/-- Main Part 4B theorem: Strict `> 3.5×` cyclic-monotonicity separation at `N = 3`:\n    `(35 / 10) * (3 - 2√2)² \u003c cocoRate 3 = 27 / 256`. -/\ntheorem cyclic_monotonicity_separation_n3 :\n    (35 / 10 : ℝ) * (3 - 2 * Real.sqrt 2) ^ 2 \u003c cocoRate 3 := by\n  have hb := sqrt_two_bounds\n  have hsq : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)\n  unfold cocoRate\n  norm_num\n  nlinarith\n\nend Solution.SmoothConvexGrad3\n\nnamespace Solution.Main\n\nopen Challenge Solution.NoHedgingLowerBound Solution.CocoercivePotential Solution.SmoothConvexGrad3\n\n/-- Main target theorem matching `Challenge.pep_cocoercive_no_hedging_dichotomy` with zero\n    statement drift: certifies simultaneously the all-`N` quantitative no-hedging impossibility\n    and strict uniqueness of constant unit stepsize `h ≡ 1` for `(1 / L)`-cocoercive operators,\n    the matching all-`N` upper bound via an exact telescoping potential, the Baillon–Haddad\n    embedding, and the `> 3.5×` cyclic-monotonicity separation witness at `N = 3`. -/\ntheorem pep_cocoercive_no_hedging_dichotomy : Challenge.pep_cocoercive_no_hedging_dichotomy := by\n  refine ⟨?_, ?_, ?_, ?_⟩\n  · intro N hN L R hL hR h\n    exact cocoercive_no_hedging_lower_bound N hN L R hL hR h\n  · intro E _ _ N hN L F hF x0 xStar hzero\n    exact cocoercive_unit_step_upper_bound N hN L F hF x0 xStar hzero\n  · intro E _ _ L f g hf\n    exact smoothConvex_imp_cocoercive L f g hf\n  · refine ⟨?_, cyclic_monotonicity_separation_n3⟩\n    intro E _ _ L f g hf x0 xStar hmin\n    exact smoothConvex_grad3_upper_bound L f g hf x0 xStar hmin\n\nend Solution.Main\n"
+    },
+    "targetLine": 76
+  }
+}</script>
+<script>
+function plot(id, n) {
+  const blue = '#1e4b7a', rust = '#9d412b', green = '#315847', grey = '#5e5449';
+  const out = [];
+  const label = (x,y,text,color=grey,anchor='start',bold=false) =>
+    out.push(`<text style="paint-order:stroke;stroke:#faf6ee;stroke-width:4;stroke-linejoin:round" x="${x}" y="${y}" fill="${color}" text-anchor="${anchor}" font-weight="${bold?700:400}">${text}</text>`);
+  function line(x,y,X,Y,c='#d5cbb8',d='',w=1) {
+    out.push(`<path d="M${x} ${y}L${X} ${Y}" fill="none" stroke="${c}" stroke-width="${w}" stroke-dasharray="${d||"none"}"/>`);
+  }
+  const round = x => +x.toFixed(2);
+  function dot(x,y,color,r=5,hollow=false){
+    out.push(`<circle cx="${round(x)}" cy="${round(y)}" r="${r}" stroke="${color}" stroke-width="2.5" fill="${hollow?"#faf6ee":color}"/>`);
+  }
+  function curve(points,c,dash='none'){
+    out.push(`<polyline points="${points.map(([x,y])=>round(x)+","+round(y)).join(" ")}" fill="none" stroke="${c}" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${dash}"/>`);
+  }
+  function axes(title,unit,first,last,min,max,ticks,rows) {
+    label(10,24,title,'#26201a','start',true);
+    label(585,24,unit,grey,'end');
+    const x = v => round(55+513*(v-first)/(last-first));
+    const y = v => round(238-182*(v-min)/(max-min));
+    for (const value of rows) {
+      line(55,y(value),568,y(value));
+      label(42,y(value)+6,String(value),grey,'end');
+    }
+    for(const t of ticks) label(x(t),267,String(t),grey,'middle');
+    return [x,y];
+  }
+  let caption,readout;
+  if(id==='EG'){
+    const [x,y]=axes('Squared residual','Iterations  N',1,20,0,.8,[1,5,10,15,20],[0,.2,.4,.6,.8]);
+    const p=[1,.75,.5625];
+    for(let i=2;i<20;i++) {
+      const q=p[i];
+      p.push(2*q/(1+q+Math.sqrt((1-q)*(1+3*q))));
+    }
+    const a=p.slice(1).map((q,i)=>[x(i+1),y(4/(i+5))]);
+    const b=p.slice(1).map((q,i)=>[x(i+1),y(q)]);
+    out.push(`<polygon fill="#1e4b7a" fill-opacity=".06" points="${a.concat(b.slice().reverse()).map(pt=>pt.join(",")).join(" ")}"/>`);
+    line(x(n),a[n-1][1],x(n),238,'#897c6a','3 5');
+    curve(a,rust,'8 6'); curve(b,blue);
+    dot(...a[n-1],rust,5,true); dot(...b[n-1],blue);
+    label(260,91,'GLG (2022)  ·  4/(N + 4)',rust,'start',true);
+    line(327,102,309,171,rust);
+    label(65,208,'Increasing EG',blue,'start',true);
+    line(195,202,224,198,blue);
+    caption='Increasing EG against the GLG bound for the normalized squared residual';
+    readout='P('+n+') = '+p[n].toFixed(5)+'   ·   GLG '+(4/(n+4)).toFixed(5)+'   ·   '+(4/(n+4)/p[n]).toFixed(2)+'×';
+  } else if(id==='Coco'){
+    const [x,y]=axes('Rotation witness','Middle step  h',-1,3,0,.3,[-1,0,1,2,3],[0,.1,.2,.3]);
+    const rate=v=>27/256*(1+(1-v)**2/3);
+    const h=n/10;
+    curve(Array.from({length:81},(_,i)=>[x(i/20-1),y(rate(i/20-1))]),blue);
+    line(55,y(27/256),568,y(27/256),grey,'4 5');
+    line(55,y((3-2*Math.SQRT2)**2),568,y((3-2*Math.SQRT2)**2),rust,'9 4',2.5);
+    dot(x(h),y(rate(h)),blue);
+    label(310,85,'Steps (1, h, 1)',blue,'middle',true);
+    label(310,134,'Gu–Yang floor  ·  27/256',grey,'middle');
+    label(310,206,'Silver steps on gradients',rust,'middle',true);
+    caption='The planar cocoercive witness is smallest at the unit middle step. Silver steps use a different schedule on gradients.';
+    readout='h = '+h.toFixed(1)+'   ·   witness '+rate(h).toFixed(5)+'   ·   minimum 0.10547';
+  }
+  return {svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 282" width="600" height="282" role="img" aria-label="${caption}">
+<title>${caption}</title>
+<rect width="600" height="282" fill="#faf6ee"/>
+<g font-family="Lato, system-ui, sans-serif" font-size="19" style="font-variant-numeric:tabular-nums">
+${out.join("\n")}
+</g></svg>`,readout};
+}
+
+const get = id => document.getElementById(id);
+const topics = JSON.parse(get('sources').textContent);
+let current, nodeIndex, mode;
+function button(text, action) {
+  const el = document.createElement('button');
+  el.type='button';
+  el.textContent=text;
+  el.addEventListener('click',action);
+  return el;
+}
+function press(parent,selected) {
+  Array.from(get(parent).children).forEach((b,i)=>b.setAttribute('aria-pressed', i===selected));
+}
+function highlight(code) {
+  const pre=get('lean');
+  pre.replaceChildren();
+  const token=/--[^\n]*|\/-[\s\S]*?-\/|\b(?:theorem|lemma|def|namespace|structure|inductive|by|have|obtain|exact|intro|refine|let|fun|show|apply|calc|rcases|import|export|noncomputable|where|end)\b/g;
+  let start=0;
+  for(const m of code.matchAll(token)){
+    pre.append(code.slice(start,m.index));
+    const span=document.createElement('span');
+    span.className=m[0].includes('-')?'comment':'kw';
+    span.textContent=m[0];
+    pre.append(span);
+    start=m.index+m[0].length;
+  }
+  pre.append(code.slice(start));
+  pre.scrollTop=0;
+}
+function display(next) {
+  mode=next;
+  const data=topics[current], node=data.nodes[nodeIndex];
+  const file=mode===0 && nodeIndex===0 ? data.challenge : node.file;
+  // All four views slice the same bundled Lean files.
+  const lines=data.files[node.file].split('\n');
+  let code=lines.slice(node.line-1,node.lastLine).join('\n');
+  if(mode===0){
+    if(nodeIndex===0){
+      code=data.files[file].split('\n').slice(data.targetLine-1).join('\n').split('\nend Challenge')[0].trimEnd();
+    } else {
+      code=lines.slice(node.line-1,node.line-1+node.signatureLines).join('\n')
+        .replace(/ (?:where|:=(?: by)?)$/, '');
+    }
+  } else if(mode===2){
+    code=data.files[file];
+  } else if(mode===3){
+    code=data.files[data.challenge];
+  }
+  const path=mode===3?data.challenge:file;
+  const line=mode===0 && nodeIndex===0?data.targetLine:node.line;
+  get('filename').textContent=path+(mode<2?'  ·  line '+line:'');
+  get('openFile').href='../lean/'+path;
+  press('switch',mode);
+  highlight(code);
+}
+function selectNode(i) {
+  nodeIndex=i;
+  press('tree',i);
+  display(1);
+  if(matchMedia('(max-width:760px)').matches) get('source').scrollIntoView({block:'start'});
+}
+function redraw() {
+  const [param]=topics[current].control, n=Number(get('range').value);
+  const scaled=['P5','Coco'].includes(current);
+  const value=scaled?(n/10).toFixed(1):n;
+  const result=plot(current,n);
+  get('plot').innerHTML=result.svg;
+  get('reading').textContent=result.readout;
+  get('range').setAttribute('aria-valuetext',value);
+  get('parameter').textContent=param.split(' ×')[0]+'  '+value;
+}
+function show(id) {
+  current=id;
+  const t=topics[current];
+  nodeIndex=0;
+  press('nav',Object.keys(topics).indexOf(id));
+  get('ref').textContent=t.ref.includes('–')?'Section 6':'Theorem '+t.ref;
+  get('title').textContent=t.title;
+  get('text').textContent=t.text;
+  get('formula').innerHTML=t.formula;
+  get('note').textContent=t.note;
+  document.title=t.tab+' · Proof explorer';
+  const [,min,max,value]=t.control;
+  Object.assign(get('range'),{min,max,value});
+  redraw();
+  get('tree').replaceChildren();
+  t.nodes.forEach((item,i)=>{
+    const el=button(item.label,()=>selectNode(i));
+    el.title=item.name;
+    if(i){
+      el.className=item.parent?'child grand':'child';
+      el.setAttribute('aria-label',item.label+' · used by '+t.nodes[item.parent].label);
+    }
+    el.setAttribute('aria-controls','lean');
+    get('tree').append(el);
+  });
+  press('tree',0);
+  display(0);
+}
+Object.entries(topics).forEach(([id,t])=>{
+  get('nav').append(button(t.tab,()=>{
+    if(location.hash!=='#'+id)location.hash=id;
+    else show(id);
+  }));
+});
+['Statement','Proof','File','Model'].forEach((label,i)=>get('switch').append(button(label,()=>display(i))));
+get('range').addEventListener('input',redraw);
+function route() {
+  const id=location.hash.slice(1);
+  show(Object.prototype.hasOwnProperty.call(topics,id)?id:Object.keys(topics)[0]);
+}
+window.addEventListener('hashchange',route);
+route();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "Please cite the preprint and accompanying Lean certificates if you use this work."
+type: software
+title: "Increasing-Stepsize Extragradient and the No-Hedging Dichotomy for Cocoercive Operators: Exact All-N Performance Estimation Bounds Verified in Lean 4"
+authors:
+  - given-names: "Dmitry"
+    alias: "MyDum-bsu"
+    affiliation: "Faculty of Applied Mathematics and Computer Science (FPMI), Belarusian State University (BSU)"
+license: MIT
+keywords:
+  - optimization
+  - Lean 4
+  - formal verification
