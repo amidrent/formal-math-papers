@@ -1375,7 +1375,7 @@ every fully qualified library theorem name.
   existence with denominators at most $m'$. The Python checks use the
   splitting construction of §6 and the first odd primes.
 
-### 8.3. Verification boundary
+### 8.3. Formal Verification and AI-Assisted Workflow
 
 The standalone Lean artifact includes 304 named theorems and has passed
 kernel replay with Lean 4.35.0-rc2 and pinned Mathlib.
@@ -1411,6 +1411,12 @@ implementation of the sweep, its trimming and tie rules, and the
 lower examples for Proposition 10 are analyzed on paper. This local
 check excludes code extraction, independent semantic review, priority
 certification and attestation.
+
+AI tools assisted with proof search, Lean formalization and drafting. The author
+is responsible for the mathematics and text. See the [Lean proofs](https://github.com/MyDum-bsu/formal-math-papers/tree/main/2026-two-stage-robust-selection/lean)
+in the [public repository](https://github.com/MyDum-bsu/formal-math-papers),
+the [showcase](https://mydum-bsu.github.io/formal-math-papers/) and the
+[proof explorer](https://mydum-bsu.github.io/formal-math-papers/2026-two-stage-robust-selection/explorer/).
 
 ## 9. Priority and applicability
 

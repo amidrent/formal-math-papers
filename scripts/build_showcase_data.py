@@ -1,16 +1,18 @@
 """Build the offline showcase from pinned specifications and analytical recurrences."""
+import argparse
 import hashlib
 import json
 import re
 from fractions import Fraction
 from itertools import combinations
-from math import isclose, sqrt
+from math import e, isclose, sqrt
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'assets'
 PACKAGES = ('2026-pep-extragradient-dichotomy', '2026-robust-aro-hierarchies',
-            '2026-star-convex-gd-lyapunov', '2026-graph-conjectures-lean4')
+            '2026-star-convex-gd-lyapunov', '2026-graph-conjectures-lean4',
+            '2026-two-stage-robust-selection')
 
 
 def link(path):
@@ -21,8 +23,8 @@ def link(path):
 
 
 def sources():
-    challenges = sorted(ROOT.glob('2026-*/lean/**/Challenge.lean'))
-    assert len(challenges) == 11
+    challenges = sorted(ROOT.glob('2026-*/lean/[A-Z]*/**/Challenge.lean'))
+    assert len(challenges) == 12
     works = []
     for i, name in enumerate(PACKAGES):
         package = ROOT / name
@@ -30,27 +32,34 @@ def sources():
         pins = {p: digest for digest, p in (line.split() for line in
                 (lean / 'specs.sha256').read_text().splitlines()) if p.endswith('/Challenge.lean')}
         files = [f for f in challenges if lean in f.parents]
-        assert len(files) == len(pins) == (2, 5, 1, 3)[i]
+        assert len(files) == len(pins) == (2, 5, 1, 3, 1)[i]
         specs = []
         for file in files:
             raw = file.read_bytes()
             digest = hashlib.sha256(raw).hexdigest()
             assert digest == pins[file.relative_to(lean).as_posix()], file
             lines = raw.decode().splitlines(keepends=True)
-            start, = [k for k, line in enumerate(lines) if re.fullmatch(r'def \w+ : Prop :=\s*', line)]
-            end = next(k for k in range(start, len(lines)) if lines[k].startswith('end Challenge'))
-            while not lines[end-1].strip():
-                end -= 1
-            snippet = ''.join(lines[start:min(start+16, end)])
-            assert len(snippet.splitlines()) == {'WOWII137': 4, 'WOWII356': 8, 'WOWII402': 10}.get(file.parent.name, 16)
+            starts = [k for k, line in enumerate(lines) if re.fullmatch(r'def \w+ : Prop :=\s*', line)]
+            if file.parent.name == 'OPR14':
+                assert [lines[k].split()[1] for k in starts] == list('HPAR')
+                start = starts[0]
+                snippet = ''.join(lines[start:lines.index('end OPR14.Challenge\n')]).rstrip() + '\n'
+            else:
+                start, = starts
+                end = next(k for k in range(start, len(lines)) if lines[k].startswith('end Challenge'))
+                while not lines[end-1].strip():
+                    end -= 1
+                snippet = ''.join(lines[start:min(start+16, end)])
+                assert len(snippet.splitlines()) == {'WOWII137': 4, 'WOWII356': 8, 'WOWII402': 10}.get(file.parent.name, 16)
             specs.append(dict(name=file.parent.name, url=link(file), sha256=digest,
                               prefix=digest[:12], line=start+1, snippet=snippet))
         statements = [link(p) for p in sorted(lean.glob('Statement*.lean'))]
-        assert len(statements) == (1, 1, 1, 3)[i]
+        assert len(statements) == (1, 1, 1, 3, 1)[i]
         art, = (ASSETS / 'art').glob(f'art_0{i+1}_*.jpg')
         works.append(dict(pdf=link(package / 'paper/paper.pdf'), explorer=link(package / 'explorer/index.html'),
-                          statements=statements, specs=specs, theorems=(2, 5, 5, 3)[i], art=link(art)))
-    assert sum(w['theorems'] for w in works) == 15
+                          statements=statements, specs=specs, theorems=(2, 5, 5, 3, 4)[i], art=link(art)))
+    assert sum(w['theorems'] for w in works) == 19
+    assert works[4]['art'] == 'assets/art/art_05_robust_selection.jpg'
     return works
 
 
@@ -180,11 +189,46 @@ def graphs():
     return dict(family=family, attribution=attribution, priority_claim=False)
 
 
+def selection():
+    path = ROOT / PACKAGES[4] / 'receipts/relaxation.json'
+    ratios = json.loads(path.read_text())['sharp_by_n']
+    assert len(ratios) == 32
+    exact = [Fraction(ratios[str(n)]) for n in range(1, 33)]
+    for n, value in enumerate(exact, 1):
+        assert value * (1 - Fraction(n-1, n)**n) == 1
+    assert exact[2] == Fraction(27, 19)
+    return dict(ratios=list(map(float, exact)), limit=e/(e-1), source=link(path))
+
+
+def check_page():
+    html = (ROOT / 'index.html').read_text()
+    policy, = re.findall(r'http-equiv="Content-Security-Policy" content="([^"]+)"', html)
+    assert policy == ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
+                      "font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'")
+    paths = re.findall(r'(?:src|href)="(assets/[^" ]+)"', html)
+    assert paths == ['assets/monograph.css', 'assets/charts.js', 'assets/monograph.js']
+    for path in paths:
+        link(ROOT / path)
+    for path in [ROOT / 'index.html', *ASSETS.glob('*.js'), ROOT / PACKAGES[4] / 'explorer/index.html']:
+        assert 'innerHTML' not in path.read_text(), path
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Assertions required; disable Python optimization')
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true', help='Check the published data without writing')
+    args = parser.parse_args()
+    check_page()
     data = dict(works=sources(), pep=pep(), aro=aro(), star=star(), sdp=snapshot(), wowii=graphs(),
+                selection=selection(),
                 audits=[link(ROOT / name) for name in ('REFEREE_AUDIT_2026_12.md',
                          'REFEREE_AUDIT_WAVE2_2026_12.md', 'verify.sh')])
-    (ASSETS / 'data.json').write_text(json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(',', ':'))+'\n')
-    print('PASS: EG 40 · SA 7 · GD 200/1000 · SDP 20 · G_m 19 · Challenge SHA-256 11/11 · 6 Statements · all links')
+    output = ASSETS / 'data.json'
+    encoded = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(',', ':')) + '\n'
+    if args.check:
+        assert output.read_text() == encoded, 'Stale assets/data.json; rerun scripts/build_showcase_data.py'
+    else:
+        output.write_text(encoded)
+    print('PASS: EG 40 · SA 7 · GD 200/1000 · SDP 20 · G_m 19 · OPR14 32 · Challenge SHA-256 12/12 · '
+          '7 Statements · 19 theorems · JSON · all links · CSP · no innerHTML')

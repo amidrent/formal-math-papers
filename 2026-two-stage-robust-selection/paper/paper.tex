@@ -11,6 +11,7 @@
 \usepackage{microtype}
 \usepackage{graphicx,booktabs,longtable,array,calc}
 \usepackage[table]{xcolor}
+\usepackage{tikz}
 \usepackage{enumitem,titlesec,fancyhdr,caption,needspace}
 \usepackage{xurl}
 \usepackage{hyperref}
@@ -120,7 +121,58 @@ The accelerated scheme uses \(O(n^2/\epsilon^2)\) arithmetic operations and \(O(
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\linewidth]{fig_phase_map.pdf}
+\resizebox{\linewidth}{!}{%
+\definecolor{navy}{HTML}{152C46}%
+\definecolor{teal}{HTML}{006A65}%
+\definecolor{red}{HTML}{983C2A}%
+\definecolor{blue}{HTML}{265899}%
+\definecolor{line}{HTML}{D6DFE5}%
+\def\labelE{Endpoint budgets}%
+\def\conditionE{$\Gamma=0$ or $\Gamma\ge n$}%
+\def\methodE{Sort the cheaper stage costs}%
+\def\guaranteeE{$O(n\log n)$}%
+\def\labelP{Bounded quotas}%
+\def\conditionP{$P=\max_j p_j$ fixed}%
+\def\methodP{Scan local prefix crossings}%
+\def\guaranteeP{$n^{O(P)}$}%
+\def\labelW{Local quota or width bound}%
+\def\conditionW{$\rho=\max_j\min(p_j,d_j)$ fixed}%
+\def\methodW{Choose a search in each group}%
+\def\guaranteeW{$n^{O(1+\rho)}$}%
+\def\labelH{Fixed positive budget}%
+\def\conditionH{$g>0$ rational with common $C$}%
+\def\methodH{Threshold decision in one group}%
+\def\guaranteeH{Strongly NP-complete}%
+\def\labelA{Unrestricted quotas}%
+\def\conditionA{$0<\epsilon\le 1$}%
+\def\methodA{One LP scale and exact mass}%
+\def\guaranteeA{$O(n^2/\epsilon^2)$}%
+\begin{tikzpicture}[x=1mm,y=1mm,every node/.style={anchor=west,inner sep=0pt,text=navy,font=\sffamily\fontsize{9}{10}\selectfont}]
+  \path[use as bounding box] (0,0) rectangle (162,66);
+  \fill[navy] (0,56) rectangle (162,66);
+  \foreach \x/\label in {3/Buyer chooses $S$,56/Nature sets all prices,112/Buyer completes quotas}{
+    \node[white,font=\sffamily\bfseries\fontsize{9.5}{11}\selectfont] at (\x,61) {\label};
+  }
+  \foreach \x in {45,100} {
+    \draw[white,line width=.45pt] (\x,61) -- ++(6,0) ++(-1.6,1.1) -- ++(1.6,-1.1) -- ++(-1.6,-1.1);
+  }
+  \foreach \x/\label in {3/REGIME,64/COMPUTATION,125/GUARANTEE}
+    \node[font=\sffamily\bfseries\fontsize{7.7}{9}\selectfont,text=navy!80] at (\x,52.1) {\label};
+  \foreach \id/\row/\tone in {E/4/teal,P/3/teal,W/2/teal,H/1/red,A/0/blue}{
+    \begin{scope}[shift={(0,9.6*\row+.25)}]
+    \fill[\tone!5] (0,0) rectangle (162,9.55);
+    \fill[\tone] (0,0) rectangle (.95,9.55);
+    \node[text=\tone,font=\sffamily\bfseries\fontsize{9.2}{10}\selectfont]
+        at (3,6.4) {\csname label\id\endcsname};
+    \node[font=\sffamily\fontsize{8.3}{9.5}\selectfont] at (3,2.8) {\csname condition\id\endcsname};
+    \node[font=\sffamily\fontsize{8.6}{10}\selectfont] at (64,4.8) {\csname method\id\endcsname};
+    \node[text=\tone,font=\sffamily\bfseries\fontsize{8.65}{10}\selectfont]
+        at (125,4.8) {\csname guarantee\id\endcsname};
+    \draw[line] (0,0) -- (162,0);
+    \end{scope}
+  }
+\end{tikzpicture}%
+}
 \caption{Scope of the exact and approximate algorithms. Hardness is a worst-case statement over instances of unbounded size.}
 \end{figure}
 
@@ -398,7 +450,54 @@ Put \(w=\sum_{i<n}(1-q_i)\). Summing and using the arithmetic-geometric mean ine
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\linewidth]{fig_gap.pdf}
+\resizebox{\linewidth}{!}{%
+\definecolor{navy}{HTML}{152C46}%
+\definecolor{teal}{HTML}{006A65}%
+\definecolor{red}{HTML}{983C2A}%
+\definecolor{blue}{HTML}{265899}%
+\definecolor{line}{HTML}{D6DFE5}%
+\def\gappoints{0.0000000/0.0000000,1.0000000/0.3333333,1.5849625/0.4210526,2.0000000/0.4628571,2.3219281/0.4873870,2.5849625/0.5035287,2.8073549/0.5149603,3.0000000/0.5234820,3.1699250/0.5300800,3.3219281/0.5353399,3.4594316/0.5396314,3.5849625/0.5431995,3.7004397/0.5462128,3.8073549/0.5487915,3.9068906/0.5510233,4.0000000/0.5529738,4.0874628/0.5546930,4.1699250/0.5562198,4.2479275/0.5575847,4.3219281/0.5588122,4.3923174/0.5599221,4.4594316/0.5609305,4.5235620/0.5618507,4.5849625/0.5626938,4.6438562/0.5634691,4.7004397/0.5641845,4.7548875/0.5648466,4.8073549/0.5654612,4.8579810/0.5660333,4.9068906/0.5665670,4.9541963/0.5670661,5.0000000/0.5675340}%
+\def\gapthree{1.5849625,0.4210526}%
+\def\gaplimit{0.5819767}%
+\begin{tikzpicture}[x=1mm,y=1mm,every node/.style={inner sep=0pt,text=navy,font=\sffamily\fontsize{9}{10}\selectfont}]
+  \path[use as bounding box] (0,0) rectangle (162,61);
+  \node[anchor=west,font=\sffamily\bfseries\fontsize{10}{11}\selectfont] at (1,57) {Sharp ratio $V/L_*$};
+  \draw[teal,line width=.65pt,dashed] (52,57) -- (59,57);
+  \node[text=teal,anchor=west] at (60.7,57) {Limit $e/(e-1)\approx 1.582$};
+  \begin{scope}[shift={(10,11)},x=18mm,y=64mm]
+    \foreach \v/\tag in {0/1.0,.2/1.2,.4/1.4,.6/1.6}{
+      \draw[line,line width=.4pt] (0,\v)--(5.08,\v);
+      \node[anchor=east,xshift=-2mm] at (0,\v) {\tag};
+    }
+    \draw[navy,line width=.5pt] (0,.63)--(0,0)--(5.08,0);
+    \foreach \x/\tick in {0/1,1/2,2/4,3/8,4/16,5/32}{
+      \draw[navy,line width=.45pt] (\x,0)--++(0,-.014);
+      \node[anchor=north,yshift=-1.8mm] at (\x,0) {\tick};
+    }
+    \draw[teal,dashed,line width=.65pt] (0,\gaplimit)--(5.08,\gaplimit);
+    \foreach \x/\y in \gappoints {\fill[blue] (\x,\y) circle[radius=.89mm];}
+    \fill[red] (\gapthree) circle[radius=1.15mm];
+    \draw[red,line width=.5pt] (\gapthree)--++(.33,-.101)--++(.14,0);
+    \node[anchor=west,text=red] at (2.12,.320) {$n=3$};
+  \end{scope}
+  \node at (55,2.1) {Items $n$ (log scale)};
+  \fill[navy!4] (107,0) rectangle (162,61);
+  \fill[red] (107,60) rectangle (162,61);
+  \node[text=red,font=\sffamily\bfseries\fontsize{10}{11}\selectfont] at (134.5,54.5) {Three items};
+  \node at (134.5,48.3) {$p=3,\quad\Gamma=1,\quad c_i=0$};
+  \foreach \x/\it/\a/\d in {129/1/4/4,140/2/2/6,151/3/3/9}{
+    \node at (\x,41.2) {$\it$};
+    \node at (\x,34.8) {$\a$};
+    \node at (\x,29.7) {$\d$};
+  }
+  \node at (117,41.2) {$i$};
+  \node at (117,34.8) {$C_i$};
+  \node at (117,29.7) {$D_i$};
+  \draw[navy!28] (111,38.1)--(158,38.1) (111,26.3)--(158,26.3);
+  \node at (134.5,21) {$V=9,\quad L_*=19/3$};
+  \node[text=red,font=\fontsize{12}{14}\selectfont] at (134.5,10.5) {$\displaystyle\frac{V}{L_*}=\frac{27}{19}>\frac{4}{3}$};
+\end{tikzpicture}%
+}
 \caption{Ratios attained by (17) at integer sizes, with a logarithmic horizontal scale. The three-item instance exceeds four thirds.}
 \end{figure}
 
@@ -653,7 +752,7 @@ All names are relative to \texttt{OPR14}. \texttt{Challenge} specifies H, P, A a
   \textbf{Proposition 8.} Under \texttt{Gap}, the modules \texttt{Gap}, \texttt{CRT}, \texttt{Family} and \texttt{Separation} give \texttt{policy\_value}, \texttt{fractions}, \texttt{Family.\allowbreak{}integer\_\allowbreak{}bounds}, \texttt{Family.game}, \texttt{no\_instance} and \texttt{yes\_instance}. The last two construct the families for every \(t\ge2\), with \(Q\ge3^t\) and explicit size bounds. The proofs use any qualifying prime set containing three and an upper bound on the largest denominator in (7). For the balanced list the formal proof uses \(2(k-1)\) halves and a final block of \(m'-2(k-1)\) equal shares summing to one. This also proves the needed existence with denominators at most \(m'\). The Python checks use the splitting construction of §6 and the first odd primes.
 \end{itemize}
 
-\subsection{8.3. Verification boundary}\label{verification-boundary}
+\subsection{8.3. Formal Verification and AI-Assisted Workflow}\label{formal-verification-and-ai-assisted-workflow}
 
 The standalone Lean artifact includes 304 named theorems and has passed kernel replay with Lean 4.35.0-rc2 and pinned Mathlib. \texttt{verify.sh} checks the frozen specifications, builds with Lake and runs \texttt{leanchecker} on the library and public aliases. \texttt{AxiomAudit} checks all 1,299 local declarations in 49 modules, including the four model splits and the two public interface modules. Only \texttt{propext}, \texttt{Classical.\allowbreak{}choice} and \texttt{Quot.sound} are allowed. The package records source digests, theorem dependencies, replay coverage and controls. The Lean binaries and external dependencies remain trusted.
 
@@ -662,6 +761,8 @@ The singleton control proves the former existential claim by splitting on exact 
 Seven controls each change one conclusion in memory. H adds one to the required quota. P demands feasibility one unit below the attained value. A replaces \(1+\epsilon\) by \(1-\epsilon\). Three controls add one to the left side of (15), the chosen sweep charge or an integer width in (17), respectively. The accelerated scheme control subtracts \(\epsilon L_*\) instead of adding it to the charge bound. Each altered proof must fail at a specific step with the changed target in its diagnostic. The last change also invalidates two subsequent uses.
 
 The reduction equivalence and explicit bounds do not encode a machine model, the NP-completeness of X3C or a class separation. Operation counts, bit lengths, the finer prefix count, Corollary P\ensuremath{^{\prime}}, pruning, Lemmas 7 and 9, the limit \(e/(e-1)\) and the link between the general polyhedral programs and adaptive decisions are paper arguments. The formal searches use finite sets, real operations and classical choice. The Python implementation of the sweep, its trimming and tie rules, and the lower examples for Proposition 10 are analyzed on paper. This local check excludes code extraction, independent semantic review, priority certification and attestation.
+
+AI tools assisted with proof search, Lean formalization and drafting. The author is responsible for the mathematics and text. See the \href{https://github.com/MyDum-bsu/formal-math-papers/tree/main/2026-two-stage-robust-selection/lean}{Lean proofs} in the \href{https://github.com/MyDum-bsu/formal-math-papers}{public repository}, the \href{https://mydum-bsu.github.io/formal-math-papers/}{showcase} and the \href{https://mydum-bsu.github.io/formal-math-papers/2026-two-stage-robust-selection/explorer/}{proof explorer}.
 
 \section{9. Priority and applicability}\label{priority-and-applicability}
 

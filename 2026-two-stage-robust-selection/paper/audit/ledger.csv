@@ -2,48 +2,52 @@ id,pdf_page,rendered_anchor,evidence
 cite-1,2,https://arxiv.org/pdf/2602.16465v1#page=2,"GHW PDF pp. 2–5, 11–20, 24 | 3711684a3c303b1d00e860ecaf6715a80b60f7aa8888c1190f0f1eb93328283f | link p. 2"
 cite-10,12,https://folk.idi.ntnu.no/mlh/algkon/complexity.pdf#page=1,HET PDF pp. 1 | 8c7602f7b33c5a3b87c284070743ffda399495c69e082a218e39fbc04112d15b | link p. 1
 cite-11,13,https://arxiv.org/pdf/1802.09465v1#page=5,"W PDF pp. 5, 8–11 | cd16c7dc320034a5c18322b591bcf6167748ea3bc880c3cf99a94257d8d2f7a0 | link p. 5"
-cite-12,20,https://arxiv.org/pdf/2602.16465v1#page=2,"GHW PDF pp. 2–5, 11–20, 24 | 3711684a3c303b1d00e860ecaf6715a80b60f7aa8888c1190f0f1eb93328283f | link p. 2"
-cite-13,20,https://arxiv.org/pdf/2602.16465v1#page=11,"GHW PDF pp. 2–5, 11–20, 24 | 3711684a3c303b1d00e860ecaf6715a80b60f7aa8888c1190f0f1eb93328283f | link p. 11"
-cite-14,20,https://arxiv.org/pdf/2602.16465v1#page=12,"GHW PDF pp. 2–5, 11–20, 24 | 3711684a3c303b1d00e860ecaf6715a80b60f7aa8888c1190f0f1eb93328283f | link p. 12"
-cite-15,20,https://arxiv.org/pdf/2602.16465v1#page=24,"GHW PDF pp. 2–5, 11–20, 24 | 3711684a3c303b1d00e860ecaf6715a80b60f7aa8888c1190f0f1eb93328283f | link p. 24"
-cite-16,20,https://mdpi-res.com/d_attachment/algorithms/algorithms-19-01070/article_deploy/algorithms-19-01070.pdf#page=5,"PW PDF pp. 1–2, 5, 7, 10, 14, 34 | 3fc8fad3ec7c700def10675e9e98872ae8720ed98d0b1c1ace0cac4bb5869719 | link p. 5"
-cite-17,20,https://arxiv.org/pdf/2104.03043v3#page=2,GLW PDF pp. 2–4 | b34635654c8a12f4279d6c88f2f52779a0ddb6651a9e023e7847c1708814222d | link p. 2
-cite-18,20,https://mdpi-res.com/d_attachment/algorithms/algorithms-19-01070/article_deploy/algorithms-19-01070.pdf#page=14,"PW PDF pp. 1–2, 5, 7, 10, 14, 34 | 3fc8fad3ec7c700def10675e9e98872ae8720ed98d0b1c1ace0cac4bb5869719 | link p. 14"
-cite-19,20,https://doi.org/10.3390/a19121070,"PW PDF pp. 1–2, 5, 7, 10, 14, 34 | 3fc8fad3ec7c700def10675e9e98872ae8720ed98d0b1c1ace0cac4bb5869719"
+cite-12,20,https://github.com/MyDum-bsu/formal-math-papers/tree/main/2026-two-stage-robust-selection/lean,"Public artifact link, section 8.3"
+cite-13,20,https://github.com/MyDum-bsu/formal-math-papers,"Public artifact link, section 8.3"
+cite-14,20,https://mydum-bsu.github.io/formal-math-papers/,"Public artifact link, section 8.3"
+cite-15,20,https://mydum-bsu.github.io/formal-math-papers/2026-two-stage-robust-selection/explorer/,"Public artifact link, section 8.3"
+cite-16,20,https://arxiv.org/pdf/2602.16465v1#page=2,"GHW PDF pp. 2–5, 11–20, 24 | 3711684a3c303b1d00e860ecaf6715a80b60f7aa8888c1190f0f1eb93328283f | link p. 2"
+cite-17,20,https://arxiv.org/pdf/2602.16465v1#page=11,"GHW PDF pp. 2–5, 11–20, 24 | 3711684a3c303b1d00e860ecaf6715a80b60f7aa8888c1190f0f1eb93328283f | link p. 11"
+cite-18,20,https://arxiv.org/pdf/2602.16465v1#page=12,"GHW PDF pp. 2–5, 11–20, 24 | 3711684a3c303b1d00e860ecaf6715a80b60f7aa8888c1190f0f1eb93328283f | link p. 12"
+cite-19,20,https://arxiv.org/pdf/2602.16465v1#page=24,"GHW PDF pp. 2–5, 11–20, 24 | 3711684a3c303b1d00e860ecaf6715a80b60f7aa8888c1190f0f1eb93328283f | link p. 24"
 cite-2,2,https://arxiv.org/pdf/2602.16465v1#page=24,"GHW PDF pp. 2–5, 11–20, 24 | 3711684a3c303b1d00e860ecaf6715a80b60f7aa8888c1190f0f1eb93328283f | link p. 24"
-cite-20,20,https://arxiv.org/pdf/1701.06064v2#page=2,CGKZ PDF pp. 2–5 | dba63fe7727f2c5e4d4b7de2a711d8f6b44b7762181873ca5ab4cda88b01b453 | link p. 2
-cite-21,21,https://link.springer.com/content/pdf/10.1007/s10878-021-00776-4.pdf#page=5,"GKZ PDF pp. 5, 15–16, 18–22, 28–29 | ebf0958e1bf42b81faaac6c25edaa5767ed9e733c4283da6346c77dd70ed0895 | link p. 5"
-cite-22,21,https://link.springer.com/content/pdf/10.1007/s10878-021-00776-4.pdf#page=15,"GKZ PDF pp. 5, 15–16, 18–22, 28–29 | ebf0958e1bf42b81faaac6c25edaa5767ed9e733c4283da6346c77dd70ed0895 | link p. 15"
-cite-23,21,https://link.springer.com/content/pdf/10.1007/s10878-021-00776-4.pdf#page=20,"GKZ PDF pp. 5, 15–16, 18–22, 28–29 | ebf0958e1bf42b81faaac6c25edaa5767ed9e733c4283da6346c77dd70ed0895 | link p. 20"
-cite-24,21,https://link.springer.com/content/pdf/10.1007/s10878-021-00776-4.pdf#page=29,"GKZ PDF pp. 5, 15–16, 18–22, 28–29 | ebf0958e1bf42b81faaac6c25edaa5767ed9e733c4283da6346c77dd70ed0895 | link p. 29"
-cite-25,21,https://link.springer.com/content/pdf/10.1007/s10878-021-00776-4.pdf#page=18,"GKZ PDF pp. 5, 15–16, 18–22, 28–29 | ebf0958e1bf42b81faaac6c25edaa5767ed9e733c4283da6346c77dd70ed0895 | link p. 18"
-cite-26,21,https://pagesperso.ls2n.fr/~gurevsky-e/articles/TCS2026.pdf#page=1,"LBGKP PDF pp. 1–3, 5–6, 8–10 | 3c097b10fe92b8cb2cf52bcddc9ab584db4b4a1903ecb9854f65e566092a728b | link p. 1"
-cite-27,21,https://arxiv.org/pdf/2608.15836v1#page=1,JKZ PDF pp. 1–2 | 77012800fab291d82bcbcf99038b83a4a9eff33d13a39f9247b22b292a3348b1 | link p. 1
-cite-28,21,"https://api.openalex.org/works?filter=cites:W7130550428&select=id,title,doi,publication_date","receipts/priority.json, metadata only"
-cite-29,21,"https://api.semanticscholar.org/graph/v1/paper/ARXIV:2602.16465?fields=title,year,citations.title,citations.externalIds","receipts/priority.json, metadata only"
+cite-20,20,https://mdpi-res.com/d_attachment/algorithms/algorithms-19-01070/article_deploy/algorithms-19-01070.pdf#page=5,"PW PDF pp. 1–2, 5, 7, 10, 14, 34 | 3fc8fad3ec7c700def10675e9e98872ae8720ed98d0b1c1ace0cac4bb5869719 | link p. 5"
+cite-21,20,https://arxiv.org/pdf/2104.03043v3#page=2,GLW PDF pp. 2–4 | b34635654c8a12f4279d6c88f2f52779a0ddb6651a9e023e7847c1708814222d | link p. 2
+cite-22,20,https://mdpi-res.com/d_attachment/algorithms/algorithms-19-01070/article_deploy/algorithms-19-01070.pdf#page=14,"PW PDF pp. 1–2, 5, 7, 10, 14, 34 | 3fc8fad3ec7c700def10675e9e98872ae8720ed98d0b1c1ace0cac4bb5869719 | link p. 14"
+cite-23,20,https://doi.org/10.3390/a19121070,"PW PDF pp. 1–2, 5, 7, 10, 14, 34 | 3fc8fad3ec7c700def10675e9e98872ae8720ed98d0b1c1ace0cac4bb5869719"
+cite-24,21,https://arxiv.org/pdf/1701.06064v2#page=2,CGKZ PDF pp. 2–5 | dba63fe7727f2c5e4d4b7de2a711d8f6b44b7762181873ca5ab4cda88b01b453 | link p. 2
+cite-25,21,https://link.springer.com/content/pdf/10.1007/s10878-021-00776-4.pdf#page=5,"GKZ PDF pp. 5, 15–16, 18–22, 28–29 | ebf0958e1bf42b81faaac6c25edaa5767ed9e733c4283da6346c77dd70ed0895 | link p. 5"
+cite-26,21,https://link.springer.com/content/pdf/10.1007/s10878-021-00776-4.pdf#page=15,"GKZ PDF pp. 5, 15–16, 18–22, 28–29 | ebf0958e1bf42b81faaac6c25edaa5767ed9e733c4283da6346c77dd70ed0895 | link p. 15"
+cite-27,21,https://link.springer.com/content/pdf/10.1007/s10878-021-00776-4.pdf#page=20,"GKZ PDF pp. 5, 15–16, 18–22, 28–29 | ebf0958e1bf42b81faaac6c25edaa5767ed9e733c4283da6346c77dd70ed0895 | link p. 20"
+cite-28,21,https://link.springer.com/content/pdf/10.1007/s10878-021-00776-4.pdf#page=29,"GKZ PDF pp. 5, 15–16, 18–22, 28–29 | ebf0958e1bf42b81faaac6c25edaa5767ed9e733c4283da6346c77dd70ed0895 | link p. 29"
+cite-29,21,https://link.springer.com/content/pdf/10.1007/s10878-021-00776-4.pdf#page=18,"GKZ PDF pp. 5, 15–16, 18–22, 28–29 | ebf0958e1bf42b81faaac6c25edaa5767ed9e733c4283da6346c77dd70ed0895 | link p. 18"
 cite-3,3,https://arxiv.org/pdf/2602.16465v1#page=5,"GHW PDF pp. 2–5, 11–20, 24 | 3711684a3c303b1d00e860ecaf6715a80b60f7aa8888c1190f0f1eb93328283f | link p. 5"
-cite-30,21,"https://api.openalex.org/works?filter=cites:W3191883188&per_page=200&select=id,title,doi,publication_date","receipts/priority.json, metadata only"
-cite-31,21,"https://api.semanticscholar.org/graph/v1/paper/DOI:10.1007/s10878-021-00776-4?fields=title,year,citations.title,citations.externalIds","receipts/priority.json, metadata only"
-cite-32,21,https://doi.org/10.1007/978-3-031-61261-9_6,"receipts/priority.json, metadata only"
-cite-33,21,https://or2024.de/wp-content/uploads/2024/08/OR2024-Scientific-Program.pdf#page=58,OR24 PDF pp. 58 | 26e0c3b34e75930ae9e901f489ac5f15ef2f414335dfc585ff49be389e77176d | link p. 58
-cite-34,21,https://sigopt2025.uni-siegen.de/Ablaufplan_Programm_SIGOPT2025.pdf#page=32,SIG25 PDF pp. 32 | 90078db6255e4559e2261049e650e470ecb64405743c7dfe9e87ff050cd6b44f | link p. 32
-cite-35,26,https://arxiv.org/pdf/2602.16465v1,"GHW PDF pp. 2–5, 11–20, 24 | 3711684a3c303b1d00e860ecaf6715a80b60f7aa8888c1190f0f1eb93328283f"
-cite-36,26,https://mdpi-res.com/d_attachment/algorithms/algorithms-19-01070/article_deploy/algorithms-19-01070.pdf,"PW PDF pp. 1–2, 5, 7, 10, 14, 34 | 3fc8fad3ec7c700def10675e9e98872ae8720ed98d0b1c1ace0cac4bb5869719"
-cite-37,26,https://doi.org/10.3390/a19121070,"PW PDF pp. 1–2, 5, 7, 10, 14, 34 | 3fc8fad3ec7c700def10675e9e98872ae8720ed98d0b1c1ace0cac4bb5869719"
-cite-38,26,https://link.springer.com/content/pdf/10.1007/s10878-021-00776-4.pdf,"GKZ PDF pp. 5, 15–16, 18–22, 28–29 | ebf0958e1bf42b81faaac6c25edaa5767ed9e733c4283da6346c77dd70ed0895"
-cite-39,26,https://doi.org/10.1007/s10878-021-00776-4,"GKZ PDF pp. 5, 15–16, 18–22, 28–29 | ebf0958e1bf42b81faaac6c25edaa5767ed9e733c4283da6346c77dd70ed0895"
+cite-30,21,https://pagesperso.ls2n.fr/~gurevsky-e/articles/TCS2026.pdf#page=1,"LBGKP PDF pp. 1–3, 5–6, 8–10 | 3c097b10fe92b8cb2cf52bcddc9ab584db4b4a1903ecb9854f65e566092a728b | link p. 1"
+cite-31,21,https://arxiv.org/pdf/2608.15836v1#page=1,JKZ PDF pp. 1–2 | 77012800fab291d82bcbcf99038b83a4a9eff33d13a39f9247b22b292a3348b1 | link p. 1
+cite-32,21,"https://api.openalex.org/works?filter=cites:W7130550428&select=id,title,doi,publication_date","receipts/priority.json, metadata only"
+cite-33,21,"https://api.semanticscholar.org/graph/v1/paper/ARXIV:2602.16465?fields=title,year,citations.title,citations.externalIds","receipts/priority.json, metadata only"
+cite-34,21,"https://api.openalex.org/works?filter=cites:W3191883188&per_page=200&select=id,title,doi,publication_date","receipts/priority.json, metadata only"
+cite-35,21,"https://api.semanticscholar.org/graph/v1/paper/DOI:10.1007/s10878-021-00776-4?fields=title,year,citations.title,citations.externalIds","receipts/priority.json, metadata only"
+cite-36,21,https://doi.org/10.1007/978-3-031-61261-9_6,"receipts/priority.json, metadata only"
+cite-37,21,https://or2024.de/wp-content/uploads/2024/08/OR2024-Scientific-Program.pdf#page=58,OR24 PDF pp. 58 | 26e0c3b34e75930ae9e901f489ac5f15ef2f414335dfc585ff49be389e77176d | link p. 58
+cite-38,21,https://sigopt2025.uni-siegen.de/Ablaufplan_Programm_SIGOPT2025.pdf#page=32,SIG25 PDF pp. 32 | 90078db6255e4559e2261049e650e470ecb64405743c7dfe9e87ff050cd6b44f | link p. 32
+cite-39,26,https://arxiv.org/pdf/2602.16465v1,"GHW PDF pp. 2–5, 11–20, 24 | 3711684a3c303b1d00e860ecaf6715a80b60f7aa8888c1190f0f1eb93328283f"
 cite-4,4,https://www.ias.edu/sites/default/files/math/wam/2011/AGlect2.pdf#page=4,X3C PDF pp. 4 | 5b0b683694e0f80d514ae25822d8e92de73605f7837e269b16ee0f6ac4e78709 | link p. 4
-cite-40,26,https://arxiv.org/pdf/2104.03043v3,GLW PDF pp. 2–4 | b34635654c8a12f4279d6c88f2f52779a0ddb6651a9e023e7847c1708814222d
-cite-41,26,https://arxiv.org/pdf/1701.06064v2,CGKZ PDF pp. 2–5 | dba63fe7727f2c5e4d4b7de2a711d8f6b44b7762181873ca5ab4cda88b01b453
-cite-42,26,https://arxiv.org/pdf/2608.15836v1,JKZ PDF pp. 1–2 | 77012800fab291d82bcbcf99038b83a4a9eff33d13a39f9247b22b292a3348b1
-cite-43,26,https://pagesperso.ls2n.fr/~gurevsky-e/articles/TCS2026.pdf,"LBGKP PDF pp. 1–3, 5–6, 8–10 | 3c097b10fe92b8cb2cf52bcddc9ab584db4b4a1903ecb9854f65e566092a728b"
-cite-44,26,https://doi.org/10.1016/j.tcs.2026.116269,"LBGKP PDF pp. 1–3, 5–6, 8–10 | 3c097b10fe92b8cb2cf52bcddc9ab584db4b4a1903ecb9854f65e566092a728b"
-cite-45,26,https://arxiv.org/pdf/1802.09465v1,"W PDF pp. 5, 8–11 | cd16c7dc320034a5c18322b591bcf6167748ea3bc880c3cf99a94257d8d2f7a0"
-cite-46,26,https://www.ias.edu/sites/default/files/math/wam/2011/AGlect2.pdf,X3C PDF pp. 4 | 5b0b683694e0f80d514ae25822d8e92de73605f7837e269b16ee0f6ac4e78709
-cite-47,26,https://folk.idi.ntnu.no/mlh/algkon/complexity.pdf,HET PDF pp. 1 | 8c7602f7b33c5a3b87c284070743ffda399495c69e082a218e39fbc04112d15b
-cite-48,26,https://or2024.de/wp-content/uploads/2024/08/OR2024-Scientific-Program.pdf,OR24 PDF pp. 58 | 26e0c3b34e75930ae9e901f489ac5f15ef2f414335dfc585ff49be389e77176d
-cite-49,26,https://sigopt2025.uni-siegen.de/Ablaufplan_Programm_SIGOPT2025.pdf,SIG25 PDF pp. 32 | 90078db6255e4559e2261049e650e470ecb64405743c7dfe9e87ff050cd6b44f
+cite-40,26,https://mdpi-res.com/d_attachment/algorithms/algorithms-19-01070/article_deploy/algorithms-19-01070.pdf,"PW PDF pp. 1–2, 5, 7, 10, 14, 34 | 3fc8fad3ec7c700def10675e9e98872ae8720ed98d0b1c1ace0cac4bb5869719"
+cite-41,26,https://doi.org/10.3390/a19121070,"PW PDF pp. 1–2, 5, 7, 10, 14, 34 | 3fc8fad3ec7c700def10675e9e98872ae8720ed98d0b1c1ace0cac4bb5869719"
+cite-42,26,https://link.springer.com/content/pdf/10.1007/s10878-021-00776-4.pdf,"GKZ PDF pp. 5, 15–16, 18–22, 28–29 | ebf0958e1bf42b81faaac6c25edaa5767ed9e733c4283da6346c77dd70ed0895"
+cite-43,26,https://doi.org/10.1007/s10878-021-00776-4,"GKZ PDF pp. 5, 15–16, 18–22, 28–29 | ebf0958e1bf42b81faaac6c25edaa5767ed9e733c4283da6346c77dd70ed0895"
+cite-44,26,https://arxiv.org/pdf/2104.03043v3,GLW PDF pp. 2–4 | b34635654c8a12f4279d6c88f2f52779a0ddb6651a9e023e7847c1708814222d
+cite-45,26,https://arxiv.org/pdf/1701.06064v2,CGKZ PDF pp. 2–5 | dba63fe7727f2c5e4d4b7de2a711d8f6b44b7762181873ca5ab4cda88b01b453
+cite-46,26,https://arxiv.org/pdf/2608.15836v1,JKZ PDF pp. 1–2 | 77012800fab291d82bcbcf99038b83a4a9eff33d13a39f9247b22b292a3348b1
+cite-47,26,https://pagesperso.ls2n.fr/~gurevsky-e/articles/TCS2026.pdf,"LBGKP PDF pp. 1–3, 5–6, 8–10 | 3c097b10fe92b8cb2cf52bcddc9ab584db4b4a1903ecb9854f65e566092a728b"
+cite-48,26,https://doi.org/10.1016/j.tcs.2026.116269,"LBGKP PDF pp. 1–3, 5–6, 8–10 | 3c097b10fe92b8cb2cf52bcddc9ab584db4b4a1903ecb9854f65e566092a728b"
+cite-49,26,https://arxiv.org/pdf/1802.09465v1,"W PDF pp. 5, 8–11 | cd16c7dc320034a5c18322b591bcf6167748ea3bc880c3cf99a94257d8d2f7a0"
 cite-5,5,https://arxiv.org/pdf/2602.16465v1#page=14,"GHW PDF pp. 2–5, 11–20, 24 | 3711684a3c303b1d00e860ecaf6715a80b60f7aa8888c1190f0f1eb93328283f | link p. 14"
+cite-50,26,https://www.ias.edu/sites/default/files/math/wam/2011/AGlect2.pdf,X3C PDF pp. 4 | 5b0b683694e0f80d514ae25822d8e92de73605f7837e269b16ee0f6ac4e78709
+cite-51,26,https://folk.idi.ntnu.no/mlh/algkon/complexity.pdf,HET PDF pp. 1 | 8c7602f7b33c5a3b87c284070743ffda399495c69e082a218e39fbc04112d15b
+cite-52,26,https://or2024.de/wp-content/uploads/2024/08/OR2024-Scientific-Program.pdf,OR24 PDF pp. 58 | 26e0c3b34e75930ae9e901f489ac5f15ef2f414335dfc585ff49be389e77176d
+cite-53,26,https://sigopt2025.uni-siegen.de/Ablaufplan_Programm_SIGOPT2025.pdf,SIG25 PDF pp. 32 | 90078db6255e4559e2261049e650e470ecb64405743c7dfe9e87ff050cd6b44f
 cite-6,6,https://arxiv.org/pdf/2602.16465v1#page=12,"GHW PDF pp. 2–5, 11–20, 24 | 3711684a3c303b1d00e860ecaf6715a80b60f7aa8888c1190f0f1eb93328283f | link p. 12"
 cite-7,10,https://link.springer.com/content/pdf/10.1007/s10878-021-00776-4.pdf#page=18,"GKZ PDF pp. 5, 15–16, 18–22, 28–29 | ebf0958e1bf42b81faaac6c25edaa5767ed9e733c4283da6346c77dd70ed0895 | link p. 18"
 cite-8,11,https://link.springer.com/content/pdf/10.1007/s10878-021-00776-4.pdf#page=18,"GKZ PDF pp. 5, 15–16, 18–22, 28–29 | ebf0958e1bf42b81faaac6c25edaa5767ed9e733c4283da6346c77dd70ed0895 | link p. 18"

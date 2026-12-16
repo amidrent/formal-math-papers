@@ -21,6 +21,12 @@ const Charts = (() => {
         series: [line('SA', 'Sherali–Adams', SA, 1),
           line('Las', 'Lasserre', SA.map((_, k) => [null, null, Las_2, Las_3][k] ?? null), 2)]};
     }
+    if (work === 4) {
+      const {ratios, limit} = data.selection;
+      return {first: 1, bottom: 1, top: 1.6, ticks: [1, 8, 16, 24, 32],
+        series: [line('V/L∗', 'Sharp ratio', ratios, 1),
+          line('e/(e−1)', 'Limit', ratios.map(() => limit), 2, '6 4')]};
+    }
     const rows = data.star[state.mode];
     const series = Object.keys(rows[0]).map((key, i) => {
       const id = key.split('_')[0];

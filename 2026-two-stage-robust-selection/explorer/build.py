@@ -1,6 +1,8 @@
 """Refresh the offline snippets and comparison plot; no client-side fetches."""
 import argparse
+import base64
 import csv
+import hashlib
 import json
 import math
 import re
@@ -10,7 +12,18 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 LEAN = ROOT / 'lean'
-CSP = """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">"""
+
+
+def policy(page):
+    # Pin the offline explorer's inline blocks without enabling arbitrary inline code.
+    def pin(tag):
+        block, = re.findall(fr'<{tag}>(.*?)</{tag}>', page, re.S)
+        digest = hashlib.sha256(block.encode()).digest()
+        return "'sha256-" + base64.b64encode(digest).decode() + "'"
+
+    return ('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; '
+            f"script-src {pin('script')}; style-src {pin('style')}; img-src data:; "
+            'base-uri \'none\'; form-action \'none\'">')
 
 
 def gap_chart(values):
@@ -68,8 +81,9 @@ def main():
     cli.add_argument('--check', action='store_true')
     args = cli.parse_args()
     page = HERE / 'index.html'
+    raw = page.read_text()
     html, count = re.subn(r'(<meta charset="utf-8">\n)(?:<meta http-equiv="Content-Security-Policy"[^>]*>\n)?',
-                          lambda m: m[1] + CSP + '\n', page.read_text())
+                          lambda m: m[1] + policy(raw) + '\n', raw)
     if count != 1 or html.count('http-equiv="Content-Security-Policy"') != 1:
         raise ValueError('Expected one CSP immediately after the charset')
     html, count = re.subn(r'(<script id="data" type="application/json">).*?</script>',

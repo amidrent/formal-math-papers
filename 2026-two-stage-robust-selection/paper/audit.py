@@ -639,11 +639,18 @@ def citations(book, local):
     unique = [entry for entry, _ in groupby(links)]
     original = re.findall(r"\]\((https://[^)]+)\)", NOTE.read_text())
     require([s for _, s in unique] == original, "Dropped or altered links")
+    repo = 'https://github.com/MyDum-bsu/formal-math-papers'
+    pages = 'https://mydum-bsu.github.io/formal-math-papers/'
+    project = '2026-two-stage-robust-selection'
+    artifacts = {repo, f'{repo}/tree/main/{project}/lean', pages, f'{pages}{project}/explorer/'}
+    require(artifacts.issubset(original), 'Missing public artifact links')
     for i, (page, url) in enumerate(unique, 1):
         key = f"cite-{i}"
         book.add(key, int(page), url)
         root, _, p = url.partition("#page=")
-        if root in known:
+        if url in artifacts:
+            book.resolve(key, 'Public artifact link, section 8.3')
+        elif root in known:
             label, allowed, description = known[root]
             if p:
                 require(int(p) in allowed, label, p)

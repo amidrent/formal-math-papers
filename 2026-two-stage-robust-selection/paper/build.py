@@ -56,6 +56,18 @@ def gap_data() -> str:
     )
 
 
+def inline_figure(match) -> str:
+    # Keep the standalone previews, but ship one self-contained article to arXiv.
+    stem = match[1]
+    source = (HERE / (stem + '.tex')).read_text()
+    colors = source[source.index(r'\definecolor'):source.index(r'\input')]
+    picture = source.split(r'\begin{document}')[1].split(r'\end{document}')[0].strip()
+    data = gap_data() if stem == 'fig_gap' else phase_data()
+    # Newlines in the definitions must not add horizontal glue inside resizebox.
+    definitions = (colors + data).replace('\n', '%\n')
+    return "\\resizebox{\\linewidth}{!}{%\n" + definitions + picture + "%\n}"
+
+
 def manuscript() -> str:
     body = call(
         [
@@ -71,13 +83,13 @@ def manuscript() -> str:
     body = body[body.index(r"\section{Abstract}") :]
     body = body.replace(r"\section{Abstract}", r"\subsection{Abstract}")
     body = body.replace(r"\begin{figure}", r"\begin{figure}[htbp]")
-    body = re.sub(
+    body, count = re.subn(
         r"^\\pandocbounded.*(fig_phase_map|fig_gap)\.pdf.*$",
-        lambda m: r"\includegraphics[width=\linewidth]{" + m[1] + ".pdf}",
+        inline_figure,
         body,
         flags=re.MULTILINE,
     )
-    if body.count(r"\includegraphics[width=\linewidth]") != 2:
+    if count != 2:
         raise ValueError("Unexpected figure count")
     body = body.replace("P′", "P" + r"\ensuremath{^{\prime}}")
     body = body.replace(r"\def\LTcaptype{none}", "")
@@ -146,7 +158,7 @@ def main():
                 call(
                     [
                         "pdflatex",
-                        "-no-shell-escape" if stem == "paper" else "-shell-restricted",
+                        "-no-shell-escape",
                         "-halt-on-error",
                         "-interaction=nonstopmode",
                         stem + ".tex",
@@ -164,6 +176,10 @@ def main():
                     stem + ".pdf",
                 ):
                     shutil.copyfile(folder / name, args.tex / name)
+            if stem != 'paper':
+                # standalone.cls loads shellesc even when no converter is requested.
+                log = re.sub(r'^Package shellesc Warning: Shell escape disabled on input line \d+\.$',
+                             '', log, flags=re.MULTILINE)
             for issue in (
                 "Warning",
                 "Underfull",
