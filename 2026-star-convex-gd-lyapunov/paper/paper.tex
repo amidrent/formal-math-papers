@@ -1,0 +1,478 @@
+\documentclass[11pt,a4paper]{article}
+\pdftrailerid{}
+
+\usepackage[margin=23mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=NavyBlue,citecolor=NavyBlue,urlcolor=NavyBlue,pdfusetitle=false]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+\definecolor{NavyBlue}{HTML}{1B365D}
+\definecolor{AccentTeal}{HTML}{00664B}
+\definecolor{AccentRed}{HTML}{B03A1E}
+\definecolor{SubtleRule}{HTML}{D0D7DE}
+
+\setlist[itemize]{itemsep=2pt,topsep=4pt,leftmargin=1.6em}
+\setlist[enumerate]{itemsep=2pt,topsep=4pt,leftmargin=1.8em}
+
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\ip}[2]{\langle #1,\, #2 \rangle}
+\newcommand{\norm}[1]{\lVert #1 \rVert}
+\newcommand{\abs}[1]{\lvert #1 \rvert}
+\newcommand{\PEP}{\mathrm{PEP}}
+
+\title{\fontsize{14.5}{18.5}\selectfont\bfseries Decreasing-Weight Variational Lyapunov Bounds and\\
+Increasing-Stepsize Speedups for \texorpdfstring{$L$}{L}-Smooth Star-Convex\\
+Gradient Descent Verified in Lean~4}
+\author{}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish exact non-asymptotic convergence rates and structural separation bounds for gradient descent on $L$-smooth star-convex functions on arbitrary real inner product spaces $E$, a broad nonconvex function class for which textbook constant-weight Lyapunov analyses ($W_k \equiv 1$) yield $f(x_N) - f(x_*) \le L\norm{x_0 - x_*}^2 / (2N)$. By allowing the Lyapunov distance weight $W_k$ in $\Phi_k = A_k(f(x_k)-f_*) + \frac{L}{2} W_k \norm{x_k - x_*}^2$ to decrease monotonically from $W_0 = 1$ to $W_N = 0$, we free unused gradient-norm descent slack at every iteration and derive a closed-form power-law extremal of the resulting continuous variational problem for every curvature-gain parameter $\kappa \in (0,2)$, yielding terminal amplification $(4/\kappa)^{\kappa/(4-\kappa)}$.
+
+A unified four-line discrete mean-value induction transfers this continuous profile to finite horizons and certifies five theorems end-to-end in Lean~4 (\texttt{v4.35.0-rc2}, zero \texttt{sorry} placeholders, standard classical axioms only, independently replayed via \texttt{leanchecker}):
+(A1)~unit-step GD ($h \equiv 1$) using only the elementary descent lemma achieves $f(x_N) - f_* \le L\norm{x_0 - x_*}^2 / (2^{5/3}(N - 10))$ for all $N \ge 11$, with asymptotic inverse-rate coefficient $2^{5/3} = 2\cdot 4^{1/3} \approx 3.174802 > 3.174$ ($+58.7\%$ over $2N$; strictly improving $2N$ for $N \ge 28$);
+(A2)~incorporating unconditional midpoint (THG) smoothness yields denominator $2(8/3)^{3/5}(N - 8)$ for all $N \ge 9$, with asymptotic coefficient $2(8/3)^{3/5} \approx 3.602560 > 3.602$ ($+80.1\%$ over $2N$; strictly improving $2N$ for $N \ge 18$ and matching the observed finite-point Clarabel PEP-SDP finite-difference slope $3.60208$ across $N \in [15,20]$ within $0.014\%$);
+(A3)~an explicit zero-slack increasing schedule $h_k^* = 2A_k/(A_k+1) \uparrow 2^-$ yields $f(x_N) - f(x_*) \le L\norm{x_0 - x_*}^2 / (2 A_{N-1})$ for all $N \ge 1$ with asymptotic inverse-rate slope $4$ ($2 A_{N-1} \ge (4-\varepsilon)N$ eventually);
+(A4)~a six-step unit warmup followed by $h = 7/4$ achieves denominator $(7/2)\cdot 16^{1/15}(N - 40)$ for all $N \ge 41$, with asymptotic coefficient $(7/2)\cdot 16^{1/15} \approx 4.210588 > 4.21 > 4$ (strictly surpassing smooth convex unit-step GD's $4N+2$ asymptotically, from $N \ge 84$ via the underlying discrete Lyapunov recursion and from $N \ge 810$ via the closed Lean formula); and
+(A5)~an explicit one-dimensional even $C^{1,1}$ nonconvex star-convex witness (odd gradient) achieves $f(x_1) - f(0) = \frac{41}{200} L R^2 = 0.205\, L R^2 > \frac{1}{6} L R^2$, strictly separating star-convex from smooth convex GD.
+Complementing the formal theorems, finite-point Clarabel PEP-SDP relaxations expose two computational observations outside the Lean~4 certificate: a shifted-iterate increasing regime reaching $1/P(20) = 111.53$ (conjectured continuous limit $2^{8/3}N \approx 6.3496N$) and a $290\times$ SDP relaxation gap growth for Altschuler--Parrilo Silver stepsizes ($h_k > 2$) at $N = 15$.
+\end{abstract}
+
+\noindent\textbf{Keywords:} star-convex optimization; nonconvex gradient descent; performance estimation programming; Lyapunov variational calculus; stepsize schedules; formal verification in Lean~4.\\
+\textbf{MSC 2020:} 90C26, 90C25, 90C22, 65K05, 68V20.
+
+% =============================================================================
+\section{Introduction}\label{sec:intro}
+% =============================================================================
+
+Star-convexity at a global minimizer $x_*$---the radial inequality $f(x) - f(x_*) \le \ip{\nabla f(x)}{x - x_*}$---is a canonical structural relaxation of convexity in nonconvex optimization and machine learning theory~\cite{np06,lv16,zyy19,hss20,hgjuz26}. Unlike globally convex objectives, $L$-smooth star-convex functions may possess arbitrary local concavity away from $x_*$ and need not satisfy pairwise cocoercivity or cyclic monotonicity. For standard unit-step gradient descent $x_{k+1} = x_k - \frac{1}{L} \nabla f(x_k)$, the textbook Lyapunov analysis holds the distance weight fixed at $W_k \equiv 1$ in $\Phi_k = k(f(x_k) - f_*) + \frac{L}{2}\norm{x_k - x_*}^2$, yielding
+\begin{equation}\label{eq:textbook}
+  f(x_N) - f(x_*) \;\le\; \frac{L \norm{x_0 - x_*}^2}{2N}.
+\end{equation}
+In smooth convex optimization, by contrast, unit-step gradient descent satisfies the exact worst-case bound $L\norm{x_0 - x_*}^2/(4N+2)$~\cite{dt14,thg17,tv23}, and non-monotonic long steps ($h_k > 2$) accelerate vanilla gradient descent asymptotically to $O(N^{-\log_2(1+\sqrt{2})})$ via stepsize hedging~\cite{ap23a,ap25,gsw23}.
+
+This contrast raises three sharp quantitative questions for $L$-smooth star-convex gradient descent on an arbitrary real inner product space $E$:
+\begin{enumerate}
+  \item \textbf{Tight unit-step constants:} Is the denominator $2N$ in \eqref{eq:textbook} tight for $h \equiv 1$, or can a decreasing-weight Lyapunov potential close the gap to the exact Performance Estimation Problem (PEP) worst-case rate?
+  \item \textbf{Sub-$2$ schedules vs.\ smooth convex unit-step GD:} Can predetermined stepsize schedules $h_k \in [1, 2)$ on $L$-smooth star-convex functions match---or strictly surpass---the $4N+2$ inverse rate of unit-step gradient descent on smooth \emph{convex} functions?
+  \item \textbf{Structural separation and long-step stability:} How sharply does $L$-smooth star-convex GD separate from smooth convex GD already at $N = 1$, and what happens to Altschuler--Parrilo Silver stepsizes ($h_k > 2$) once global convexity is dropped?
+\end{enumerate}
+
+\paragraph{Overview of main contributions and epistemic boundaries.}
+To maintain strict separation between kernel-checked theorems and numerical experiments, we summarize our five Lean~4 certified theorems alongside two computational PEP discoveries:
+\begin{enumerate}
+  \item \textbf{Exact Decreasing-Weight Variational Principle (\Cref{sec:variational}, \Cref{thm:master}).}
+  Replacing constant $W_k \equiv 1$ by a concave non-increasing weight sequence $1 = W_0 \ge W_1 \ge \dots \ge W_N = 0$ frees $\frac{L}{2}(W_k - W_{k+1})\norm{x_k - x_*}^2$ at step $k$. Completing the square against unused gradient-norm descent slack produces the nonlinear accumulation recurrence $A_{k+1} = A_k + W_{k+1} + \sqrt{\kappa (W_k - W_{k+1}) A_k}$. We derive a closed-form power-law extremal of the continuous variational problem (proving global optimality analytically over absolutely continuous non-increasing weights in \Cref{rem:cont-opt}) and formally prove in Lean~4 via a four-line discrete Mean Value Theorem induction that $A_N \ge (N - c)(4/\kappa)^{\kappa/(4-\kappa)}$ for every offset $c \ge 2 + 8/\kappa$ and every $N > c$.
+  \item \textbf{Unit-Step Rate Improvements: $2^{5/3}N$ and $2(8/3)^{3/5}N$ (\Cref{sec:theorems}, \Cref{thm:a1,thm:a2}).}
+  Instantiating \Cref{thm:master} at $\kappa = 1$ with the elementary descent lemma yields $f(x_N)-f_* \le L R^2 / (2^{5/3}(N-10))$ for all $N \ge 11$ (asymptotic coefficient $2^{5/3} \approx 3.174802 > 3.174$, $+58.7\%$ over $2N$; strictly improving $2N$ for $N \ge 28$). Adding the unconditional two-sided midpoint (THG) smoothness inequality $f(x_k)-f(x_{k+1}) \ge \frac{1}{2L}\norm{g_k}^2 + \frac{1}{4L}\norm{g_{k+1}}^2$ raises the curvature gain to $\kappa = 3/2$ and certifies $2(8/3)^{3/5}(N-8)$ for all $N \ge 9$ (asymptotic coefficient $\approx 3.602560 > 3.602$, $+80.1\%$ over $2N$; strictly improving $2N$ for $N \ge 18$ and matching the observed finite-point Clarabel PEP-SDP finite-difference slope $3.60208$ on $N \in [15, 20]$ within $0.014\%$).
+  \item \textbf{Increasing Schedules Matching $4N$ and Surpassing $4.21N > 4N$ (\Cref{sec:theorems}, \Cref{thm:a3,thm:a4}).}
+  An explicit zero-slack increasing schedule $h_k^* = 2A_k/(A_k+1) \uparrow 2^-$ satisfies $f(x_N)-f_* \le L R^2/(2 A_{N-1})$ for \emph{every} $N \ge 1$ with $2 A_{N-1} \ge (4-\varepsilon)N$ eventually. Furthermore, six unit warmup steps followed by $h = 7/4$ instantiate \Cref{thm:master} at $\kappa = 1/4$ to certify $(7/2)\cdot 16^{1/15}(N - 40)$ for all $N \ge 41$ (asymptotic coefficient $\approx 4.210588 > 4.21 > 4$; the underlying discrete Lyapunov denominator $2 A_2(N-6)$ surpasses $4N+2$ at $N \ge 84$, and the closed Lean formula surpasses $4N+2$ for $N \ge 810$).
+  \item \textbf{Exact 1D $C^{1,1}$ Nonconvex Separation Witness (\Cref{sec:theorems}, \Cref{thm:a5}).}
+  For all $L > 0, R > 0$, an explicit even piecewise-quadratic $C^{1,1}$ function (with odd gradient and concave interval $(R/2, 7R/10)$) satisfies all continuous-domain hypotheses and achieves $f(x_1) - f(0) = \frac{41}{200} L R^2 = 0.205\, L R^2 > \frac{1}{6} L R^2$ ($+23.0\%$ above the smooth convex one-step ceiling).
+  \item \textbf{Computational PEP Relaxation Observations (\Cref{sec:pep}).}
+  Explicitly segregated from the Lean~4 theorems, finite-point Clarabel PEP-SDP relaxations up to $N = 20$ show a shifted-iterate increasing regime reaching $1/P(20) = 111.53$ (conjectured continuous limit $2^{8/3}N \approx 6.3496N$) and a $290\times$ SDP relaxation gap growth for Altschuler--Parrilo Silver stepsizes ($P_{\mathrm{Silver}}(15) = 5.3940$ vs.\ unit-step SDP $0.0186$).
+\end{enumerate}
+
+% =============================================================================
+\section{Continuous-Domain Specification and Lean~4 Verification Ledger}\label{sec:framework}
+% =============================================================================
+
+Throughout, $(E, \ip{\cdot}{\cdot})$ denotes an arbitrary real inner product space (finite- or infinite-dimensional, without completeness assumptions).
+
+\begin{definition}[$L$-Smooth Star-Convex Pair]\label{def:starconvex}
+A pair $(f, g)$ with $f : E \to \R$ and $g : E \to E$ is \emph{$L$-smooth star-convex} at $x_* \in E$ (\texttt{Challenge.SmoothStarConvexOn L f g xStar}) if $L > 0$ and for all $x, y \in E$,
+\begin{align}
+  \abs{f(y) - f(x) - \ip{g(x)}{y - x}} &\;\le\; \tfrac{L}{2}\norm{y - x}^2, \label{eq:smooth}\\
+  f(x) - f(x_*) &\;\le\; \ip{g(x)}{x - x_*}, \label{eq:star}\\
+  f(x_*) &\;\le\; f(x). \label{eq:globalmin}
+\end{align}
+\end{definition}
+
+Condition \eqref{eq:smooth} is the two-sided quadratic sandwich of an $L$-smooth Fr\'echet-differentiable function (equivalently, both upper and lower quadratic descent bounds hold at every pair $x, y \in E$). No global convexity, coercivity, or finite-grid PEP interpolation oracle is assumed. Given a dimensionless predetermined stepsize schedule $h : \N \to \R$, gradient descent generates
+\begin{equation}\label{eq:gd}
+  x_0 \in E, \qquad x_{k+1} = x_k - \frac{h_k}{L}\, g(x_k) \qquad (k \ge 0),
+\end{equation}
+encoded recursively as \texttt{Challenge.gdIterate L g h x0 k}.
+
+\paragraph{Zero-drift Lean~4 certification protocol.}
+All five theorems in \Cref{sec:theorems} are locked inside one immutable specification file \texttt{StarConvex/\allowbreak Challenge.lean} (declaration \texttt{Challenge.\allowbreak star\_convex\_gd\_\allowbreak variational\_\allowbreak breakthrough}). The packaged verification script \texttt{verify.sh} checks the pinned \texttt{Challenge.lean} SHA-256 against \texttt{specs.sha256}, compiles all modules under Lean~4.35.0-rc2 + Mathlib~4~\cite{lean,mathlib}, binds the target theorem in \texttt{Statement.lean}, runs \texttt{AxiomAudit.lean} confirming that all 224 local declarations depend exclusively on $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$, and replays every local module through \texttt{leanchecker} when installed. Upstream development auditing additionally verified the raw unprefixed source bundle inside a network-disabled Linux \texttt{bwrap --unshare-net} sandbox. \Cref{tab:ledger} records the exact SHA-256 digests of the packaged files.
+
+\begin{table}[htbp]
+\centering
+\caption{Cryptographic Lean~4 verification ledger for the packaged \texttt{StarConvex/} modules (Lean~4.35.0-rc2, \texttt{verify.sh} + \texttt{AxiomAudit.lean} + \texttt{leanchecker}, \texttt{sorry = 0}, standard axioms only).}
+\label{tab:ledger}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{} l l r >{\raggedright\arraybackslash}X @{}}
+\toprule
+Packaged Module & SHA-256 & LOC & Certified Mathematical Role \\
+\midrule
+\texttt{Challenge.lean} & \texttt{f7382eed2d44} & 121 & Immutable specification of \texttt{SmoothStarConvexOn}, schedules, and Theorems A1--A5 \\
+\texttt{MasterVariational.lean} & \texttt{53fc52183ee9} & 703 & Closed-form profiles $(W_\kappa, a_\kappa, g_\kappa)$, MVT induction (\Cref{thm:master}), algebraic constant bounds \\
+\texttt{LyapunovProofs.lean} & \texttt{e6a724b81d6b} & 675 & Elementary \& THG descent lemmas, Theorems A1, A2, A3 (all-$N$ + asymptotics), and A4 (warmup + $7/4$) \\
+\texttt{NonconvexWitness.lean} & \texttt{c0ee68bd5892} & 196 & 1D even $C^{1,1}$ witness (\Cref{thm:a5}): two-sided sandwich, nonconvexity, $41/200 > 1/6$ \\
+\texttt{Main.lean} & \texttt{00c7b7cb2892} & 25 & Zero-drift conjunction assembly matching \texttt{Challenge.\allowbreak star\_convex\_gd\_\allowbreak variational\_\allowbreak breakthrough} \\
+\midrule
+\textbf{Total solution} & & \textbf{1,599} & 224 local declarations audited, \texttt{leanchecker passed} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =============================================================================
+\section{The Decreasing-Weight Variational Principle}\label{sec:variational}
+% =============================================================================
+
+Consider a step-$k$ Lyapunov energy of the form
+\begin{equation}\label{eq:lyap-general}
+  \Phi_k \;=\; A_k\,(f(x_k) - f_*) + \frac{L}{2}\,W_k\,\norm{x_k - x_*}^2 + \frac{B_k}{2L}\norm{g(x_k)}^2,
+\end{equation}
+where $A_0 = 0$, $B_0 = 0$, and $1 = W_0 \ge W_1 \ge \dots \ge W_N = 0$. Expanding $\norm{x_{k+1} - x_*}^2$ along \eqref{eq:gd} gives
+\begin{equation}\label{eq:dist-expand}
+  \frac{L}{2}\norm{x_{k+1} - x_*}^2 = \frac{L}{2}\norm{x_k - x_*}^2 - h_k \ip{g_k}{x_k - x_*} + \frac{h_k^2}{2L}\norm{g_k}^2,
+\end{equation}
+where $g_k := g(x_k)$. Classical constant-weight analyses fix $W_k \equiv 1$, discarding the excess gradient-norm descent term proportional to $A_k \norm{g_k}^2$. Letting $\Delta W_k := W_k - W_{k+1} \ge 0$ retains the positive quadratic form $\frac{L}{2}\Delta W_k \norm{x_k - x_*}^2$ inside $\Phi_k - \Phi_{k+1}$. Pairing this term with any unused gradient-norm coefficient $\frac{C_k}{2L}\norm{g_k}^2$ ($C_k \ge 0$) via completion of the square on $E$ (\texttt{LyapunovProofs.\allowbreak quad\_nonneg}),
+\begin{equation}\label{eq:complete-sq}
+  \frac{L}{2}\Delta W_k \norm{u}^2 - \delta_k \ip{v}{u} + \frac{C_k}{2L}\norm{v}^2 \;\ge\; 0 \qquad\Longleftarrow\qquad \delta_k^2 \;\le\; \Delta W_k\, C_k \quad (\Delta W_k, C_k, \delta_k \ge 0),
+\end{equation}
+supplies an extra star-convexity multiplier $\delta_k$ in addition to $h_k W_{k+1}$. In all three variational regimes of \Cref{sec:theorems}, $C_k$ dominates $\kappa A_k$ for a regime-specific curvature gain $\kappa \in (0, 2)$, reducing the discrete energy monotonicity condition to the master square-root accumulation recurrence
+\begin{equation}\label{eq:recA}
+  A_0 = 0, \qquad A_{k+1} = A_k + W_{k+1} + \sqrt{\kappa\,(W_k - W_{k+1})\,A_k}.
+\end{equation}
+
+Passing to the continuous limit $s = k/N \in [0, 1]$ with $A_k \approx N a(s)$ and $W_k = W(s)$ ($W(0)=1$, $W(1)=0$, $a(0)=0$) gives the variational problem
+\[
+  \max_{W : [0,1]\to[0,1]} a(1) \qquad\text{subject to}\qquad a'(s) = W(s) + \sqrt{\kappa (-W'(s))\, a(s)}.
+\]
+Its Euler--Lagrange ODE admits a closed-form power-law extremal whose concavity and convexity properties permit a direct four-line discrete transfer back to \eqref{eq:recA}.
+
+\begin{theorem}[Master Variational Profile and Discrete MVT Induction]\label{thm:master}
+Fix any $\kappa \in (0, 2)$ and define
+\[
+  m := \frac{4 - 2\kappa}{4 - \kappa}, \qquad z(s) := 4 - (4 - \kappa)s \in [\kappa, 4] \quad (s \in [0, 1]).
+\]
+Set
+\begin{equation}\label{eq:var-profiles}
+  W_\kappa(s) := \frac{4^{2-m}}{4 - \kappa}\bigl(z(s)^{m-1} - \kappa\, z(s)^{m-2}\bigr), \qquad
+  a_\kappa(s) := \frac{4^{1-m}}{4 - \kappa}\bigl(4\, z(s)^{m-1} - z(s)^m\bigr),
+\end{equation}
+and instantiate \eqref{eq:recA} with $W_k := W_\kappa(k/N)$ (\texttt{WDisc $\kappa$ N k} and \texttt{recA $\kappa$ N k}). Then:
+\begin{enumerate}
+  \item $W_\kappa(0) = 1$, $W_\kappa(1) = 0$, $W_\kappa$ is non-increasing and concave on $[0, 1]$, $a_\kappa(0) = 0$, and $a_\kappa(1) = (4/\kappa)^{\kappa/(4-\kappa)}$.
+  \item For every real offset $c \ge 2 + 8/\kappa$ and every integer $N > c$,
+  \begin{equation}\label{eq:master-discrete}
+    A_k \;\ge\; (N - c)\, a_\kappa(k/N) \quad (0 \le k \le N), \qquad\text{hence}\qquad
+    A_N \;\ge\; (N - c)\left(\frac{4}{\kappa}\right)^{\frac{\kappa}{4-\kappa}}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Continuous optimality of $(W_\kappa, a_\kappa)$, unformalized analytical proposition]\label{rem:cont-opt}
+While Lean~4 certifies the explicit profile \eqref{eq:var-profiles} and discrete lower bound \eqref{eq:master-discrete}, global optimality of $a_\kappa(1) = (4/\kappa)^{\kappa/(4-\kappa)}$ over all absolutely continuous non-increasing weights $W : [0, 1] \to [0, 1]$ with $W(0)=1, W(1)=0$ follows analytically in two lines: let $q := \kappa/(4-\kappa)$ and $\theta(s) := (z(s)/4)^q$. By AM--GM, $\sqrt{\kappa(-W')a} \le \frac{\kappa a}{z} - \frac{z}{4} W'$ a.e., whence
+\[
+  \frac{d}{ds}\left[\theta(s)\Bigl(a(s) + \frac{z(s)}{4} W(s)\Bigr)\right]
+  \;=\; \theta(s)\Bigl(a'(s) - W(s) - \frac{\kappa a(s)}{z(s)} + \frac{z(s)}{4} W'(s)\Bigr) \;\le\; 0 \quad\text{a.e.}
+\]
+Integrating from $s=0$ ($\theta(0)=1, a(0)=0, z(0)=4, W(0)=1$) to $s=1$ ($\theta(1)=(\kappa/4)^q, W(1)=0$) gives $(\kappa/4)^q a(1) \le 1$, i.e., $a(1) \le (4/\kappa)^{\kappa/(4-\kappa)}$, attained identically by \eqref{eq:var-profiles}.
+\end{remark}
+
+\begin{proof}
+Formalized in \texttt{MasterVariational.\allowbreak recA\_ge\_scaled\_aVar} and \texttt{recA\_final\_ge}. Define the auxiliary drift function $g_\kappa(s) := \frac{2\kappa}{z(s)} a_\kappa(s) \ge 0$. Because $z'(s) = -(4-\kappa)$ and $m - 1 = -\frac{\kappa}{4-\kappa}$, direct differentiation yields three exact identities on $[0, 1]$:
+\begin{align}
+  a_\kappa'(s) &= W_\kappa(s) + g_\kappa(s), \label{eq:ode-a}\\
+  -\kappa\, W_\kappa'(s)\, a_\kappa(s) &= g_\kappa(s)^2, \label{eq:ode-w}\\
+  g_\kappa'(s) &= \frac{2\kappa}{z(s)} W_\kappa(s) + \frac{4 + \kappa}{z(s)} g_\kappa(s). \label{eq:ode-g}
+\end{align}
+Differentiating once more shows that $-W_\kappa'(s)$, $a_\kappa'(s)$, and $g_\kappa'(s)$ are non-decreasing on $[0, 1]$ (concavity of $W_\kappa$ and convexity of $a_\kappa, g_\kappa$). Hence, on each grid interval $[s_1, s_2] = [k/N, (k+1)/N]$ of length $1/N$, the Mean Value Theorem and $z(s_2) \ge \kappa$ give
+\begin{align*}
+  a_\kappa(s_2) - a_\kappa(s_1) &\;\le\; \frac{1}{N}\bigl(W_\kappa(s_2) + g_\kappa(s_2)\bigr), \\
+  g_\kappa(s_2) - g_\kappa(s_1) &\;\le\; \frac{1}{N}\left(2 W_\kappa(s_2) + \frac{4+\kappa}{\kappa} g_\kappa(s_2)\right), \\
+  W_\kappa(s_1) - W_\kappa(s_2) &\;\ge\; -\frac{1}{N}\, W_\kappa'(s_1), \quad\text{so}\quad \kappa\bigl(W_\kappa(s_1) - W_\kappa(s_2)\bigr) a_\kappa(s_1) \;\ge\; \frac{1}{N}\, g_\kappa(s_1)^2.
+\end{align*}
+Let $r := \sqrt{(N - c)/N} \in (0, 1)$. For $c \ge 2 + 8/\kappa$ and $N > c$, we have $1 - \frac{4+\kappa}{\kappa N} > 0$ and
+\[
+  \left(1 - \frac{4+\kappa}{\kappa N}\right)^2 - \frac{N-c}{N} \;=\; \frac{c - (2 + 8/\kappa)}{N} + \left(\frac{4+\kappa}{\kappa N}\right)^2 \;\ge\; 0,
+\]
+whence $r \le 1 - \frac{4+\kappa}{\kappa N}$ (and in particular $1 - r^2 \ge \frac{2r}{N}$). Assuming inductively that $A_k \ge (N - c) a_\kappa(s_1) = r^2 N a_\kappa(s_1)$, the third MVT bound yields $\sqrt{\kappa(W_k - W_{k+1}) A_k} \ge r\, g_\kappa(s_1)$. Combining the first two MVT bounds with $r(1 - r) \ge r \frac{4+\kappa}{\kappa N}$ gives
+\[
+  (N - c)\bigl(a_\kappa(s_2) - a_\kappa(s_1)\bigr) \;\le\; r^2\bigl(W_\kappa(s_2) + g_\kappa(s_2)\bigr) \;\le\; W_\kappa(s_2) + r\, g_\kappa(s_1),
+\]
+closing $A_{k+1} = A_k + W_{k+1} + \sqrt{\kappa(W_k - W_{k+1})A_k} \ge (N - c) a_\kappa(s_2)$ with zero case splits. Setting $k = N$ yields \eqref{eq:master-discrete} since $a_\kappa(1) = (4/\kappa)^{\kappa/(4-\kappa)}$.
+\end{proof}
+
+% =============================================================================
+\section{Five Kernel-Verified Theorems for Star-Convex GD}\label{sec:theorems}
+% =============================================================================
+
+We now instantiate \Cref{thm:master}, exact zero-slack accumulation, and a 1D nonconvex witness to establish all five parts of \texttt{Challenge.\allowbreak star\_convex\_gd\_\allowbreak variational\_\allowbreak breakthrough}. Throughout \Cref{thm:a1,thm:a2,thm:a3,thm:a4}, let $(E, \ip{\cdot}{\cdot})$ be an arbitrary real inner product space, $(f, g)$ satisfy \texttt{SmoothStarConvexOn L f g xStar}, $x_0 \in E$, and $x_k := \texttt{gdIterate L g h x0 k}$.
+
+\subsection{Unit-step gradient descent (\texorpdfstring{$h \equiv 1$}{h = 1}): \texorpdfstring{$2^{5/3}N$}{3.175N} and \texorpdfstring{$2(8/3)^{3/5}N$}{3.603N}}
+
+\begin{lemma}[Elementary and Midpoint Smoothness Descent]\label{lem:descent}
+Under \Cref{def:starconvex}, along $x_{k+1} = x_k - (h/L) g_k$:
+\begin{enumerate}
+  \item \emph{Elementary descent (\texttt{descent\_step}):} $f(x_k) - f(x_{k+1}) \ge \frac{h(2 - h)}{2L}\norm{g_k}^2$ for all $h \in \R$.
+  \item \emph{Unconditional midpoint (THG) descent at $h = 1$ (\texttt{thg\_unit\_step}):}
+  \begin{equation}\label{eq:thg-descent}
+    f(x_k) - f(x_{k+1}) \;\ge\; \frac{1}{2L}\norm{g_k}^2 + \frac{1}{4L}\norm{g_{k+1}}^2.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(1) is \eqref{eq:smooth} at $(x, y) = (x_k, x_{k+1})$. For Part~(2), set $m := x_{k+1} + \frac{1}{2L} g_{k+1}$ and combine the upper smoothness inequality \eqref{eq:smooth} from $x_k$ to $m$ with the lower smoothness inequality \eqref{eq:smooth} from $x_{k+1}$ to $m$:
+\begin{align*}
+  f(x_{k+1}) + \tfrac{3}{8L}\norm{g_{k+1}}^2
+  &\;\le\; f(m) \\
+  &\;\le\; f(x_k) - \tfrac{1}{L}\norm{g_k}^2 + \tfrac{1}{2L}\ip{g_k}{g_{k+1}} + \tfrac{L}{2}\norm{-\tfrac{1}{L}g_k + \tfrac{1}{2L}g_{k+1}}^2.
+\end{align*}
+Expanding $\frac{L}{2}\norm{-\frac{1}{L}g_k + \frac{1}{2L}g_{k+1}}^2 = \frac{1}{2L}\norm{g_k}^2 - \frac{1}{2L}\ip{g_k}{g_{k+1}} + \frac{1}{8L}\norm{g_{k+1}}^2$ cancels both $\ip{g_k}{g_{k+1}}$ and $\frac{1}{8L}\norm{g_{k+1}}^2$ identically, leaving \eqref{eq:thg-descent}.
+\end{proof}
+
+\begin{theorem}[Theorem A1: Unit-Step Elementary Constant $2^{5/3}$]\label{thm:a1}
+For unit-step GD ($h_k \equiv 1$) and every horizon $N \ge 11$,
+\begin{equation}\label{eq:a1}
+  f(x_N) - f(x_*) \;\le\; \frac{L\norm{x_0 - x_*}^2}{2^{5/3}(N - 10)}, \qquad 2^{5/3} = 2\cdot 4^{1/3} > \frac{3174}{1000}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Formalized as \texttt{LyapunovProofs.theorem\_A1}. Set $\Phi_k := A_k(f(x_k) - f_*) + \frac{L}{2} W_k \norm{x_k - x_*}^2$ with $W_k = W_1(k/N)$ and $A_k = \texttt{recA 1 N k}$, so $A_{k+1} = A_k + W_{k+1} + \delta_k$ with $\delta_k = \sqrt{\Delta W_k A_k}$. Using \eqref{eq:dist-expand} at $h = 1$, direct algebraic rearrangement yields the exact identity
+\begin{align*}
+  \Phi_k - \Phi_{k+1}
+  &= A_{k+1}\Bigl(f(x_k) - f(x_{k+1}) - \tfrac{1}{2L}\norm{g_k}^2\Bigr) \\
+  &\quad + (W_{k+1} + \delta_k)\Bigl(\ip{g_k}{x_k - x_*} - (f(x_k) - f_*)\Bigr) \\
+  &\quad + \Bigl(\tfrac{L}{2}\Delta W_k \norm{x_k - x_*}^2 - \delta_k \ip{g_k}{x_k - x_*} + \tfrac{A_k + \delta_k}{2L}\norm{g_k}^2\Bigr).
+\end{align*}
+All three terms are nonnegative by \Cref{lem:descent}(1), \eqref{eq:star}, and \eqref{eq:complete-sq} since $\delta_k^2 = \Delta W_k A_k \le \Delta W_k (A_k + \delta_k)$. Telescoping $\Phi_N \le \Phi_0 = \frac{L}{2}\norm{x_0 - x_*}^2$ and applying \Cref{thm:master} with $\kappa = 1, c = 10$ ($2 + 8/1 = 10$) gives $A_N \ge (N - 10)\cdot 4^{1/3}$, whence $2 A_N \ge 2^{5/3}(N - 10)$. Finally $(3174/2000)^3 < 4$ certifies $2\cdot 4^{1/3} > 3.174$.
+\end{proof}
+
+\begin{theorem}[Theorem A2: Unit-Step THG Midpoint Constant $2(8/3)^{3/5}$]\label{thm:a2}
+For unit-step GD ($h_k \equiv 1$) and every horizon $N \ge 9$,
+\begin{equation}\label{eq:a2}
+  f(x_N) - f(x_*) \;\le\; \frac{L\norm{x_0 - x_*}^2}{2(8/3)^{3/5}(N - 8)}, \qquad 2(8/3)^{3/5} > \frac{3602}{1000}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Formalized as \texttt{LyapunovProofs.theorem\_A2}. Carry the gradient energy term inside
+\[
+  \Phi_k := A_k(f(x_k) - f_*) + \frac{L}{2} W_k \norm{x_k - x_*}^2 + \frac{A_k}{4L}\norm{g(x_k)}^2
+\]
+with $W_k = W_{3/2}(k/N)$, $A_k = \texttt{recA (3/2) N k}$, and $\delta_k = \sqrt{\frac{3}{2}\Delta W_k A_k}$. Multiplying \eqref{eq:thg-descent} by $A_{k+1} = A_k + W_{k+1} + \delta_k$ absorbs the next-step potential term $\frac{A_{k+1}}{4L}\norm{g_{k+1}}^2$ identically while adding the carried term $\frac{A_k}{4L}\norm{g_k}^2 = \frac{(1/2)A_k}{2L}\norm{g_k}^2$ to $\frac{A_k + \delta_k}{2L}\norm{g_k}^2$, yielding the exact step identity
+\begin{align*}
+  \Phi_k - \Phi_{k+1}
+  &= A_{k+1}\Bigl(f(x_k) - f(x_{k+1}) - \tfrac{1}{2L}\norm{g_k}^2 - \tfrac{1}{4L}\norm{g_{k+1}}^2\Bigr) \\
+  &\quad + (W_{k+1} + \delta_k)\Bigl(\ip{g_k}{x_k - x_*} - (f(x_k) - f_*)\Bigr) \\
+  &\quad + \Bigl(\tfrac{L}{2}\Delta W_k \norm{x_k - x_*}^2 - \delta_k \ip{g_k}{x_k - x_*} + \tfrac{(3/2)A_k + \delta_k}{2L}\norm{g_k}^2\Bigr) \;\ge\; 0,
+\end{align*}
+since $\delta_k^2 = \frac{3}{2}\Delta W_k A_k \le \Delta W_k(\frac{3}{2}A_k + \delta_k)$. Applying \Cref{thm:master} at $\kappa = 3/2, c = 8$ ($2 + 8/(3/2) = 22/3 < 8$) yields $A_N \ge (N - 8)(8/3)^{3/5}$, and $(3602/2000)^5 < (8/3)^3$ certifies $2(8/3)^{3/5} > 3.602$.
+\end{proof}
+
+\subsection{Increasing and sub-2 stepsize schedules: \texorpdfstring{$4N$}{4N} and \texorpdfstring{$4.21N > 4N$}{4.21N > 4N}}
+
+\begin{theorem}[Theorem A3: Exact Zero-Slack All-$N$ Increasing Schedule]\label{thm:a3}
+Define \texttt{scIncAccum} ($A_k$) and \texttt{scIncStep} ($h_k^*$) recursively by $A_0 = 1$, $h_0^* = 1$, and for $k \ge 0$,
+\begin{equation}\label{eq:a3-sched}
+  h_{k+1}^* := \frac{1 - A_k + \sqrt{(A_k - 1)^2 + 8 A_k}}{2}, \qquad A_{k+1} := A_k + h_{k+1}^*.
+\end{equation}
+Then:
+\begin{enumerate}
+  \item $1 \le h_k^* < 2$ and $A_k(2 - h_k^*) = h_k^*$ (equivalently $h_k^* = 2 A_k/(A_k+1)$) for every $k \ge 0$.
+  \item For \emph{every} horizon $N \ge 1$,
+  \begin{equation}\label{eq:a3-bound}
+    f(x_N) - f(x_*) \;\le\; \frac{L\norm{x_0 - x_*}^2}{2 A_{N-1}}.
+  \end{equation}
+  \item For every $\varepsilon > 0$, there exists $N_0 \in \N$ such that $2 A_{N-1} \ge (4 - \varepsilon) N$ for all $N \ge N_0$ (hence $\lim_{N\to\infty} 2 A_{N-1}/N = 4$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Formalized as \texttt{theorem\_A3\_upper}, \texttt{scIncStep\_bounds}, and \texttt{theorem\_A3\_asymp}. Using the constant-weight Lyapunov function $\Phi_k := A_{k-1}^{\text{prev}}(f(x_k)-f_*) + \frac{L}{2}\norm{x_k - x_*}^2$ (with $A_{-1}^{\text{prev}} := 0$), the identity $A_k(2 - h_k^*) = h_k^*$ makes the elementary descent coefficient $A_k \frac{h_k^*(2 - h_k^*)}{2L}$ equal to the distance expansion penalty $\frac{(h_k^*)^2}{2L}$ with \emph{zero} gradient-norm slack, so $\Phi_{k+1} \le \Phi_k$ for every $k \ge 0$, proving \eqref{eq:a3-bound}. Since $A_k \ge k + 1$ inductively, $h_k^* = 2 - \frac{2}{A_k + 1} \ge 2 - \frac{2}{k + 2}$; summing from $k = 0$ to $N - 1$ yields $2 A_{N-1} \ge 4N - 4 H_{N+1}$, which exceeds $(4 - \varepsilon)N$ for all sufficiently large $N$.
+\end{proof}
+
+\begin{theorem}[Theorem A4: Warmup + $7/4$ Schedule Beating Smooth Convex Unit-Step GD]\label{thm:a4}
+Define \texttt{scFastStep} by $h_k = 1$ for $k < 6$ and $h_k = 7/4$ for $k \ge 6$. Then for every horizon $N \ge 41$,
+\begin{equation}\label{eq:a4}
+  f(x_N) - f(x_*) \;\le\; \frac{L\norm{x_0 - x_*}^2}{\tfrac{7}{2}\cdot 16^{1/15}(N - 40)}, \qquad \frac{7}{2}\cdot 16^{1/15} > \frac{421}{100} > 4.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Formalized as \texttt{Solution.LyapunovProofs.theorem\_A4}. In Phase~1 ($0 \le k < 6$, $h_k = 1$), the standard constant-weight energy $\Phi^{\mathrm{w}}_k = k(f(x_k) - f_*) + \frac{L}{2}\norm{x_k - x_*}^2$ decreases monotonically, yielding $\Phi^{\mathrm{w}}_6 = 6(f(x_6) - f_*) + \frac{L}{2}\norm{x_6 - x_*}^2 \le \frac{L}{2}\norm{x_0 - x_*}^2$. In Phase~2 ($M := N - 6 \ge 35$ steps at $h = 7/4$), set $W_j := W_{1/4}(j/M)$, $\tilde{A}_j := \texttt{recA (1/4) M j}$, $A_2(j) := 6 + \frac{7}{4}\tilde{A}_j$, and
+\[
+  \Phi_2(j) := A_2(j)\bigl(f(x_{6+j}) - f_*\bigr) + \frac{L}{2} W_j \norm{x_{6+j} - x_*}^2.
+\]
+Notice $\Phi_2(0) = \Phi^{\mathrm{w}}_6$. Letting $\delta_j := \frac{7}{4}\sqrt{\frac{1}{4}\Delta W_j \tilde{A}_j}$, we have $A_2(j+1) = A_2(j) + \frac{7}{4}W_{j+1} + \delta_j$, and the residual gradient-norm coefficient in $\Phi_2(j) - \Phi_2(j+1)$ is
+\[
+  C_{\mathrm{coef}} = A_2(j+1)\cdot \frac{7}{4}\Bigl(2 - \frac{7}{4}\Bigr) - W_{j+1}\Bigl(\frac{7}{4}\Bigr)^2
+  = \frac{49}{64}\tilde{A}_j + \frac{7}{16}\delta_j + \frac{168 - 147 W_{j+1}}{64}
+  \;\ge\; \Bigl(\frac{7}{4}\Bigr)^2 \Bigl(\frac{1}{4}\tilde{A}_j\Bigr),
+\]
+because $W_{j+1} \le 1$ implies $168 - 147 W_{j+1} \ge 21 > 0$ (the six warmup steps supply the exact constant buffer $6\cdot\frac{7}{16} = \frac{168}{64}$ needed to dominate the quadratic distance penalty $\frac{147}{64}W_{j+1}$!). Hence $\delta_j^2 = \Delta W_j \cdot (\frac{7}{4})^2(\frac{1}{4}\tilde{A}_j) \le \Delta W_j C_{\mathrm{coef}}$, so \eqref{eq:complete-sq} yields $\Phi_2(j+1) \le \Phi_2(j)$. Applying \Cref{thm:master} at $\kappa = 1/4, c = 34$ ($2 + 8/(1/4) = 34$) gives $\tilde{A}_M \ge (M - 34) \cdot 16^{1/15} = (N - 40)\cdot 16^{1/15}$, hence $2 A_2(M) \ge \frac{7}{2}\cdot 16^{1/15}(N - 40)$. Finally $(421/350)^{15} < 16$ certifies $\frac{7}{2}\cdot 16^{1/15} > 4.21 > 4$.
+\end{proof}
+
+\subsection{Explicit 1D \texorpdfstring{$C^{1,1}$}{C1,1} nonconvex star-convex separation witness}
+
+\begin{theorem}[Theorem A5: Strict Separation from Smooth Convex GD at $N = 1$]\label{thm:a5}
+For every $L > 0$ and $R > 0$, there exists an even $C^{1,1}$ function $f : \R \to \R$ with odd gradient $g : \R \to \R$ satisfying \texttt{SmoothStarConvexOn L f g 0} such that:
+\begin{enumerate}
+  \item $f$ is strictly nonconvex on $\R$ (explicitly violating $f(x) + g(x)(y - x) \le f(y)$ at $x = R/2, y = 7R/10$);
+  \item one step of unit-step GD from $x_0 = R$ achieves
+  \begin{equation}\label{eq:a5}
+    f\bigl(R - \tfrac{1}{L}g(R)\bigr) - f(0) \;=\; \frac{41}{200} L R^2 \;=\; 0.205\, L R^2 \;>\; \frac{1}{6} L R^2.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Formalized in \texttt{NonconvexWitness} (\texttt{nonconvex\_star\_convex\_separation}). On unit scale ($L = R = 1$), define the odd $1$-Lipschitz derivative $g_{\mathrm{unit}}(-t) = -g_{\mathrm{unit}}(t)$ with
+\[
+  g_{\mathrm{unit}}(t) = \begin{cases}
+    t, & 0 \le t \le \tfrac{1}{2},\\
+    1 - t, & \tfrac{1}{2} \le t \le \tfrac{7}{10},\\
+    \tfrac{3}{10}, & t \ge \tfrac{7}{10},
+  \end{cases}
+  \qquad
+  f_{\mathrm{unit}}(t) = \int_0^{\abs{t}} g_{\mathrm{unit}}(s)\, ds,
+\]
+and rescale via $f(x) = L R^2 f_{\mathrm{unit}}(x/R)$, $g(x) = L R\, g_{\mathrm{unit}}(x/R)$. Because $\abs{g_{\mathrm{unit}}'(t)} \le 1$ a.e., exact piecewise integration verifies the two-sided quadratic sandwich \eqref{eq:smooth} globally; star-convexity $f_{\mathrm{unit}}(t) \le t\, g_{\mathrm{unit}}(t)$ holds on all three regimes (with strict margin $1/200$ at $t = 7/10$, where $41/200 < 42/200 = 21/100$). On the open interval $(1/2, 7/10)$, $g_{\mathrm{unit}}'(t) = -1 < 0$, so $f_{\mathrm{unit}}(7/10) = \frac{41}{200} < \frac{1}{8} + \frac{1}{2}\cdot\frac{1}{5} = \frac{45}{200}$, refuting global convexity. Finally, starting at $x_0 = R$, $x_1 = R - \frac{3}{10}R = \frac{7}{10}R$, yielding $f(x_1) - f(0) = \frac{41}{200} L R^2 > \frac{1}{6} L R^2$.
+\end{proof}
+
+% =============================================================================
+\section{Computational PEP-SDP Relaxation Benchmarks}\label{sec:pep}
+% =============================================================================
+
+To calibrate Theorems~A1--A4 against finite-point Performance Estimation Problem semidefinite relaxations (and inspect the behavior of long-step Silver schedules without global convexity), we solved Clarabel star-convex PEP SDPs (\texttt{sdp\_benchmark.py}, tolerances \texttt{tol\_gap\_abs = tol\_gap\_rel = tol\_feas = 1e-10}) enforcing THG smoothness pairwise and star-convexity / global optimality at the iterates $x_0, \dots, x_N, x_*$ for horizons $N \in \{1, 2, 3, 5, 8, 10, 15, 20\}$ (and Silver horizons $N \in \{1, 3, 7, 15\}$). Because no global continuous-domain star-convex interpolation theorem is proved for these finite-point constraints, the SDP values in \Cref{tab:pep} and \Cref{fig:rates} are \emph{computational relaxation benchmarks} outside the Lean~4 certificate (Clarabel reported status \texttt{optimal\_inaccurate} on Unit $N=20$, Shifted $N \in \{8, 15, 20\}$, and Silver $N = 15$, and \texttt{optimal} on all remaining instances).
+
+\begin{table}[htbp]
+\centering
+\caption{Clarabel finite-point star-convex PEP SDP inverse relaxation values $1/P(N)$ ($L = R = 1$) compared against discrete Lean~4 Lyapunov denominators and Silver stepsize SDP gaps $P_{\mathrm{Silver}}(N)$. Asterisks ($^*$) mark \texttt{optimal\_inaccurate} Clarabel solves.}
+\label{tab:pep}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}rrrrrrrrrr@{}}
+\toprule
+$N$ & Textbook & Thm A1 & Thm A2 & Unit SDP & Thm A3 & Convex & Thm A4 & Shifted-THG & Silver SDP \\
+ & ($2N$) & ($2\,\mathrm{recA}_1$) & ($2\,\mathrm{recA}_{3/2}$) & ($1/P$) & ($2A_{N-1}$) & ($4N+2$) & ($h=7/4$) & SDP ($1/P$) & Gap $P$ \\
+\midrule
+ 1 &   2.00 &   0.00 &   0.00 &  4.5616 &   2.00 &   6.00 &   2.00 &   4.5616 & 0.221176 \\
+ 2 &   4.00 &   3.74 &   4.05 &  7.3612 &   4.83 &  10.00 &   4.00 &   8.1498 & --- \\
+ 3 &   6.00 &   7.08 &   7.82 & 10.5772 &   8.03 &  14.00 &   6.00 &  12.7299 & 0.113744 \\
+ 5 &  10.00 &  13.55 &  15.14 & 17.7381 &  14.96 &  22.00 &  10.00 &  23.3038 & --- \\
+ 7 &  14.00 &  19.95 &  22.40 & ---     &  22.25 &  30.00 &  12.00 & ---      & 0.235479 \\
+10 &  20.00 &  29.51 &  33.25 & 35.7365 &  33.48 &  42.00 &  25.96 &  51.7300 & --- \\
+15 &  30.00 &  45.41 &  51.29 & 53.7443 &  52.62 &  62.00 &  47.28 &  81.3532$^*$ & \textbf{5.394020}$^*$ \\
+20 &  40.00 &  61.30 &  69.31 & 71.7547$^*$ &  72.01 &  82.00 &  68.42 & 111.5304$^*$ & --- \\
+40 &  80.00 & 124.81 & 141.39 & ---     & 150.56 & 162.00 & 152.74 & ---      & --- \\
+60 & 120.00 & 188.32 & 213.45 & ---     & 229.73 & 242.00 & 236.99 & ---      & --- \\
+\midrule
+Slope & 2.0000 & 3.1748 & 3.6026 & $\approx 3.6021$ & 4.0000 & 4.0000 & 4.2106 & conj.\ $6.3496$ & grows \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_star_convex_rates.pdf}
+  \caption{\textbf{Convergence frontier and Silver stepsizes in star-convex PEP SDP.} \textbf{A:} Inverse worst-case suboptimality $L\norm{x_0 - x_*}^2 / (f(x_N) - f_*)$ for Lean-verified Theorems~A1--A4 against textbook star-convex GD ($2N$), smooth convex unit-step GD ($4N+2$), Clarabel finite-point PEP SDP relaxations ($\diamond$ unit-step, $\triangle$ shifted-THG $h_k = 2 - \frac{2}{k+2}$), and the conjectured shifted-THG continuous limit $2^{8/3}N \approx 6.35N$. \textbf{B:} Log-scale SDP relaxation gap showing $290\times$ growth of Altschuler--Parrilo Silver stepsizes ($h_k > 2$) relative to unit-step SDP at $N = 15$.}
+  \label{fig:rates}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_variational_profiles.pdf}
+  \caption{\textbf{Exact variational profiles and 1D nonconvex witness.} \textbf{A:} Closed-form distance weights $W_\kappa(s)$ (solid) and accumulation profiles $a_\kappa(s)$ (dashed) for $\kappa \in \{3/2, 1, 1/4\}$ with terminal amplification $(4/\kappa)^{\kappa/(4-\kappa)}$. \textbf{B:} Explicit 1D even $C^{1,1}$ nonconvex witness (\Cref{thm:a5}) showing the concave zone $(R/2, 7R/10)$ and exact 1-step landing $f(x_1) = \frac{41}{200} L R^2$, exceeding the smooth convex ceiling $\frac{1}{6} L R^2$ by $+23.0\%$.}
+  \label{fig:profiles}
+\end{figure}
+
+Two empirical observations emerge from \Cref{tab:pep} and \Cref{fig:rates}:
+\begin{itemize}
+  \item \textbf{Calibration of Theorem~A2 and the Shifted-Iterate Conjecture ($2^{8/3}N \approx 6.3496N$):} Across $N \in [15, 20]$, the Clarabel unit-step SDP finite-difference slope $(71.7547 - 53.7443)/5 = 3.60208$ lies within $0.014\%$ of Theorem~A2's certified constant $2(8/3)^{3/5} \approx 3.60256$. Combining the increasing schedule $h_k = 2 - \frac{2}{k+2} \uparrow 2^-$ with a shifted-iterate Lyapunov potential $\Phi_k = A_k(f_k - f_*) + \frac{L}{2} W_k \norm{x_k - x_* + \frac{\beta_k}{L}g_k}^2$ yields Clarabel SDP inverse values up to $1/P(20) = 111.53$ (finite-difference slope $6.035$ on $[15, 20]$), motivating the conjectured continuous limit $4\cdot 4^{1/3} N = 2^{8/3}N \approx 6.349604N$.
+  \item \textbf{Silver Stepsize SDP Growth ($h_k > 2$):} Whereas Altschuler--Parrilo Silver schedules~\cite{ap23a,ap25} accelerate smooth convex GD to $O(N^{-1.2716})$ by taking long steps $h_k > 2$, inside the finite-point star-convex PEP relaxation the SDP upper bound grows rapidly: $P_{\mathrm{Silver}}(1) = 0.2212$, $P_{\mathrm{Silver}}(3) = 0.1137$, $P_{\mathrm{Silver}}(7) = 0.2355$, and $P_{\mathrm{Silver}}(15) = 5.3940$---$289.9\times$ larger than the unit-step SDP value ($0.0186$). While constructing an explicit continuous-domain star-convex witness realizing this blow-up remains open, this relaxation growth motivates focusing our certified schedules on $h_k \in [1, 2)$.
+\end{itemize}
+
+% =============================================================================
+\section{Related Work, Scope Boundaries, and Open Problems}\label{sec:related}
+% =============================================================================
+
+Star-convex minimization was formalized by Nesterov and Polyak~\cite{np06} and studied in nonconvex optimization and learning theory by Lee and Valiant~\cite{lv16}, Zhou et al.~\cite{zyy19}, Hinder, Sidford, and Sohoni~\cite{hss20} (who established near-optimal $O(\varepsilon^{-1/2})$ accelerated binary-search methods for quasar-convex functions), and He et al.~\cite{hgjuz26} (tight Polyak stepsize analyses on star-convex and composite classes). On the PEP side, Drori and Teboulle~\cite{dt14}, Taylor, Hendrickx, and Glineur~\cite{thg17}, Teboulle and Vaisbourd~\cite{tv23}, and Das Gupta, Van Parys, and Ryu~\cite{dvr24} established exact SDP-based worst-case bounds and Lyapunov proofs primarily for smooth convex functions, while Altschuler and Parrilo~\cite{ap23a,ap25} and Grimmer, Shu, and Wang~\cite{gsw23} proved super-$O(1/N)$ hedging acceleration for smooth convex GD. To our knowledge, Theorems~A1--A5 are the first formally kernel-checked decreasing-weight variational constants for predetermined-stepsize gradient descent on $L$-smooth star-convex functions, and the first kernel-checked demonstration that a simple sub-$2$ stepsize schedule ($4.2106N$ asymptotic slope) beats smooth convex unit-step GD ($4N+2$) on this nonconvex class via the elementary descent lemma alone.
+
+\begin{table}[htbp]
+\centering
+\caption{Transparent prior-art and epistemic-scope audit.}
+\label{tab:prior-art}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}
+  >{\raggedright\arraybackslash}p{2.3cm}
+  >{\raggedright\arraybackslash}p{2.9cm}
+  >{\raggedright\arraybackslash}X
+  >{\raggedright\arraybackslash}X@{}}
+\toprule
+Result & Primary Comparators & Original Contribution & Explicit Scope / Limitation \\
+\midrule
+Theorems~A1--A2 ($2^{5/3}N$, $2(8/3)^{3/5}N$) &
+\cite{np06,zyy19,thg17,tv23} &
+Closed-form decreasing-weight profiles + 4-line discrete MVT transfer; lifts asymptotic constant from $2N$ to $3.175N$ and $3.603N$ (within $0.014\%$ of observed unit-step SDP slope $3.6021$). &
+Closed Lean bounds improve $2N$ for $N \ge 28$ (A1) and $N \ge 18$ (A2); upper bounds only (matching all-$N$ lower bound remains open beyond $N=1$). \\[4pt]
+Theorems~A3--A4 ($4N$, $4.2106N$) &
+\cite{dt14,thg17,ap23a,ap25} &
+Zero-slack all-$N$ increasing schedule $h_k^* \uparrow 2^-$ matching $4N$; 6-step warmup + $h=7/4$ schedule surpassing $4N+2$ asymptotically on a nonconvex class via elementary descent alone. &
+Unconstrained GD with known $L$; A4 holds for $N \ge 41$ (discrete Lyapunov beats $4N+2$ at $N \ge 84$, closed Lean bound at $N \ge 810$) and remains $O(1/N)$. \\[4pt]
+Theorem~A5 ($41/200 > 1/6$) &
+\cite{dt14,thg17} &
+Explicit 1D even $C^{1,1}$ nonconvex star-convex witness certified in Lean~4 exceeding smooth convex 1-step ceiling $1/6$ by $+23.0\%$. &
+Single-step ($N = 1$) lower bound; multi-step continuous-domain lower-bound witnesses remain open. \\[4pt]
+Shifted-THG ($6.35N$) \& Silver SDP &
+\cite{ap23a,ap25,gsw23} &
+Clarabel finite-point SDP observations of $1/P(20)=111.53$ shifted regime and $289.9\times$ Silver relaxation gap growth at $N=15$. &
+\textbf{Finite-point SDP relaxation observations only ($N \le 20$, with \texttt{optimal\_inaccurate} on 5 runs); not formalized in Lean~4 and no global interpolant proved.} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Open problems.}
+Three immediate frontiers stand beyond our certified theorems:
+(1)~\emph{Formalizing the shifted-iterate THG conjecture ($2^{8/3}N \approx 6.3496N$):} extending \Cref{thm:master} to shifted-iterate potentials with $h_k \uparrow 2^-$ in Lean~4;
+(2)~\emph{Exact multi-step nonconvex lower bounds:} constructing $N$-step 1D/2D $C^{1,1}$ star-convex functions matching the upper bound $1/(3.6026N)$ (and conjectured unit-step PEP asymptotic rate) as $N \to \infty$; and
+(3)~\emph{Quasar-convexity ($\gamma \in (0, 1]$):} generalizing the closed-form Euler--Lagrange extremal $(W_\kappa, a_\kappa)$ to $\gamma$-quasar-convex functions~\cite{hss20}.
+
+% =============================================================================
+\section*{Reproducibility, Formal Artifacts, and Tooling Disclosure}
+% =============================================================================
+
+The complete Lean~4 specification (\texttt{StarConvex/\allowbreak Challenge.lean}), proof modules (\texttt{StarConvex/\allowbreak Solution/\allowbreak *.lean}), statement bindings (\texttt{Statement.lean}), axiom audit (\texttt{AxiomAudit.lean}), independent Python numerical verifier (\texttt{numerical\_check.py}), standalone Clarabel SDP benchmark (\texttt{sdp\_benchmark.py}), and offline Proof Explorer are archived in the companion repository (\texttt{MyDum-bsu/\allowbreak formal-math-papers}, directory \texttt{2026-star-\allowbreak convex-gd-\allowbreak lyapunov/}). Running \texttt{./verify.sh} and \texttt{python3 numerical\_check.py} reproduces all SHA-256 checks, Lake compilation, axiom audits, \texttt{leanchecker} kernel replay, and high-precision arithmetic checks (and \texttt{python3 sdp\_benchmark.py} reproduces \Cref{tab:pep} SDP values and solver statuses).
+
+\emph{Tooling disclosure:} Automated PEP-SDP exploration, variational search, and Lean~4 proof-engineering assistance were performed using automated research tooling (Autoresearcher). All theorem statements, continuous-domain definitions, prior-art boundaries, and manuscript claims were reviewed against the pinned formal specifications, and every formal theorem is independently verified by the Lean~4 kernel and \texttt{leanchecker} with zero \texttt{sorry} placeholders and standard axioms only.
+
+{\small
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}

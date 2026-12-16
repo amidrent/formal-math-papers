@@ -1,0 +1,157 @@
+\documentclass[11pt,a4paper]{article}
+\pdftrailerid{}
+
+\usepackage[margin=23mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=NavyBlue,citecolor=NavyBlue,urlcolor=NavyBlue,pdfusetitle=false]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+\definecolor{NavyBlue}{HTML}{1B365D}
+\definecolor{AccentRed}{HTML}{B03A1E}
+
+\setlist[itemize]{itemsep=2pt,topsep=4pt,leftmargin=1.6em}
+\setlist[enumerate]{itemsep=2pt,topsep=4pt,leftmargin=1.8em}
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\dist}{\mathrm{dist}}
+\newcommand{\diam}{\mathrm{diam}}
+\newcommand{\rad}{\mathrm{rad}}
+
+\title{\fontsize{14.5}{18.5}\selectfont\bfseries Independent Lean~4 Formalizations for Written on the Wall~II\\
+Conjectures 137, 356, and a Windmill-Clique Refutation Family for 402}
+\author{}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We document three self-contained Lean~4 formalizations for graph-theoretic conjectures from DeLaVi\~{n}a's \emph{Written on the Wall~II}~\cite{delavina-wowii} as indexed in the \texttt{formal-conjectures} repository~\cite{formal-conjectures}:
+(1)~a Lean~4 refutation of Conjecture~402 via an alternative infinite windmill-clique family $G_m$ on $n = 4m + 5$ vertices ($m \ge 2$) achieving constant conjectured upper bound $\le 4$ and $2$-domination number $\gamma_2(G_m) \ge m + 3$, proving arbitrarily large violation gap $\gamma_2(G_m) - \mathrm{RHS} \ge m - 1 \to \infty$ (650~LOC);
+(2)~an independent Lean~4 proof of Conjecture~356 for every finite tree $T$ on $n > 2$ vertices, $|C(T)|\cdot \dist_{\mathrm{avg}}(L) \le \gamma_t(T)$, combining a diametral-path total domination bound, strong-induction rooted leaf-path peeling, and Jordan's bicenter split (1,672~LOC); and
+(3)~an independent Lean~4 proof of Conjecture~137, $4/p(G^c) \le \mathrm{path}(G)$, via Seinsche's $P_4$-free cograph dichotomy (401~LOC).
+All three packaged libraries compile under Lean~4.35.0-rc2, audit 481 local declarations strictly against $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$, and pass independent \texttt{leanchecker} kernel replay with zero \texttt{sorry}.
+
+\emph{Priority and upstream attribution (audited December~16, 2026):} None of these three results is claimed as a first resolution of the benchmark entries. Earlier or concurrent December~2026 resolutions already exist upstream in \texttt{formal-conjectures} and the DeLaVi\~{n}a register:
+(i)~for Conjecture~402, issue \texttt{\#10209} (December~11, 2026; \texttt{benjaminsenk}) already gave an 11-vertex counterexample and an infinite unbounded-gap family ($n=4t+5, \gamma_2=t+3, \mathrm{RHS}=4, \text{gap}=t-1$), and PR~\texttt{\#10549} (December~15, 2026; R.~Bethencourt) formalized a 13-vertex counterexample coinciding with our $G_2$;
+(ii)~for Conjecture~356, the register records an unreviewed proof submitted December~4, 2026, and PRs~\texttt{\#10486} (December~13, 2026; \texttt{raidwaleed}) and \texttt{\#10612} (December~15, 2026; R.~Bethencourt, \texttt{PALOMAR-2026-12-15-000039}) submit Lean~4 proofs;
+(iii)~for Conjecture~137, the register records an unreviewed proof submitted November~24, 2026, and PR~\texttt{\#10389} (December~12, 2026; L.~Ivers) submits a Seinsche-based Lean~4 proof.
+We archive these modules transparently as independent formalizations (including our alternative windmill-clique infinite construction for Conjecture~402).
+\end{abstract}
+
+\noindent\textbf{Keywords:} graph theory; total domination; $2$-domination; cographs; Written on the Wall~II; Lean~4.\\
+\textbf{MSC 2020:} 05C69, 05C05, 05C12, 68V20.
+
+\section{Overview and Cryptographic Verification Ledger}\label{sec:ledger}
+
+Each conjecture specification in \texttt{Challenge.lean} is ported from the \texttt{formal-conjectures} repository~\cite{formal-conjectures} (monomorphized from universe-polymorphic \texttt{Type*} to \texttt{Type}, and for Conjecture~402 stated as a universal negation on \texttt{Fin n} paired with a parametric \texttt{gap : Nat} quantifier). The packaged verification script \texttt{verify.sh} checks all three pinned \texttt{Challenge.lean} SHA-256 digests against \texttt{specs.sha256}, compiles all modules under Lean~4.35.0-rc2 + Mathlib~4~\cite{lean,mathlib}, audits 481 local declarations strictly against $\{\texttt{propext},\allowbreak \texttt{Classical.choice},\allowbreak \texttt{Quot.sound}\}$, and replays all six library roots through \texttt{leanchecker}.
+
+\begin{table}[htbp]
+\centering
+\caption{Cryptographic ledger and December~2026 upstream status for the three packaged Lean~4 graph-theory modules.}
+\label{tab:graph-ledger}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{} l l r >{\raggedright\arraybackslash}X @{}}
+\toprule
+Target & Challenge SHA-256 & LOC & Formalized Result \& Concurrent Upstream History \\
+\midrule
+\texttt{WOWII402} & \texttt{6c94920e2fe4} & 650 & Alternative windmill-clique infinite family $G_m$ ($n=4m+5$) with gap $\ge m-1 \to \infty$ (prior infinite family \& 11v cex: \texttt{\#10209}, Dec~11; 13v formal cex matching $G_2$: \texttt{\#10549}, Dec~15). \\
+\texttt{WOWII356} & \texttt{b72146a6c6b3} & 1,672 & Independent Lean~4 proof for all finite trees ($n > 2$); prior unreviewed register submission Dec~4, upstream PRs \texttt{\#10486} (Dec~13) and \texttt{\#10612} (Dec~15). \\
+\texttt{WOWII137} & \texttt{c1ebc1526e4d} & 401 & Independent Lean~4 proof via Seinsche's theorem; prior unreviewed register submission Nov~24, upstream PR \texttt{\#10389} (Dec~12). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Conjecture 402: Windmill-Clique Infinite Refutation Family}\label{sec:wow402}
+
+For a finite connected simple graph $G = (V, E)$ on $n > 2$ vertices, let $A_\delta = \{v : \deg(v) = \delta(G)\}$, $A_\Delta = \{v : \deg(v) = \Delta(G)\}$, $\gamma_t(G)$ be the total domination number, and $\gamma_2(G)$ be the $2$-domination number. Conjecture~402 proposed
+\begin{equation}\label{eq:wow402}
+  \gamma_2(G) \;\le\; 2\Bigl(\mathrm{isolates}(G[A_\delta]) + \bigl|\{v \in V : |N(v) \cap A_\Delta| = 1\}\bigr| + \gamma_t(G)\Bigr).
+\end{equation}
+
+\begin{theorem}[Windmill-Clique Infinite Refutation of WOWII Conjecture 402]\label{thm:wow402}
+Conjecture~402 is false. Specifically, for every integer $m \ge 2$, the connected windmill-clique graph $G_m$ on $n = 4m + 5$ vertices---formed by attaching $m$ disjoint triangles $(0, 2i+1, 2i+2)$ ($0 \le i < m$) to a hub $0$ and connecting $0$ to three vertices $\{2m+1, 2m+2, 2m+3\}$ of a clique $K_{2m+4}$ on $\{2m+1, \dots, 4m+4\}$---satisfies
+\[
+  \mathrm{isolates}(G_m[A_\delta]) = 0, \qquad
+  \bigl|\{v : |N(v) \cap A_\Delta| = 1\}\bigr| = 0, \qquad
+  \gamma_t(G_m) \le 2, \qquad
+  \gamma_2(G_m) \ge m + 3.
+\]
+Consequently, $\mathrm{RHS}(G_m) \le 4$ while $\gamma_2(G_m) - \mathrm{RHS}(G_m) \ge m - 1$ grows without bound as $m \to \infty$ (smallest member of this family: $m = 2$, $n = 13$, $\gamma_2 = 5 > 4$; upstream issue~\texttt{\#10209} gives an 11-vertex counterexample and a distinct infinite family achieving the same $4t+5$ scaling).
+\end{theorem}
+
+\begin{proof}
+See module \texttt{WOWII402.Solution.Main} (declaration \texttt{wowii\_conj402\_disproof} in namespace \texttt{Solution.Main}). Every triangle leaf $1, \dots, 2m$ has degree $2 = \delta(G_m)$, paired into $m$ edges, so $G_m[A_\delta]$ has no isolated vertices. The unique maximum-degree vertices are $A_\Delta = \{2m+1, 2m+2, 2m+3\}$ of degree $2m + 4$; every vertex of $G_m$ has $0$, $2$, or $3$ neighbors in $A_\Delta$, so the second bracketed count vanishes. The pair $\{0, 2m+1\}$ is a total dominating set, bounding $\mathrm{RHS}(G_m) \le 4$. Finally, for any $2$-dominating set $D$, if $0 \in D$ then each triangle pair $\{2i+1, 2i+2\}$ must contribute at least $1$ vertex to $D$ and the clique $K_{2m+4}$ (which contains $2m+1 \ge 5$ vertices non-adjacent to $0$) must contribute at least $2$ vertices, giving $|D| \ge 1 + m + 2 = m + 3$; if $0 \notin D$ then every degree-$2$ triangle vertex lies in $D$ and the clique still requires at least $2$ vertices, giving $|D| \ge 2m + 2 \ge m + 4$.
+\end{proof}
+
+\section{Conjecture 356: Independent Bicenter and Leaf-Path Peeling Proof}\label{sec:wow356}
+
+For a finite tree $T = (V, E)$ with $|V| > 2$, let $C(T) = \{u : \mathrm{ecc}(u) = \rad(T)\}$ be the center, $L = \{v : \deg(v) = 1\}$ the leaves, and $P = \{v : \dist(v, L) > 0\} = V \setminus L$ the internal vertices.
+
+\begin{theorem}[Independent Proof of WOWII Conjecture 356]\label{thm:wow356}
+For every finite tree $T$ on $n > 2$ vertices,
+\begin{equation}\label{eq:wow356}
+  |C(T)| \cdot \frac{1}{|P|}\sum_{v \in P} \dist_T(v, L) \;\le\; \gamma_t(T).
+\end{equation}
+\end{theorem}
+
+\begin{proof}[Proof architecture]
+Formalized in module \texttt{WOWII356.\allowbreak Solution.Main}, declaration \texttt{Solution.\allowbreak Main.\allowbreak wowii\_\allowbreak conj356}. Three modular lemmas establish \eqref{eq:wow356} without induced-subgraph boilerplate:
+\begin{enumerate}
+  \item \emph{Diametral-path total domination (\texttt{TotalDom.lean}):} On any diametral path $Q$ of length $D = \diam(T)$, acyclicity ensures every vertex of $T$ is adjacent to at most $2$ vertices of $Q$, whence $D + 1 \le 2 \gamma_t(T)$.
+  \item \emph{Rooted leaf-path peeling (\texttt{LeafPathDecomp.lean}):} For any path-closed rooted subtree $(S, \rho)$ of size $|S| \ge 2$ and depth at most $d$ with relative non-root leaves $L_S$ (excluding $\rho$) and relative internal set $I_S = S \setminus L_S$, strong induction on $|S|$ peels a root-to-leaf spine $Q$ of length $\ell \le d$ (whose internal distances average $\le (\ell+1)/2 \le (d+1)/2$), handles singleton frontier components directly, and recurses on remaining connected frontier subtrees of size $\ge 2$ and depth $\le d - 1$, proving $2\sum_{v \in I_S} \dist(v, L_S) \le (d + 1)|I_S|$.
+  \item \emph{Jordan bicenter synthesis (\texttt{TreeGeometry.lean}, \texttt{Main.lean}):} By Jordan's theorem~\cite{jordan1869}, if $D = 2r$ then $|C(T)| = 1$, $T$ has depth $r$ from its center, and $|C|\cdot \dist_{\mathrm{avg}}(L) \le (r+1)/2 < r + 1 \le \gamma_t(T)$; if $D = 2r + 1$ then $|C(T)| = 2$ and deleting the center edge splits $T$ into two depth-$\le r$ rooted subtrees $S_1, S_2$, giving $|C|\cdot \dist_{\mathrm{avg}}(L) \le 2\cdot (r+1)/2 = r + 1 = (D+1)/2 \le \gamma_t(T)$.
+\end{enumerate}
+\end{proof}
+
+\begin{remark}[Sharpness on $P_{4k}$ and double-stars, unformalized analytical note]\label{rem:sharp356}
+While the Lean~4 declaration \texttt{Challenge.wowii\_conj356} certifies the universal inequality \eqref{eq:wow356}, exact equality holds analytically on every path $P_{4k}$ ($k \ge 1$, where $|C| = 2$, $|P| = 4k - 2$, $\gamma_t(P_{4k}) = 2k$, and $\dist_{\mathrm{avg}}(L) = k$) and every double-star $S_{a,b}$ ($a, b \ge 1$, where $|C| = 2$, $\dist_{\mathrm{avg}}(L) = 1$, $\gamma_t = 2$). Independent tree-DP checks in \texttt{numerical\_check.py} confirm exact equality on $P_{4k}$ ($k = 1, \dots, 11$) and all 36 double-stars $1 \le a, b \le 6$; \Cref{fig:wow356} calibrates 617 trees with zero violations.
+\end{remark}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_wowii_conj356_trees.pdf}
+  \caption{Empirical calibration of WOWII Conjecture~356 across 617 finite trees (paths $P_3 \dots P_{44}$, double-stars, stars, brooms, caterpillars, and random Pr\"ufer trees up to $n = 55$), confirming zero violations and exact equality on every $P_{4k}$ and double-star.}
+  \label{fig:wow356}
+\end{figure}
+
+\section{Conjecture 137: Seinsche Cograph Dichotomy}\label{sec:wow137}
+
+Let $\mathrm{path}(G)$ denote the maximum order of an induced path in $G$ and $p(G^c)$ the vertex-disjoint path covering number of the complement graph $G^c$.
+
+\begin{theorem}[Independent Proof of WOWII Conjecture 137]\label{thm:wow137}
+For every finite nontrivial simple connected graph $G$, $4 / p(G^c) \le \mathrm{path}(G)$.
+\end{theorem}
+
+\begin{proof}
+Proved in \texttt{WOWII137.Solution.Main} (\texttt{Solution.Main.wowii\_conj137}). Split on whether $G$ contains an induced $P_4$. If it does, $\mathrm{path}(G) \ge 4$ and $p(G^c) \ge 1$, giving $4 / p(G^c) \le 4 \le \mathrm{path}(G)$. Otherwise $G$ is a $P_4$-free cograph; by Seinsche's theorem~\cite{seinsche74} (proved by strong induction on $|V|$ inside \texttt{WOWII137.Solution.Helper}), either $G$ or $G^c$ is disconnected. Connectedness of $G$ forces $G^c$ to be disconnected, so $p(G^c) \ge 2$, while any edge of nontrivial connected $G$ yields $\mathrm{path}(G) \ge 2$, hence $4 / p(G^c) \le 2 \le \mathrm{path}(G)$.
+\end{proof}
+
+\section*{Reproducibility and Tooling Disclosure}
+
+All three Lean~4 specifications, proofs, statement bindings, axiom audits, and independent Python checks reside in \texttt{MyDum-bsu/formal-math-papers} under \texttt{2026-graph-conjectures-lean4/}. Run \texttt{./verify.sh} and \texttt{python3 numerical\_check.py} to reproduce all kernel and combinatorial checks. Automated search and Lean~4 formalization assistance used Autoresearcher; every theorem statement and concurrent upstream PR attribution was independently audited, and all proofs are kernel-checked in Lean~4~\cite{lean,mathlib} with zero \texttt{sorry} and standard axioms only.
+
+{\small
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}

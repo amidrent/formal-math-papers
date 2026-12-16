@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Please cite these independent Lean 4 formalizations and technical note if you use this work."
+type: software
+title: "Independent Lean 4 Formalizations for Written on the Wall II Conjectures 137, 356, and a Windmill-Clique Refutation Family for 402"
+authors:
+  - given-names: "Dmitry"
+    alias: "MyDum-bsu"
+    affiliation: "Faculty of Applied Mathematics and Computer Science (FPMI), Belarusian State University (BSU)"
+license: MIT
+keywords:
+  - graph theory
+  - total domination
+  - k-domination
+  - Written on the Wall II
+  - formal-conjectures
+  - Lean 4

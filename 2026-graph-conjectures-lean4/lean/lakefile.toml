@@ -1,0 +1,25 @@
+name = "graphConjectures"
+defaultTargets = ["Statement356", "Statement402", "Statement137"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "c58b47adb340faa641e363aef2a460dc534bf172"
+
+[[lean_lib]]
+name = "WOWII356"
+
+[[lean_lib]]
+name = "WOWII402"
+
+[[lean_lib]]
+name = "WOWII137"
+
+[[lean_lib]]
+name = "Statement356"
+
+[[lean_lib]]
+name = "Statement402"
+
+[[lean_lib]]
+name = "Statement137"

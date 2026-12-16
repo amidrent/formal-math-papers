@@ -1,20 +1,29 @@
-# Formal optimization results
+# Formal math papers
 
-Two December 2026 preprints with **seven main theorems in Lean 4**. Open the [collection](index.html) locally or follow the links below.
+Machine-verified research preprints and formalization notes with **15 theorems certified in Lean 4** across optimization, adaptive robust control, and graph theory. Open the [collection](index.html) locally or follow the links below.
+
+## Original research preprints
 
 | Paper and domain | Earlier benchmark → result | Lean 4 | Read and explore |
 |---|---|---|---|
-| [Extragradient and the no-hedging dichotomy](2026-pep-extragradient-dichotomy/) · Performance estimation | GLG’s $4/(N+4)$ → exact $P(N)\sim 1/N$ for increasing steps, a fourfold asymptotic improvement. Unit steps uniquely minimize the cocoercive worst case. At $N=3$ it exceeds the Silver gradient bound by a factor greater than 3.58. | [2 theorems](2026-pep-extragradient-dichotomy/lean/Statement.lean) · `sorry=0` · standard axioms only | [PDF · 16 pp.](2026-pep-extragradient-dichotomy/paper/paper.pdf) · [Explorer](2026-pep-extragradient-dichotomy/explorer/index.html) |
-| [Hierarchy collapse and guaranteed control](2026-robust-aro-hierarchies/) · Adaptive robust optimization | Budget-two LP with affine value $3/2$ and adaptive value $1$. Sherali–Adams reaches $1$ at level $n-1$, Lasserre with quadratic rules at level $3$. A shared inventory budget forces quadratic support. | [5 theorems](2026-robust-aro-hierarchies/lean/Statement.lean) · `sorry=0` · standard axioms only | [PDF · 17 pp.](2026-robust-aro-hierarchies/paper/paper.pdf) · [Explorer](2026-robust-aro-hierarchies/explorer/index.html) |
+| [Extragradient and the no-hedging dichotomy](2026-pep-extragradient-dichotomy/) · Performance estimation | GLG's $4/(N+4)$ → exact $P(N)\sim 1/N$ for increasing steps, a fourfold asymptotic improvement. Unit steps uniquely minimize the cocoercive worst case; at $N=3$ it exceeds the Silver gradient bound by $>3.58\times$. | [2 theorems](2026-pep-extragradient-dichotomy/lean/Statement.lean) · `sorry=0` · standard axioms only | [PDF · 16 pp.](2026-pep-extragradient-dichotomy/paper/paper.pdf) · [Explorer](2026-pep-extragradient-dichotomy/explorer/index.html) |
+| [Hierarchy collapse and guaranteed control](2026-robust-aro-hierarchies/) · Adaptive robust optimization | Budget-two LP with affine value $3/2$ and adaptive value $1$: Sherali–Adams reaches $1$ iff $k=n-1$, Lasserre over quadratic rules at level $3$. Shared inventory budget forces $\Omega(T^2)$ LDR support; exact $q \ge T-2$ linear Markov regret boundary. | [5 theorems](2026-robust-aro-hierarchies/lean/Statement.lean) · `sorry=0` · standard axioms only | [PDF · 17 pp.](2026-robust-aro-hierarchies/paper/paper.pdf) · [Explorer](2026-robust-aro-hierarchies/explorer/index.html) |
+| [Decreasing-weight Lyapunov bounds for star-convex GD](2026-star-convex-gd-lyapunov/) · Nonconvex optimization | Textbook $2N$ → closed-form variational asymptotic bounds $2^{5/3}N\approx 3.175N$ (+58.7%, beats $2N$ for $N\ge 28$) and $2(8/3)^{3/5}N\approx 3.603N$ (+80.1%, beats $2N$ for $N\ge 18$), exact $h_k^*\uparrow 2^-$ ($4N$), warmup+$7/4$ ($4.211N > 4N$; discrete beats $4N+2$ at $N\ge 84$, closed Lean bound at $N\ge 810$), and 1D $C^{1,1}$ witness $41/200 > 1/6$. | [5 theorems (A1–A5)](2026-star-convex-gd-lyapunov/lean/Statement.lean) · `sorry=0` · standard axioms only | [PDF · 12 pp.](2026-star-convex-gd-lyapunov/paper/paper.pdf) · [Explorer](2026-star-convex-gd-lyapunov/explorer/index.html) |
 
-## Reproduce both papers
+## Graph theory & formal-conjectures notes
+
+| Note and domain | Formalized result and upstream status | Lean 4 | Read and explore |
+|---|---|---|---|
+| [Written on the Wall II conjectures 137, 356, and 402](2026-graph-conjectures-lean4/) · Graph theory | Independent Lean 4 formalizations (**no priority claim**): **alternative windmill-clique infinite refutation of #402** ($G_m$, $n=4m+5$, gap $\ge m-1 \to \infty$; prior 11v cex & distinct infinite family in `#10209`, Dec 11; 13v formal cex matching $G_2$ in `#10549`, Dec 15), plus independent proofs of **#356** (all finite trees; unreviewed register Dec 4, PRs `#10486`/`#10612`) and **#137** (Seinsche dichotomy; unreviewed register Nov 24, PR `#10389`). | [3 theorems](2026-graph-conjectures-lean4/lean/Statement356.lean) · `sorry=0` · standard axioms only | [PDF](2026-graph-conjectures-lean4/paper/paper.pdf) · [Explorer](2026-graph-conjectures-lean4/explorer/index.html) |
+
+## Reproduce the collection
 
 ```sh
 ./verify.sh
 ```
 
-Use Bash, Git, [elan](https://github.com/leanprover/elan) and Python 3.8+. The first run needs network access for Lean and Mathlib. Each explorer also works offline. Download the repository and open `index.html` to use it.
+Use Bash, Git, [elan](https://github.com/leanprover/elan), and Python 3.8+. The first run needs network access to fetch cached Mathlib oleans (`v4.35.0-rc2`). Every Proof Explorer works completely offline.
 
-The PDFs give the mathematical arguments. Each `Statement.lean` binds the compiled proofs to the original, hash-checked propositions. The script builds with Lake, runs `#print axioms` and checks every local declaration against `propext`, `Classical.choice` and `Quot.sound`. It independently replays local modules with the toolchain’s `leanchecker` when available and reports a skip otherwise. Python tests finite witnesses. Formal guarantees cover the Lean propositions.
+Each package pins the SHA-256 of its unmodified `Challenge.lean` specification in `lean/specs.sha256`, compiles with Lake, runs `#print axioms` plus a programmatic audit verifying every local declaration uses only `{propext, Classical.choice, Quot.sound}`, replays all local modules through `leanchecker` when installed, and executes independent rational/high-precision Python cross-checks (`numerical_check.py`). Formal guarantees cover the Lean propositions.
 
-[Pre-submission audit](REFEREE_AUDIT_2026_12.md) · [MIT license](LICENSE)
+[Wave 1 pre-submission audit](REFEREE_AUDIT_2026_12.md) · [Wave 2 pre-submission audit](REFEREE_AUDIT_WAVE2_2026_12.md) · [MIT license](LICENSE)

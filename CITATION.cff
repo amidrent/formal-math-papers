@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Please cite the individual preprints and accompanying Lean 4 certificates if you use this work."
+type: software
+title: "Formal Math Papers: Machine-Verified Preprints and Lean 4 Certificates"
+authors:
+  - given-names: "Dmitry"
+    alias: "MyDum-bsu"
+    affiliation: "Faculty of Applied Mathematics and Computer Science (FPMI), Belarusian State University (BSU)"
+license: MIT
+keywords:
+  - formal verification
+  - Lean 4
+  - optimization
+  - adaptive robust optimization
+  - performance estimation
+  - graph theory

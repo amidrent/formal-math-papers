@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 282" width="600" height="282" role="img" aria-label="Exact discrete inverse worst-case suboptimality for L-smooth star-convex gradient descent from N=1 to N=200">
+<title>Discrete inverse worst-case suboptimality for L-smooth star-convex gradient descent</title>
+<rect width="600" height="282" fill="#faf6ee"/>
+<g font-family="Lato, system-ui, sans-serif" font-size="18" style="font-variant-numeric:tabular-nums">
+<text style="paint-order:stroke;stroke:#faf6ee;stroke-width:4;stroke-linejoin:round" x="10" y="24" fill="#26201a" text-anchor="start" font-weight="700">Inverse rate  L R² / (f(xₙ) − f*)</text>
+<text style="paint-order:stroke;stroke:#faf6ee;stroke-width:4;stroke-linejoin:round" x="585" y="24" fill="#5e5449" text-anchor="end" font-weight="400">Horizon  N</text>
+<path d="M58 238L572 238" fill="none" stroke="#d5cbb8" stroke-width="1"/>
+<text x="46" y="244" fill="#5e5449" text-anchor="end">0</text>
+<path d="M58 190.5L572 190.5" fill="none" stroke="#d5cbb8" stroke-width="1"/>
+<text x="46" y="196.5" fill="#5e5449" text-anchor="end">200</text>
+<path d="M58 143L572 143" fill="none" stroke="#d5cbb8" stroke-width="1"/>
+<text x="46" y="149" fill="#5e5449" text-anchor="end">400</text>
+<path d="M58 95.5L572 95.5" fill="none" stroke="#d5cbb8" stroke-width="1"/>
+<text x="46" y="101.5" fill="#5e5449" text-anchor="end">600</text>
+<path d="M58 48L572 48" fill="none" stroke="#d5cbb8" stroke-width="1"/>
+<text x="46" y="54" fill="#5e5449" text-anchor="end">800</text>
+<text x="58" y="267" fill="#5e5449" text-anchor="middle">0</text>
+<text x="186.5" y="267" fill="#5e5449" text-anchor="middle">50</text>
+<text x="315" y="267" fill="#5e5449" text-anchor="middle">100</text>
+<text x="443.5" y="267" fill="#5e5449" text-anchor="middle">150</text>
+<text x="572" y="267" fill="#5e5449" text-anchor="middle">200</text>
+<!-- Scale: x = 58 + (N/200)*514, y = 238 - (val/800)*190 -->
+<!-- Textbook 2N: (0,0) -> (200,400) -->
+<path d="M58 238L572 143" fill="none" stroke="#8a7f72" stroke-width="2.2" stroke-dasharray="6,5"/>
+<!-- Thm A2 discrete (3.6026N - ~2.8): (20,69.3)->(60,213.4)->(100,357.5)->(150,537.6)->(200,717.8) -->
+<path d="M58 238L109.4 221.5L212.2 187.3L315 153.1L443.5 110.3L572 67.5" fill="none" stroke="#1e4b7a" stroke-width="2.4"/>
+<!-- Smooth convex 4N+2: (0,2)->(100,402)->(200,802) -->
+<path d="M58 237.5L315 142.5L572 47.5" fill="none" stroke="#9d412b" stroke-width="2.2" stroke-dasharray="3,4"/>
+<!-- Exact discrete Thm A4: (20,68.4)->(40,152.7)->(60,237.0)->(80,321.2)->(100,405.4)->(150,616.0)->(200,826.5) -->
+<path d="M58 238L109.4 221.8L160.8 201.7L212.2 181.7L263.6 161.7L315 141.7L443.5 91.7L572 41.7" fill="none" stroke="#315847" stroke-width="3.2"/>
+<!-- Crossover callout at N=84 (x=273.9, y=157.7) -->
+<circle cx="273.9" cy="157.7" r="4" fill="#315847"/>
+<text style="paint-order:stroke;stroke:#faf6ee;stroke-width:5;stroke-linejoin:round" x="260" y="136" fill="#315847" font-size="14" font-weight="700" text-anchor="end">crosses 4N+2 (N=84)</text>
+<!-- Direct curve labels -->
+<text style="paint-order:stroke;stroke:#faf6ee;stroke-width:5;stroke-linejoin:round" x="458" y="54" fill="#315847" font-size="15.5" font-weight="700" text-anchor="end">Thm A4 · 4.21N</text>
+<text style="paint-order:stroke;stroke:#faf6ee;stroke-width:5;stroke-linejoin:round" x="572" y="96" fill="#9d412b" font-size="14.5" font-weight="600" text-anchor="end">Convex 4N+2</text>
+<text style="paint-order:stroke;stroke:#faf6ee;stroke-width:5;stroke-linejoin:round" x="572" y="132" fill="#1e4b7a" font-size="14.5" font-weight="700" text-anchor="end">Thm A2 · 3.60N</text>
+<text style="paint-order:stroke;stroke:#faf6ee;stroke-width:5;stroke-linejoin:round" x="572" y="178" fill="#5e5449" font-size="14.5" font-weight="600" text-anchor="end">Textbook 2N</text>
+</g>
+</svg>

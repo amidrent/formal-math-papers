@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 27Q12 -14 30 27Z' fill='%23315847'/%3E%3C/svg%3E">
-<title>Formal optimization results</title>
+<title>Formal math papers</title>
 <style>
 :root{--paper:#faf6ee;--ink:#211c18;--soft:#5e5449;--line:#d5cbb8;--blue:#1e4b7a;--green:#315847;--rust:#9d412b;--well:#f2ece0;--display:"EB Garamond",Garamond,Georgia,serif;color:var(--ink);background:var(--paper);font:17px/1.5 Lato,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 *{box-sizing:border-box}
@@ -13,8 +13,8 @@ body{max-width:1310px;padding:0 clamp(20px,5vw,74px) 36px;margin:auto}
 h1,h2,h3,p,figure{margin:0}
 h1,h2,h3,.formula{font-family:var(--display);font-weight:400;line-height:1.05;letter-spacing:-.025em;text-wrap:balance}
 h1{font-size:clamp(2.65rem,6.1vw,5.2rem);margin:0 0 -.09em}
-h2{font-size:clamp(2rem,3vw,2.55rem)}
-h3{font-size:1.65rem}
+h2{font-size:clamp(1.85rem,2.7vw,2.35rem)}
+h3{font-size:1.45rem}
 a{color:var(--blue);text-underline-offset:4px}
 button,input,summary,a{touch-action:manipulation;cursor:pointer;min-height:44px}
 button,summary,a{display:inline-flex;align-items:center;gap:.5em}
@@ -28,46 +28,51 @@ button,a{transition:color .17s ease-out,background .17s ease-out,transform .17s 
 .primary{border-radius:4px;background:var(--green);color:var(--paper);padding:10px 17px;text-decoration:none;box-shadow:inset 0 1px #ffffff3d,inset 0 -1px #0002,0 2px 3px #241d1014}
 .primary:hover{background:#204435;color:#fff}
 .primary:active,button:active{transform:translateY(1px)}
-header,.mast,.links,.caption,footer,.stamp{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,.mast,.links,.caption,footer,.stamp,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
 header{height:80px;border-bottom:1px solid var(--ink)}
-header,.caption,footer,summary,.stamp{font-size:.91rem;color:var(--soft)}
+header,.caption,footer,summary,.stamp,.eyebrow{font-size:.91rem;color:var(--soft)}
 header a,footer a{color:inherit;text-decoration:none}
 .identity{font-weight:700;display:flex;align-items:center;gap:10px;color:var(--ink)}
 .identity svg{flex-shrink:0}
-.links{justify-content:flex-start;gap:26px;flex-wrap:wrap}
-.mast{padding:42px 0 40px;border-bottom:2px solid var(--ink);align-items:flex-end}
+.links{justify-content:flex-start;gap:22px;flex-wrap:wrap}
+.mast{padding:42px 0 36px;border-bottom:2px solid var(--ink);align-items:flex-end}
 .stamp{display:block;line-height:1.6;text-align:right}
-.papers{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-article{padding:29px 0 34px;display:flex;flex-direction:column;align-items:flex-start}
-article:first-child{padding-right:clamp(16px,3vw,46px);border-right:1px solid var(--line)}
-article:last-child{padding-left:clamp(16px,3vw,46px)}
-.caption{justify-content:flex-start;margin-bottom:14px;gap:14px}
+.bar{padding:16px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filter{border:1px solid var(--line);border-radius:999px;padding:6px 14px;min-height:38px;font-size:.88rem;color:var(--soft);background:transparent}
+.filter[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.section-head{padding:26px 0 6px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.eyebrow{text-transform:uppercase;letter-spacing:.08em;font-size:.78rem;font-weight:700;color:var(--green)}
+.papers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,4vw,56px)}
+article{padding:29px 0 34px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;align-items:flex-start}
+article[hidden]{display:none}
+.caption{justify-content:flex-start;margin-bottom:12px;gap:12px;flex-wrap:wrap}
 .numeral{color:var(--rust);font:italic 1.5rem/1 var(--display)}
-article p{margin:13px 0 19px;line-height:1.5;color:var(--soft);max-width:59ch}
+.tag{font-size:.78rem;padding:2px 8px;border:1px solid var(--line);border-radius:3px;color:var(--soft)}
+.tag.note{border-color:#c8b69e;color:var(--rust)}
+article p{margin:13px 0 18px;line-height:1.5;color:var(--soft);max-width:59ch}
 article img{display:block;margin-top:auto;width:100%;height:auto}
-article .links{margin-top:21px}
+article .links{margin-top:20px}
 footer{border-top:1px solid var(--ink);padding:21px 0 0;align-items:baseline;flex-wrap:wrap}
 details{border-top:1px solid var(--ink);padding:14px 0}
 summary{color:var(--green);display:flex;justify-content:space-between;list-style:none;font-weight:700}
 summary::-webkit-details-marker{display:none}
 summary:after{content:'+';font-size:1.35rem;font-weight:400}
 details[open] summary:after{content:'−'}
-details p{max-width:83ch;padding:10px 0;overflow-wrap:anywhere}
+details p{max-width:85ch;padding:10px 0;overflow-wrap:anywhere}
 code,pre{font-family:ui-monospace,"DejaVu Sans Mono",monospace;font-variant-ligatures:none}
 code{font-size:.87em}
 @media(max-width:940px){
   body{padding-inline:26px}.links{gap:16px}.mast{padding:32px 0}.stamp{font-size:.84rem}
-  article .links{font-size:.9rem}article:first-child{padding-right:20px}article:last-child{padding-left:20px}
+  article .links{font-size:.9rem}
 }
 @media(max-width:760px){
   :root{font-size:16px}body{padding-inline:20px}
   header{height:auto;min-height:68px;font-size:.87rem}.optional{display:none}
-  .mast,.papers{display:block}.mast{padding:26px 0 21px}.mast h1{font-size:clamp(2.8rem,10vw,4rem)}
+  .mast,.papers{display:block}.mast{padding:26px 0 21px}.mast h1{font-size:clamp(2.6rem,10vw,4rem)}
   .stamp{text-align:left;margin-top:16px}.stamp br{display:none}
-  article:first-child{border:0;border-bottom:1px solid var(--ink);padding-right:0}
-  article:last-child{padding-left:0}
   article{padding:25px 0}.caption{margin-bottom:10px}article .links{margin-top:12px}
-  .links{gap:15px}.primary{padding:10px 13px}footer{gap:2px}
+  .links{gap:14px}.primary{padding:10px 13px}footer{gap:4px}
   .identity{gap:6px}
 }
 @media(max-width:385px){
@@ -75,7 +80,7 @@ code{font-size:.87em}
   .links a{font-size:.85rem}header .identity svg{width:27px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;transform:none!important}}
-@media print{.controls,.nav,.links{display:none}pre{max-height:none}article,figure{break-inside:avoid}}
+@media print{.controls,.nav,.links,.bar{display:none}pre{max-height:none}article,figure{break-inside:avoid}}
 .stamp .mobile{display:none}
 @media(max-width:760px){.stamp .mobile{display:inline}}
 </style>
@@ -86,12 +91,27 @@ code{font-size:.87em}
 <div class="links"><span class="optional">December 2026</span><a href="#verification">Verification ↓</a></div>
 </header>
 <main>
-<div class="mast"><h1>Formal <i>optimization</i> results</h1><div class="stamp">Two preprints<br><span class="mobile"> · </span>Seven theorems in Lean 4</div></div>
+<div class="mast"><h1>Formal <i>math</i> papers</h1><div class="stamp">3 original preprints · 1 graph note<br><span class="mobile"> · </span>15 theorems verified in Lean 4</div></div>
+
+<div class="bar" role="region" aria-label="Domain filter">
+  <div class="filters" id="filters">
+    <button class="filter" data-domain="all" aria-pressed="true">All domains (4)</button>
+    <button class="filter" data-domain="optimization" aria-pressed="false">Optimization (2)</button>
+    <button class="filter" data-domain="robust" aria-pressed="false">Robust Control (1)</button>
+    <button class="filter" data-domain="graphs" aria-pressed="false">Graph Theory (1)</button>
+  </div>
+  <span class="optional" style="font-size:.86rem;color:var(--soft)">Lean 4.35 · sorry = 0 · standard axioms only</span>
+</div>
+
+<div class="section-head" data-section="preprints">
+  <span class="eyebrow">Research Preprints &amp; Formalization Notes</span>
+  <span class="stamp" style="text-align:left">3 original preprints · 1 independent graph note · offline Proof Explorers</span>
+</div>
 <div class="papers">
-<article>
-<div class="caption"><span class="numeral">01</span> Performance estimation</div>
+<article data-domain="optimization">
+<div class="caption"><span class="numeral">01</span> Performance estimation <span class="tag">math.OC</span></div>
 <h2><a href="2026-pep-extragradient-dichotomy/README.md">Extragradient and the no-hedging dichotomy</a></h2>
-<p>Increasing steps cut the asymptotic bound on the squared residual by a factor of four. For cocoercive forward steps, only the unit schedule is minimax.</p>
+<p>Increasing steps cut the asymptotic Extragradient bound on the squared residual by a factor of four. For cocoercive forward steps, only the unit schedule is minimax, isolating cyclic monotonicity with a &gt;3.58× separation at N = 3.</p>
 <img src="2026-pep-extragradient-dichotomy/charts/comparison.svg" width="600" height="282" alt="Increasing EG against the GLG bound for the normalized squared residual">
 <div class="links">
 <a class="primary" href="2026-pep-extragradient-dichotomy/explorer/index.html">Explore 2 proofs →</a>
@@ -99,22 +119,59 @@ code{font-size:.87em}
 <a href="2026-pep-extragradient-dichotomy/paper/paper.tex">TeX</a>
 <a href="2026-pep-extragradient-dichotomy/lean/Statement.lean">Lean</a>
 </div></article>
-<article>
-<div class="caption"><span class="numeral">02</span> Adaptive robust optimization</div>
+
+<article data-domain="robust">
+<div class="caption"><span class="numeral">02</span> Adaptive robust optimization <span class="tag">math.OC · cs.SY</span></div>
 <h2><a href="2026-robust-aro-hierarchies/README.md">Hierarchy collapse and guaranteed control</a></h2>
-<p>On a budget-two linear program, Sherali–Adams needs n − 1 levels to match full recourse. Lasserre with quadratic rules reaches it at level three.</p>
-<img src="2026-robust-aro-hierarchies/charts/comparison.svg" width="600" height="282" alt="Budget two, dimension 8. Sherali–Adams reaches one at level 7 and quadratic Lasserre at three.">
+<p>On a budget-two robust LP, Sherali–Adams needs n − 1 levels to match full recourse while quadratic Lasserre collapses at level three. Shared inventory coupling forces quadratic LDR support; scalar dynamic regret admits an exact q ≥ T − 2 linear feedback boundary.</p>
+<img src="2026-robust-aro-hierarchies/charts/comparison.svg" width="600" height="282" alt="Budget two, dimension 8. Sherali-Adams reaches one at level 7 and quadratic Lasserre at three.">
 <div class="links">
 <a class="primary" href="2026-robust-aro-hierarchies/explorer/index.html">Explore 5 proofs →</a>
 <a href="2026-robust-aro-hierarchies/paper/paper.pdf">PDF · 17 pp.</a>
 <a href="2026-robust-aro-hierarchies/paper/paper.tex">TeX</a>
 <a href="2026-robust-aro-hierarchies/lean/Statement.lean">Lean</a>
 </div></article>
+
+<article data-domain="optimization">
+<div class="caption"><span class="numeral">03</span> Nonconvex optimization <span class="tag">math.OC</span></div>
+<h2><a href="2026-star-convex-gd-lyapunov/README.md">Decreasing-weight Lyapunov bounds for star-convex GD</a></h2>
+<p>Closed-form variational distance weights lift unit-step star-convex GD from 2N to asymptotic inverse-rate coefficients 3.175 (beats 2N for N ≥ 28) and 3.603 (N ≥ 18), while 6 warmup steps plus h = 7/4 reach coefficient 4.211 — beating smooth convex unit-step GD (4N + 2) from N = 84 discretely and N = 810 in closed form.</p>
+<img src="2026-star-convex-gd-lyapunov/charts/comparison.svg" width="600" height="282" alt="Discrete inverse worst-case suboptimality for L-smooth star-convex gradient descent crossing 4N+2 at N=84">
+<div class="links">
+<a class="primary" href="2026-star-convex-gd-lyapunov/explorer/index.html">Explore 5 theorems →</a>
+<a href="2026-star-convex-gd-lyapunov/paper/paper.pdf">PDF · 12 pp.</a>
+<a href="2026-star-convex-gd-lyapunov/paper/paper.tex">TeX</a>
+<a href="2026-star-convex-gd-lyapunov/lean/Statement.lean">Lean</a>
+</div></article>
+
+<article data-domain="graphs">
+<div class="caption"><span class="numeral">04</span> Graph theory <span class="tag note">math.CO · formal-conjectures note</span></div>
+<h2><a href="2026-graph-conjectures-lean4/README.md">Written on the Wall II conjectures 137, 356, and 402</a></h2>
+<p>Independent Lean 4 formalizations (no priority claim): an alternative windmill-clique family Gₘ (n = 4m + 5, gap ≥ m − 1 → ∞) for #402 alongside proofs of #356 (all trees) and #137 (Seinsche cographs), crediting earlier/concurrent upstream resolutions (#10209 prior 11v cex &amp; distinct unbounded-gap family, #10549 13v cex matching G₂, PRs #10389/#10486/#10612, and unreviewed DeLaViña submissions Nov 24 &amp; Dec 4).</p>
+<img src="2026-graph-conjectures-lean4/charts/comparison.svg" width="600" height="282" alt="Unbounded violation gap of the alternative windmill-clique family refuting WOWII Conjecture 402">
+<div class="links">
+<a class="primary" href="2026-graph-conjectures-lean4/explorer/index.html">Explore 3 proofs →</a>
+<a href="2026-graph-conjectures-lean4/paper/paper.pdf">Note PDF</a>
+<a href="2026-graph-conjectures-lean4/paper/paper.tex">TeX</a>
+<a href="2026-graph-conjectures-lean4/lean/Statement402.lean">Lean</a>
+</div></article>
 </div>
-<details id="verification" open><summary>Verification</summary>
-<p>From the repository root, run <code>./verify.sh</code> with elan and Python 3.8+. Each of the seven main proofs has the exact type defined in the original Lean specification. The build checks the specification hashes and all local declarations. The recorded run used <code>leanchecker</code> and found only <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>.</p>
-<div class="links"><a href="verify.sh">Verification script</a><a href="REFEREE_AUDIT_2026_12.md">Preprint audit</a></div></details>
+
+<details id="verification" open><summary>Verification &amp; independent audits</summary>
+<p>From the repository root, run <code>./verify.sh</code> with elan and Python 3.8+. Every theorem binds to its original SHA-256 pinned <code>Challenge.lean</code> specification, compiles with Lake, checks every local declaration against <code>propext</code>, <code>Classical.choice</code>, and <code>Quot.sound</code>, and replays through <code>leanchecker</code>. Independent Python scripts cross-check exact rational certificates and finite families.</p>
+<div class="links"><a href="verify.sh">Verification script</a><a href="REFEREE_AUDIT_2026_12.md">Wave 1 audit</a><a href="REFEREE_AUDIT_WAVE2_2026_12.md">Wave 2 audit</a></div></details>
 </main>
 <footer>Belarusian State University · FPMI<span>December 2026</span></footer>
+<script>
+(() => {
+  const buttons = [...document.querySelectorAll('#filters .filter')];
+  const cards = [...document.querySelectorAll('.papers article')];
+  buttons.forEach(btn => btn.addEventListener('click', () => {
+    const domain = btn.dataset.domain;
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    cards.forEach(c => { c.hidden = domain !== 'all' && c.dataset.domain !== domain; });
+  }));
+})();
+</script>
 </body>
 </html>

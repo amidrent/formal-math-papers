@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 282" width="600" height="282" role="img" aria-label="Infinite windmill-clique refutation of WOWII Conjecture 402 showing unbounded violation gap m - 1">
+<title>WOWII Conjecture 402 infinite windmill-clique violation gap</title>
+<rect width="600" height="282" fill="#faf6ee"/>
+<g font-family="Lato, system-ui, sans-serif" font-size="18" style="font-variant-numeric:tabular-nums">
+<text style="paint-order:stroke;stroke:#faf6ee;stroke-width:4;stroke-linejoin:round" x="10" y="24" fill="#26201a" text-anchor="start" font-weight="700">2-domination  γ₂(Gₘ)  vs.  conjectured bound</text>
+<text style="paint-order:stroke;stroke:#faf6ee;stroke-width:4;stroke-linejoin:round" x="585" y="24" fill="#5e5449" text-anchor="end" font-weight="400">Family  m  (n = 4m+5)</text>
+<path d="M58 238L572 238" fill="none" stroke="#d5cbb8" stroke-width="1"/>
+<text x="46" y="244" fill="#5e5449" text-anchor="end">0</text>
+<path d="M58 190.5L572 190.5" fill="none" stroke="#d5cbb8" stroke-width="1"/>
+<text x="46" y="196.5" fill="#5e5449" text-anchor="end">4</text>
+<path d="M58 143L572 143" fill="none" stroke="#d5cbb8" stroke-width="1"/>
+<text x="46" y="149" fill="#5e5449" text-anchor="end">8</text>
+<path d="M58 95.5L572 95.5" fill="none" stroke="#d5cbb8" stroke-width="1"/>
+<text x="46" y="101.5" fill="#5e5449" text-anchor="end">12</text>
+<path d="M58 48L572 48" fill="none" stroke="#d5cbb8" stroke-width="1"/>
+<text x="46" y="54" fill="#5e5449" text-anchor="end">16</text>
+<!-- x = 58 + ((m-2)/10)*514 for m = 2..12; y = 238 - (val/16)*190 -->
+<text x="58" y="267" fill="#5e5449" text-anchor="middle">2 (13v)</text>
+<text x="160.8" y="267" fill="#5e5449" text-anchor="middle">4</text>
+<text x="263.6" y="267" fill="#5e5449" text-anchor="middle">6</text>
+<text x="366.4" y="267" fill="#5e5449" text-anchor="middle">8</text>
+<text x="469.2" y="267" fill="#5e5449" text-anchor="middle">10</text>
+<text x="582" y="267" fill="#5e5449" text-anchor="end">12 (53v)</text>
+<!-- Shaded violation gap between RHS=4 (y=190.5) and gamma_2 = m+3 -->
+<polygon points="58,190.5 572,190.5 572,59.9 58,178.6" fill="#9d412b" fill-opacity="0.11"/>
+<!-- Conjectured RHS = 4 (constant!) -->
+<path d="M58 190.5L572 190.5" fill="none" stroke="#1e4b7a" stroke-width="2.6" stroke-dasharray="6,5"/>
+<!-- Lower bound gamma_2(G_m) >= m + 3: m=2 -> 5 (y=178.6), m=12 -> 15 (y=59.9) -->
+<path d="M58 178.6L572 59.9" fill="none" stroke="#9d412b" stroke-width="3.2"/>
+<circle cx="58" cy="178.6" r="4" fill="#9d412b"/>
+<circle cx="315" cy="119.3" r="4" fill="#9d412b"/>
+<circle cx="572" cy="59.9" r="4" fill="#9d412b"/>
+<text style="paint-order:stroke;stroke:#faf6ee;stroke-width:5;stroke-linejoin:round" x="455" y="76" fill="#9d412b" font-size="15.5" font-weight="700" text-anchor="end">γ₂(Gₘ) ≥ m + 3</text>
+<text style="paint-order:stroke;stroke:#faf6ee;stroke-width:5;stroke-linejoin:round" x="465" y="145" fill="#9d412b" font-size="14.5" font-weight="600" text-anchor="middle">unbounded gap ≥ m − 1</text>
+<text style="paint-order:stroke;stroke:#faf6ee;stroke-width:5;stroke-linejoin:round" x="566" y="182" fill="#1e4b7a" font-size="14.5" font-weight="700" text-anchor="end">Conjectured RHS ≤ 4 (constant)</text>
+</g>
+</svg>

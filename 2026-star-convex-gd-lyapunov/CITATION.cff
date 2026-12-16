@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Please cite the preprint and accompanying Lean certificates if you use this work."
+type: software
+title: "Decreasing-Weight Variational Lyapunov Bounds and Increasing-Stepsize Speedups for L-Smooth Star-Convex Gradient Descent Verified in Lean 4"
+authors:
+  - given-names: "Dmitry"
+    alias: "MyDum-bsu"
+    affiliation: "Faculty of Applied Mathematics and Computer Science (FPMI), Belarusian State University (BSU)"
+license: MIT
+keywords:
+  - nonconvex optimization
+  - star-convex functions
+  - gradient descent
+  - performance estimation
+  - Lean 4
+  - formal verification
