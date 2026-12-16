@@ -1,0 +1,94 @@
+\begin{thebibliography}{10}
+
+\bibitem{ap23a}
+Jason~M. Altschuler and Pablo~A. Parrilo.
+\newblock Acceleration by stepsize hedging {I}: Multi-step descent and the
+  silver stepsize schedule.
+\newblock {\em arXiv preprint arXiv:2309.07879}, 2023.
+
+\bibitem{ap25}
+Jason~M. Altschuler and Pablo~A. Parrilo.
+\newblock Acceleration by stepsize hedging: Silver stepsize schedule for smooth
+  convex optimization.
+\newblock {\em Mathematical Programming}, 213:1105--1118, 2025.
+
+\bibitem{lean}
+Leonardo de~Moura and Sebastian Ullrich.
+\newblock The {Lean~4} theorem prover and programming language.
+\newblock In {\em Automated Deduction -- CADE 28}, volume 12699 of {\em Lecture
+  Notes in Computer Science}, pages 625--635. Springer, 2021.
+
+\bibitem{dt14}
+Yoel Drori and Marc Teboulle.
+\newblock Performance of first-order methods for smooth convex minimization: a
+  novel approach.
+\newblock {\em Mathematical Programming}, 145(1--2):451--482, 2014.
+
+\bibitem{pepit}
+Baptiste Goujaud, C{\'e}line Moucer, Fran{\c{c}}ois Glineur, Julien Hendrickx,
+  Adrien Taylor, and Aymeric Dieuleveut.
+\newblock {PEPit}: computer-assisted worst-case analyses of first-order
+  optimization methods in {Python}.
+\newblock arXiv:2201.04040, 2022.
+
+\bibitem{gsw23}
+Benjamin Grimmer, Kevin Shu, and Alex~L. Wang.
+\newblock Accelerated gradient descent via long steps.
+\newblock {\em arXiv preprint arXiv:2309.09961}, 2023.
+
+\bibitem{dvr24}
+Shuvomoy~Das Gupta, Bart P. G.~Van Parys, and Ernest~K. Ryu.
+\newblock Branch-and-bound performance estimation programming: a unified
+  methodology for constructing optimal optimization methods.
+\newblock {\em Mathematical Programming}, 204:567--639, 2024.
+
+\bibitem{hgjuz26}
+Chang He, Wenzhi Gao, Bo~Jiang, Madeleine Udell, and Shuzhong Zhang.
+\newblock New results on the {Polyak} stepsize: tight convergence analysis and
+  universal function classes.
+\newblock {\em SIAM Journal on Optimization}, 36:2179--2205, 2026.
+
+\bibitem{hss20}
+Oliver Hinder, Aaron Sidford, and Nimit Sohoni.
+\newblock Near-optimal methods for minimizing star-convex functions and beyond.
+\newblock In {\em Proceedings of the 33rd Conference on Learning Theory
+  (COLT)}, volume 125 of {\em Proceedings of Machine Learning Research}, pages
+  1894--1938, 2020.
+
+\bibitem{lv16}
+Jasper C.~H. Lee and Paul Valiant.
+\newblock Optimizing star-convex functions.
+\newblock In {\em Proceedings of the 57th Annual IEEE Symposium on Foundations
+  of Computer Science (FOCS)}, pages 603--614, 2016.
+
+\bibitem{np06}
+Yurii Nesterov and Boris~T. Polyak.
+\newblock Cubic regularization of {Newton} method and its global performance.
+\newblock {\em Mathematical Programming}, 108(1):177--205, 2006.
+
+\bibitem{thg17}
+Adrien~B. Taylor, Julien~M. Hendrickx, and Fran\c{c}ois Glineur.
+\newblock Smooth strongly convex interpolation and exact worst-case performance
+  of first-order methods.
+\newblock {\em Mathematical Programming}, 161(1--2):307--345, 2017.
+
+\bibitem{tv23}
+Marc Teboulle and Yakov Vaisbourd.
+\newblock An elementary approach to tight worst case complexity analysis of
+  gradient based methods.
+\newblock {\em Mathematical Programming}, 201:63--96, 2023.
+
+\bibitem{mathlib}
+{The mathlib Community}.
+\newblock The {Lean} mathematical library.
+\newblock In {\em Proceedings of the 9th ACM SIGPLAN International Conference
+  on Certified Programs and Proofs (CPP)}, pages 367--381, 2020.
+
+\bibitem{zyy19}
+Yi~Zhou, Junjie Yang, Huishuai Zhang, Yingbin Liang, and Vahid Tarokh.
+\newblock {SGD} converges to global minimum in deep learning via star-convex
+  path.
+\newblock In {\em International Conference on Learning Representations (ICLR)},
+  2019.
+
+\end{thebibliography}

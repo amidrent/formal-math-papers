@@ -45,22 +45,17 @@
 
 \title{\fontsize{14.5}{18.5}\selectfont\bfseries Increasing-Stepsize Extragradient and the No-Hedging Dichotomy\\
 for Cocoercive Operators: Exact All-$N$ Performance Estimation Bounds Verified in Lean~4}
-\author{}
+\author{Dmitry Mayorov\\[3pt]
+  \small Faculty of Applied Mathematics and Computer Science,\\
+  \small Belarusian State University, 4 Nezavisimosti Ave., Minsk 220030, Belarus}
+\hypersetup{pdfauthor={Dmitry Mayorov},pdftitle={Increasing-Stepsize Extragradient and the No-Hedging Dichotomy for Cocoercive Operators: Exact All-N Performance Estimation Bounds Verified in Lean 4}}
 \date{December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We establish two sharp, non-asymptotic, all-$N$ performance estimation theorems governing time-varying stepsize schedules for first-order monotone operator methods on arbitrary real inner product spaces. Both theorems are formally verified end-to-end in Lean~4 (v4.35.0-rc2, zero \texttt{sorry} placeholders, standard classical axioms only, audited inside a network-isolated Linux \texttt{bwrap} sandbox with independent \texttt{leanchecker} kernel validation).
-
-First, for Korpelevich's Extragradient (EG) method on $L$-Lipschitz monotone operators, we construct an explicit monotonically \emph{increasing} stepsize schedule $g_k^* = \sqrt{u_k^*} \uparrow 1^-$ that strictly exceeds the classical constant-step monotonicity threshold $1/\sqrt{2}$ for every $k \ge 2$. Through an exact zero-slack (\mbox{$\mathrm{rank}(S)=0$}) one-step local Lyapunov identity using only four consecutive monotonicity and Lipschitz inequalities, we prove the universal all-$N$ upper bound $\norm{F(x_N)}^2 \le P(N) L^2 \norm{x_0 - x_*}^2$ matching the two-dimensional skew-symmetric rotation $F(z) = i L z$ with \emph{exact equality} for every $N \ge 1$. The rate sequence satisfies the reciprocal recurrence $1/P(k+1) = 1/P(k) + 1 - P(k+1)$ ($k \ge 2$), strictly dominates Gorbunov--Loizou--Gidel's $4/(N+4)$ bound for all $N \ge 1$ ($P(N) < 4/(3N)$ and $\limsup_{N\to\infty} N P(N) \le 1$, indeed $\lim_{N\to\infty} N P(N) = 1$, a $4\times$ asymptotic constant improvement), yields the exact $N=3$ quadratic-root rate $P(3) = (25 - \sqrt{301})/18$, and isolates the exact $N=3$ constant-step reciprocal plastic-constant rate $\gamma_p^3 = 1/\psi^3$ ($\gamma_p^3 + \gamma_p^2 = 1$). Full all-pairs PEP-SDP verification confirms exact zero-error tightness of $P(N)$ and exposes a genuine structural crossover at $N=8$, where constant $\gamma = 1/\sqrt{2}$ overtakes $P(8)$ by activating non-consecutive monotonicity inequalities.
-
-Second, for $(1/L)$-cocoercive operators under memoryless forward iterations $x_{k+1} = x_k - (h_k/L) F(x_k)$, we prove a universal all-$N$ \emph{No-Hedging Impossibility} theorem: for every horizon $N \ge 1$ and every predetermined real schedule $h \in \R^N$ (including arbitrarily long, Silver, or negative steps), the two-dimensional rotated linear $(1/L)$-cocoercive operator $F_N(z) = L \frac{1+i\sqrt{N}}{N+1} z$ enforces the exact penalized identity
-\[
-  \norm{F_N(x_N)}^2 \;=\; \frac{N^N}{(N+1)^{N+1}} \left(\prod_{k=0}^{N-1}\left(1 + \frac{(1 - h_k)^2}{N}\right)\right) L^2 R^2,
-\]
-proving unconditionally that constant unit stepsize $h \equiv (1,\dots,1)$ is the \emph{strictly unique} minimax-optimal schedule in $\R^N$ for every $N \ge 1$. Pairing this lower bound with a self-contained scaled natural-exponent telescoping proof of Gu--Yang's matching $N^N/(N+1)^{N+1}$ upper bound, an unconditional Baillon--Haddad embedding, and a division-free rank-$1$ $\Z[\sqrt{2}]$ PEP certificate for the symmetric three-step smooth convex gradient schedule $h = (\sqrt{2}, 2, \sqrt{2})$ establishes a certified $>3.5\times$ (exact $3.58\times$) universal separation at $N=3$, pinpointing \emph{cyclic monotonicity} as the exact structural boundary enabling stepsize hedging.
+We study how varying the stepsize affects the last iterate of two methods for finding a zero of an operator on a real inner product space. For extragradient applied to a monotone $L$-Lipschitz operator, we construct a schedule whose normalized stepsizes start at $1/\sqrt{2}$ and increase to $1$. A one-step Lyapunov identity gives the sharp bound $\|F(x_N)\|^2 \le P(N)L^2\|x_0-x_*\|^2$ for every $N \ge 1$. The planar rotation $F(z)=iLz$ attains equality at every horizon. We obtain $P(3)=(25-\sqrt{301})/18$ and $N P(N) \to 1$. For forward iteration $x_{k+1}=x_k-(h_k/L)F(x_k)$ on $(1/L)$-cocoercive operators, the constant unit schedule is instead uniquely minimax among all predetermined real schedules. A single planar operator for each horizon attains the unit-step worst-case ratio $N^N/(N+1)^{N+1}$ multiplied by $\prod_{k=0}^{N-1}(1+(1-h_k)^2/N)$. On smooth convex gradients the three steps $(\sqrt{2},2,\sqrt{2})$ give a squared residual bound more than $3.5$ times smaller than this minimax value. Both theorems are verified in Lean 4. Separate numerical performance estimation experiments indicate that constant-step extragradient at $1/\sqrt{2}$ first improves on the increasing schedule at $N=8$.
 \end{abstract}
 
 \noindent\textbf{Keywords:} performance estimation programming; extragradient method; monotone variational inequalities; cocoercive operators; stepsize hedging; cyclic monotonicity; plastic constant; formal verification in Lean~4.\\
@@ -74,7 +69,7 @@ Recent advances in Performance Estimation Programming (PEP)~\cite{dt14,thg17,rtb
 
 These two developments raise a sharp structural dichotomy for non-constant stepsize schedules in monotone operator theory:
 \begin{enumerate}
-  \item \textbf{Monotone $L$-Lipschitz Extragradient:} Gorbunov, Loizou, and Gidel~\cite{glg22} proved $\|F(x_N)\|^2 \le \frac{4 L^2 \|x_0 - x_*\|^2}{N+4}$ for constant stepsize $\gamma \le 1/(\sqrt{2}L)$ and demonstrated that monotonic decrease $\|F(x_{k+1})\|^2 \le \|F(x_k)\|^2$ fails beyond $\gamma = 1/(\sqrt{2}L)$. Can a non-constant schedule break past the $1/\sqrt{2}$ barrier with a matching all-$N$ exact worst-case guarantee?
+  \item \textbf{Monotone $L$-Lipschitz Extragradient:} Gorbunov, Loizou, and Gidel~\cite{glg22} proved $\|F(x_N)\|^2 \le \frac{4 L^2 \|x_0 - x_*\|^2}{N+4}$ for constant stepsize $\gamma = 1/(\sqrt{2}L)$ and demonstrated that monotonic decrease $\|F(x_{k+1})\|^2 \le \|F(x_k)\|^2$ fails beyond $\gamma = 1/(\sqrt{2}L)$. Can a non-constant schedule break past the $1/\sqrt{2}$ barrier with a matching all-$N$ exact worst-case guarantee?
   \item \textbf{$(1/L)$-Cocoercive Forward Iteration:} Every $L$-smooth convex gradient is $(1/L)$-cocoercive by the Baillon--Haddad theorem~\cite{bh77}, and $(1/L)$-cocoercive operators are characterized up to cyclic monotonicity~\cite{rockafellar70} by the exact same pairwise inequality $\norm{F(x)-F(y)}^2 \le L \ip{F(x)-F(y)}{x-y}$. Can stepsize hedging ($h_k > 2$ or any non-unit schedule $h \in \R^N$) accelerate memoryless forward iterations $x_{k+1} = x_k - (h_k/L) F(x_k)$ on $(1/L)$-cocoercive operators, or does the absence of cyclic monotonicity completely destroy hedging?
 \end{enumerate}
 
@@ -88,7 +83,7 @@ To maintain strict scientific transparency against prior art (detailed in \Cref{
   \[
     \sup_{E, F, x_0, x_*} \frac{\norm{F(x_N)}^2}{L^2 \norm{x_0 - x_*}^2} \;=\; P(N) \qquad (\forall N \ge 1),
   \]
-  with exact equality attained on the two-dimensional skew-symmetric rotation $F(z) = i L z$. The sequence $P(N)$ satisfies $1/P(k+1) = 1/P(k) + 1 - P(k+1)$ ($k \ge 2$), strictly beats Gorbunov--Loizou--Gidel's $4/(N+4)$ and $4/(3N)$ for every $N \ge 1$, and achieves asymptotic constant $1/N$ ($4\times$ faster than $4/N$). At $N=3$, we lock the exact quadratic-root value $P(3) = (25-\sqrt{301})/18$ ($u_2^* = (\sqrt{301}-7)/18$) and the exact constant-step two-sided rate $\gamma_p^3 = 1/\psi^3$ at the reciprocal \emph{plastic constant} $\gamma_p > 0$ ($\gamma_p^3 + \gamma_p^2 = 1$), certifying $1/\sqrt{2} < \gamma_p$ and $P(3) < \gamma_p^3 < 4/7$. Complementing the Lean theorem, Clarabel PEP-SDP verification up to $N=10$ confirms zero-error tightness of $P(N)$ and reveals an honest \emph{structural crossover at $N=8$}: constant $\gamma = 1/\sqrt{2}$ overtakes $P(8)$ ($0.158480$ vs.\ $0.161645$) by exploiting non-consecutive monotonicity inequalities toward the interior-frequency rotation limit $2/(eN) \approx 0.7358/N$.
+  with exact equality attained on the two-dimensional skew-symmetric rotation $F(z) = i L z$. The sequence $P(N)$ satisfies $1/P(k+1) = 1/P(k) + 1 - P(k+1)$ ($k \ge 2$), strictly beats Gorbunov--Loizou--Gidel's $4/(N+4)$ and $4/(3N)$ for every $N \ge 1$, and achieves asymptotic constant $1/N$ ($4\times$ faster than $4/N$). At $N=3$, we lock the exact quadratic-root value $P(3) = (25-\sqrt{301})/18$ ($u_2^* = (\sqrt{301}-7)/18$) and the exact constant-step two-sided rate $\gamma_p^3 = 1/\psi^3$ at the reciprocal \emph{plastic constant} $\gamma_p > 0$ ($\gamma_p^3 + \gamma_p^2 = 1$), certifying $1/\sqrt{2} < \gamma_p$ and $P(3) < \gamma_p^3 < 4/7$. Complementing the Lean theorem, Clarabel PEP-SDP estimates up to $N=10$ agree with $P(N)$ to eight decimal places and reveals an honest \emph{structural crossover at $N=8$}: constant $\gamma = 1/\sqrt{2}$ overtakes $P(8)$ ($0.158480$ vs.\ $0.161645$) by exploiting non-consecutive monotonicity inequalities toward the interior-frequency rotation limit $2/(eN) \approx 0.7358/N$.
 
   \item \textbf{All-$N$ Quantitative No-Hedging Impossibility and Cyclic-Monotonicity Dichotomy (\Cref{sec:coco}, \Cref{thm:coco-dichotomy}).}
   For every $N \ge 1$, $L > 0$, $R > 0$, and \emph{every} real stepsize schedule $h : \N \to \R$, we construct a single two-dimensional linear $(1/L)$-cocoercive operator $F_N(z) = L \frac{1+i\sqrt{N}}{N+1} z$ on $\C \cong \R^2$ proving exact equality
@@ -139,11 +134,11 @@ Let $L > 0$ and let $E$ be a real inner product space.
 Note that \eqref{eq:smooth-conv} is purely first-order and algebraic: it avoids Fr\'echet-derivative boilerplate while implying both convexity and $L$-Lipschitz continuity of $g$ (indeed $(1/L)$-cocoercivity via the Baillon--Haddad theorem proved in \Cref{thm:coco-dichotomy}(III)).
 
 \paragraph{Zero-drift verification architecture.}
-Both theorems are formalized in Lean~4 (v4.35.0-rc2)~\cite{lean} atop Mathlib~4~\cite{mathlib}. Each discovery is separated into an immutable specification file \texttt{Challenge.lean} and an isolated proof directory \texttt{Solution/}. Automated verification (\texttt{ar-v6 verify}) runs inside a network-isolated Linux user-namespace sandbox (\texttt{bwrap --unshare-net}) in four phases: (1)~hashing and compiling \texttt{Challenge.lean} independently; (2)~compiling \texttt{Solution/} against the immutable challenge environment; (3)~confirming definitional type equality between \texttt{Solution.Main.*} and \texttt{Challenge.*} with $0$ \texttt{sorry}/\allowbreak\texttt{admit}/\allowbreak\texttt{unsafe} and axioms contained in $\{\texttt{propext},$ $\texttt{Classical.choice},$ $\texttt{Quot.sound}\}$; and (4)~re-checking exported environments using the independent kernel checker \texttt{leanchecker}. \Cref{tab:ledger} records the complete cryptographic audit ledger.
+Both theorems are formalized in Lean~4 (v4.35.0-rc2)~\cite{lean} atop Mathlib~4~\cite{mathlib}. Each discovery is separated into an immutable specification file \texttt{Challenge.lean} and an isolated proof directory \texttt{Solution/}. The original development audit ran inside a network-isolated Linux user-namespace sandbox (\texttt{bwrap --unshare-net}) in four phases: (1)~hashing and compiling \texttt{Challenge.lean} independently; (2)~compiling \texttt{Solution/} against the immutable challenge environment; (3)~confirming definitional type equality between \texttt{Solution.Main.*} and \texttt{Challenge.*} with $0$ \texttt{sorry}/\allowbreak\texttt{admit}/\allowbreak\texttt{unsafe} and axioms contained in $\{\texttt{propext},$ $\texttt{Classical.choice},$ $\texttt{Quot.sound}\}$; and (4)~re-checking exported environments using the independent kernel checker \texttt{leanchecker}. \Cref{tab:ledger} records the complete cryptographic audit ledger.
 
 \begin{table}[htbp]
 \centering
-\caption{Cryptographic audit ledger of the two Lean~4 (v4.35.0-rc2, commit \texttt{11acb17ec6b0}) machine-verified theorems in this paper. Both passed \texttt{bwrap-unshare-net}, definitional type comparison, and standalone \texttt{leanchecker} with $0$ \texttt{sorry} and axioms $\subseteq \{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$.}
+\caption{Verification ledger for Lean~4.35.0-rc2 (commit \texttt{11acb17ec6b0}). Each digest gives the first twelve hexadecimal digits of the corresponding SHA-256 hash. The axiom audit covers 268 local declarations.}
 \label{tab:ledger}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -151,14 +146,14 @@ Both theorems are formalized in Lean~4 (v4.35.0-rc2)~\cite{lean} atop Mathlib~4~
 \toprule
 \# & Paper Ref. & \shortstack[l]{Locked Declaration\\(\texttt{Solution.Main.*})} & \shortstack{\texttt{Challenge}\\SHA-256 (12)} & \shortstack{Sol.\\LOC} & Verification Summary \\
 \midrule
-A & \Cref{thm:eg-increasing} & \texttt{pep\_eg\_increasing\_\allowbreak exact} & \texttt{58e346d8bcb3} & 846 & 4 modules (\texttt{Schedule} 388, \texttt{Potential} 255, \texttt{LowerBound} 164, \texttt{Main} 39); \texttt{bwrap} + \texttt{leanchecker} PASS (130.3\,s) \\[4pt]
-B & \Cref{thm:coco-dichotomy} & \texttt{pep\_cocoercive\_no\_\allowbreak hedging\_dichotomy} & \texttt{17633208a34f} & 769 & 1 consolidated module (\texttt{Solution/\allowbreak Main.lean}, SHA \texttt{1b54cfb6223d}); \texttt{bwrap} + \texttt{leanchecker} PASS (94.4\,s) \\
+A & \Cref{thm:eg-increasing} & \texttt{pep\_eg\_increasing\_\allowbreak exact} & \texttt{58e346d8bcb3} & 846 & 4 modules (\texttt{Schedule} 388, \texttt{Potential} 255, \texttt{LowerBound} 164, \texttt{Main} 39); \texttt{leanchecker} passed \\[4pt]
+B & \Cref{thm:coco-dichotomy} & \texttt{pep\_cocoercive\_no\_\allowbreak hedging\_dichotomy} & \texttt{17633208a34f} & 769 & 1 consolidated module (\texttt{Solution/\allowbreak Main.lean}, SHA \texttt{1e38ad38f207}); \texttt{leanchecker} passed \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 % =============================================================================
-\section{Increasing-Stepsize Extragradient and the $N=3$ Plastic-Constant Optimum}\label{sec:eg}
+\section{Increasing-Stepsize Extragradient and the \texorpdfstring{$N=3$}{N=3} Plastic-Constant Optimum}\label{sec:eg}
 % =============================================================================
 
 \subsection{Schedule construction and main theorem}
@@ -236,7 +231,7 @@ Part~(III)(c) locks $\limsup_{N\to\infty} N P(N) \le 1$ in \texttt{Challenge.lea
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{figures/fig1_eg_increasing.pdf}
+  \resizebox{\linewidth}{!}{\input{figures/fig1_eg_increasing.tex}}
   \caption{\textbf{(a)} Exact increasing Extragradient stepsize schedule $g_k^* = \sqrt{u_k^*} \uparrow 1^-$ ($k = 0,\dots,19$), breaking strictly above Gorbunov--Loizou--Gidel's monotonicity threshold $1/\sqrt{2}$ and the $N=3$ reciprocal plastic constant $\gamma_p = 1/\psi \approx 0.7549$ starting at $k=2$. \textbf{(b)} Exact worst-case rate $P(N)$ (Lean~4 certified) compared against Gorbunov--Loizou--Gidel's $4/(N+4)$ ($2.85\times$ speedup at $N=20$, approaching $4\times$ asymptotically), the $N=3$ constant-step plastic optimum $\gamma_p^3 \approx 0.4302$, and full all-pairs Clarabel $\PEP(1/\sqrt{2})$ ($N=1..10$), highlighting the structural crossover at $N=8$.}
   \label{fig:eg}
 \end{figure}
@@ -311,7 +306,7 @@ For the upper bound Part~(V)(a), set $\tau := \gamma_p^3$ and define the three-s
 Using \eqref{eq:plastic-magic}, $W_j(1 - \gamma_p^2) = W_j \gamma_p^3 \le (1 - \gamma_p^3)\gamma_p^3 = \gamma_p^2 \cdot \gamma_p^3 = \tau \gamma_p^2$ holds for $j = 1, 2, 3$ (with exact equality at $j=3$). Moreover, since $\gamma_p^5 = \gamma_p^2 - \gamma_p^4 = \gamma_p^2 - (\gamma_p - \gamma_p^3) = 1 - \gamma_p$, we have $\tau \gamma_p^2(1 - \gamma_p^2) = \gamma_p^8 = \gamma_p^3 - \gamma_p^4$, whence $W_j(1 - \gamma_p^2 + \gamma_p^4) - \tau \gamma_p^2(1 - \gamma_p^2) = W_j \gamma_p - (\gamma_p^3 - \gamma_p^4) = W_{j-1}$ holds identically for $j = 1, 2, 3$. Applying \eqref{eq:eg-potential-id} three times telescopes to $\norm{F(x_3)}^2 \le \gamma_p^3 L^2 \norm{x_0 - x_*}^2$. For Part~(V)(b), \texttt{skewOp L} contracts three times by $(1 - \gamma_p^2 + \gamma_p^4)^3 = \gamma_p^3$, giving exact equality $\norm{F(x_3)}^2 = \gamma_p^3 L^2 R^2$. Finally, the rational bracket $3/4 < \gamma_p < 0.755$ implies $1/\sqrt{2} < 3/4 < \gamma_p$ (since $1.4 < \sqrt{2}$) and $P(3) < 0.4251 < 0.429 < \gamma_p^3 < 4/7$, completing Part~(V).
 \end{proof}
 
-\subsection{Full all-pairs PEP-SDP audit and the honest $N=8$ crossover}\label{subsec:eg-crossover}
+\subsection{Full all-pairs PEP-SDP audit and the numerical \texorpdfstring{$N=8$}{N=8} crossover}\label{subsec:eg-crossover}
 
 Because our proof of \Cref{thm:eg-increasing}(I) uses only four \emph{consecutive} local inequalities per iteration, a crucial scientific question is how $P(N)$ compares against the full all-pairs Performance Estimation SDP (which allows arbitrary non-consecutive monotonicity and Lipschitz multipliers across all $\binom{2N+2}{2}$ pairs of iterates). \Cref{tab:eg-pep} reports high-precision Clarabel 0.11.1 ($\mathrm{tol} = 10^{-12}$) PEP-SDP evaluations for $N = 1,\dots,10$ together with exact asymptotic evaluations up to $N = 1000$.
 
@@ -350,7 +345,7 @@ Two empirical observations from \Cref{tab:eg-pep} merit explicit discussion (cle
 \end{itemize}
 
 % =============================================================================
-\section{All-$N$ No-Hedging and the Cyclic-Monotonicity Dichotomy}\label{sec:coco}
+\section{All-\texorpdfstring{$N$}{N} No-Hedging and the Cyclic-Monotonicity Dichotomy}\label{sec:coco}
 % =============================================================================
 
 We now turn to memoryless forward iterations $x_{k+1} = x_k - (h_k/L) F(x_k)$ on $(1/L)$-cocoercive operators. Because every $L$-smooth convex gradient is $(1/L)$-cocoercive (Baillon--Haddad~\cite{bh77}), and smooth convex gradients admit dramatic acceleration via non-monotonic stepsize hedging $h_k > 2$~\cite{ap23a,ap25,gsw23}, it is natural to ask whether any stepsize hedging survives when cyclic monotonicity is dropped and only pairwise $(1/L)$-cocoercivity is retained.
@@ -409,7 +404,7 @@ Since $(3 - 2\sqrt{2})^2 = (17 + 12\sqrt{2})^{-1} \approx 0.029437$, the exact u
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{figures/fig2_cocoercive_dichotomy.pdf}
+  \resizebox{\linewidth}{!}{\input{figures/fig2_cocoercive_dichotomy.tex}}
   \caption{\textbf{(a)} Exact two-dimensional cocoercive lower-bound landscape \eqref{eq:no-hedging-lb} for symmetric three-step schedules $h = (\alpha, \beta, \alpha)$: $(1, 1)$ is the strictly unique global minimum at $27/256 \approx 0.1055$, whereas moving to Altschuler--Parrilo's long-step schedule $(\sqrt{2}, 2, \sqrt{2})$ drops smooth convex GD to $(3-2\sqrt{2})^2 \approx 0.0294$ while inflating cocoercive worst-case error to $0.1572$ (2D LB) / $0.1788$ (Clarabel PEP). \textbf{(b)} Horizon scaling ($N = 1..7$): cocoercive minimax rate $\frac{N^N}{(N+1)^{N+1}} \sim \frac{1}{eN}$ vs.\ smooth convex $h \equiv 1$ ($1/(N+1)^2$) and Silver-hedged smooth convex GD (highlighting the Lean-4 certified $3.58\times$ gap at $N=3$ and numerical $9.72\times$ gap at $N=7$), while Silver hedging on cocoercive operators strictly degrades performance.}
   \label{fig:coco}
 \end{figure}
@@ -417,7 +412,7 @@ Since $(3 - 2\sqrt{2})^2 = (17 + 12\sqrt{2})^{-1} \approx 0.029437$, the exact u
 \subsection{Complete constructive proof of \texorpdfstring{\Cref{thm:coco-dichotomy}}{Theorem 4.2}}
 
 \begin{proof}
-All four parts are formally verified in \texttt{research/\allowbreak v6/\allowbreak track4/\allowbreak pep\_cocoercive\_no\_hedging/\allowbreak Solution/\allowbreak Main.lean}.
+All four parts are formally verified in \texttt{Pep/Coco/Solution/Main.lean}.
 
 \medskip
 \noindent\textbf{Part (I): Rotated cocoercivity circle and exact multiplicative penalty.}
@@ -506,7 +501,7 @@ $1+\sqrt{2}$ & $1$ & $2+\sqrt{2}$ & $1+\sqrt{2}$ & $7+5\sqrt{2}$ & $1+\sqrt{2}$ 
 \end{tabular}
 \end{table}
 
-\subsection{Numerical PEP-SDP landscape across horizons $N = 1,\dots,7$}\label{subsec:coco-pep}
+\subsection{Numerical PEP-SDP landscape across horizons \texorpdfstring{$N = 1,\dots,7$}{N = 1,...,7}}\label{subsec:coco-pep}
 
 \Cref{tab:coco-pep} compares our Lean-4 certified universal cocoercive minimax rate $\operatorname{cocoRate}(N) = N^N/(N+1)^{N+1}$ against full Clarabel PEP-SDP evaluations for both $(1/L)$-cocoercive operators and $L$-smooth convex gradients under constant unit stepsize $h \equiv 1$ and the recursive dyadic Silver stepsize sequence $h^{\mathrm{Silver}}_k = 1 + (1+\sqrt{2})^{\nu_2(k)-1}$ ($k = 1, \dots, N$, where $\nu_2(k)$ is the $2$-adic valuation of $k$~\cite{ap23a,ap25}).
 
@@ -541,10 +536,11 @@ First, even at constant unit stepsize $h \equiv 1$, smooth convex gradient desce
 \subsection{Literature positioning}
 
 \paragraph{Performance Estimation Programming (PEP).}
+For a general framework for computer-assisted worst-case analysis, see PEPit by Goujaud et al.~\cite{pepit}.
 Drori and Teboulle~\cite{dt14} introduced PEP to cast worst-case first-order method analysis as semidefinite programming, and Taylor, Hendrickx, and Glineur~\cite{thg17} established exact smooth (strongly) convex interpolation conditions enabling tight SDP certificates. Ryu, Taylor, Bergeling, and Giselsson~\cite{rtbg20} extended PEP to monotone and cocoercive operator splitting methods; Teboulle and Vaisbourd~\cite{tv23} developed elementary Lyapunov proofs for tight constant-step rates; and Das Gupta, Van Parys, and Ryu~\cite{dvr24} automated optimal method design via branch-and-bound QCQPs.
 
 \paragraph{Last-iterate Extragradient and monotone variational inequalities.}
-Korpelevich~\cite{korpelevich76} introduced Extragradient with constant stepsize $\gamma \in (0, 1/L)$. After Golowich et al.~\cite{gpdo20} established $O(1/N)$ last-iterate convergence under an extra Jacobian-Lipschitz assumption, Gorbunov, Loizou, and Gidel~\cite{glg22} removed that assumption via PEP-guided potential analysis, proving $\norm{F(x_N)}^2 \le 4 L^2 \norm{x_0 - x_*}^2 / (N+4)$ for $\gamma = 1/(\sqrt{2}L)$ and showing that one-step residual monotonicity fails for $\gamma > 1/(\sqrt{2}L)$. Cai, Oikonomou, and Zheng~\cite{coz22} and Gorbunov, Taylor, and Gidel~\cite{gtg22} extended $O(1/N)$ last-iterate bounds to constrained VIs and Optimistic Gradient Descent-Ascent (OGDA) using constant stepsizes $\gamma < 1/L$. Anchored variants such as Extra Anchored Gradient~\cite{yr21} and Halpern iteration~\cite{lieder21} achieve $O(1/N^2)$ by explicitly anchoring iterates back to $x_0$, departing from standard memoryless Korpelevich Extragradient. To our knowledge, \Cref{thm:eg-increasing} is the first all-$N$ \emph{increasing-stepsize} Extragradient schedule exceeding $1/\sqrt{2}$ with a zero-slack exact two-sided proof matching $F(z) = i L z$, the first identification of the $N=3$ algebraic optimum $(25-\sqrt{301})/18$ and reciprocal plastic-constant optimum $1/\psi^3$, and the first formal characterization of the $N=8$ non-consecutive PEP crossover.
+Korpelevich~\cite{korpelevich76} introduced Extragradient with constant stepsize $\gamma \in (0, 1/L)$. After Golowich et al.~\cite{gpdo20} established $O(1/N)$ last-iterate convergence under an extra Jacobian-Lipschitz assumption, Gorbunov, Loizou, and Gidel~\cite{glg22} removed that assumption via PEP-guided potential analysis, proving $\norm{F(x_N)}^2 \le 4 L^2 \norm{x_0 - x_*}^2 / (N+4)$ for $\gamma = 1/(\sqrt{2}L)$ and showing that one-step residual monotonicity fails for $\gamma > 1/(\sqrt{2}L)$. Cai, Oikonomou, and Zheng~\cite{coz22} and Gorbunov, Taylor, and Gidel~\cite{gtg22} extended $O(1/N)$ last-iterate bounds to constrained VIs and Optimistic Gradient Descent-Ascent (OGDA) using constant stepsizes $\gamma < 1/L$. Anchored variants such as Extra Anchored Gradient~\cite{yr21} and Halpern iteration~\cite{lieder21} achieve $O(1/N^2)$ by explicitly anchoring iterates back to $x_0$, departing from standard memoryless Korpelevich Extragradient. To our knowledge, \Cref{thm:eg-increasing} is the first all-$N$ \emph{increasing-stepsize} Extragradient schedule exceeding $1/\sqrt{2}$ with a zero-slack exact two-sided proof matching $F(z) = i L z$, the first identification of the $N=3$ algebraic optimum $(25-\sqrt{301})/18$ and reciprocal plastic-constant optimum $1/\psi^3$, and a numerical observation of the $N=8$ non-consecutive PEP crossover.
 
 \paragraph{Proximal point, cocoercive iteration, and stepsize hedging.}
 Gu and Yang~\cite{gy20} proved via PEP that constant unit-step Proximal Point Iteration (equivalent to $(1/L)$-cocoercive forward iteration at $h \equiv 1$ via $F = L(I - J_A)$) achieves the exact worst-case rate $\frac{N^N}{(N+1)^{N+1}} \sim \frac{1}{eN}$. Meanwhile, for $L$-smooth convex optimization, Altschuler and Parrilo~\cite{ap23a,ap25}, Grimmer, Shu, and Wang~\cite{gsw23}, Bok and Altschuler~\cite{ba25}, and Zhang and Jiang~\cite{zj26} demonstrated that non-monotonic stepsize hedging accelerates gradient and proximal gradient methods well beyond $O(1/N)$, while Zamani and Glineur~\cite{zg25} and Rotaru, Glineur, and Patrinos~\cite{rgp26} completely solved exact constant-step rates for subgradient and smooth gradient methods. Prior to our work, we audited smooth convex GD on $f(x_N) - f_*$ at $N = 4, 5$ directly against Zhang and Jiang~\cite[Table~3]{zj26} via multi-start PEP-SDP optimization and confirmed $0.0000\%$ improvement over their closed-form schedules, so we deliberately avoided re-proving published smooth convex schedules. Instead, \Cref{thm:coco-dichotomy} resolves the complementary operator-theoretic question: without Rockafellar's cyclic monotonicity~\cite{rockafellar70}, the Baillon--Haddad embedding~\cite{bh77} cannot transfer stepsize hedging to general $(1/L)$-cocoercive operators---the exact penalty product \eqref{eq:no-hedging-lb} proves that $h \equiv 1$ is strictly and uniquely minimax-optimal in $\R^N$ for every $N \ge 1$.
@@ -594,10 +590,10 @@ Four concrete limitations and open problems stand immediately beyond our verifie
 \end{enumerate}
 
 % =============================================================================
-\section*{Reproducibility and Formal Artifacts}
-% =============================================================================
+\section*{Formal Verification and AI-Assisted Workflow}
+All theorems in this paper were machine-checked in Lean~4 and independently replayed with \texttt{leanchecker} (\texttt{sorry=0}; standard axioms only: \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}). The numerical SDP comparisons and conjectures are not part of the formal proofs. The \href{https://github.com/MyDum-bsu/formal-math-papers}{public repository} contains the \href{https://github.com/MyDum-bsu/formal-math-papers/tree/main/2026-pep-extragradient-dichotomy/lean}{Lean certificates} and verification script; the \href{https://mydum-bsu.github.io/formal-math-papers/}{interactive showcase} presents the results.
 
-Both Lean~4 specifications, modular proofs, and \texttt{bwrap-unshare-net} / \texttt{leanchecker} audit receipts reside in the repository under \texttt{research/\allowbreak v6/\allowbreak track4/\allowbreak pep\_\allowbreak eg\_\allowbreak increasing/} and \texttt{research/\allowbreak v6/\allowbreak track4/\allowbreak pep\_\allowbreak cocoercive\_\allowbreak no\_\allowbreak hedging/} (Lean~4.35.0-rc2 + Mathlib~4). All SymPy algebraic checks and Clarabel 0.11.1 PEP-SDP tables are reproduced deterministically by \texttt{scripts/\allowbreak track4\_\allowbreak novelty\_\allowbreak opt\_\allowbreak frontier.py} and \texttt{papers/\allowbreak pep\_\allowbreak dichotomy\_\allowbreak 2026/\allowbreak generate\_\allowbreak figures.py}.
+AI tools assisted with proof search and manuscript drafting. The author takes full mathematical responsibility for all statements, proofs, and text.
 
 {\small
 \bibliographystyle{plain}

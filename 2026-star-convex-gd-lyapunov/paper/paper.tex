@@ -45,22 +45,17 @@
 \title{\fontsize{14.5}{18.5}\selectfont\bfseries Decreasing-Weight Variational Lyapunov Bounds and\\
 Increasing-Stepsize Speedups for \texorpdfstring{$L$}{L}-Smooth Star-Convex\\
 Gradient Descent Verified in Lean~4}
-\author{}
+\author{Dmitry Mayorov\\[3pt]
+  \small Faculty of Applied Mathematics and Computer Science,\\
+  \small Belarusian State University, 4 Nezavisimosti Ave., Minsk 220030, Belarus}
+\hypersetup{pdfauthor={Dmitry Mayorov},pdftitle={Decreasing-Weight Variational Lyapunov Bounds and Increasing-Stepsize Speedups for L-Smooth Star-Convex Gradient Descent Verified in Lean 4}}
 \date{December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We establish exact non-asymptotic convergence rates and structural separation bounds for gradient descent on $L$-smooth star-convex functions on arbitrary real inner product spaces $E$, a broad nonconvex function class for which textbook constant-weight Lyapunov analyses ($W_k \equiv 1$) yield $f(x_N) - f(x_*) \le L\norm{x_0 - x_*}^2 / (2N)$. By allowing the Lyapunov distance weight $W_k$ in $\Phi_k = A_k(f(x_k)-f_*) + \frac{L}{2} W_k \norm{x_k - x_*}^2$ to decrease monotonically from $W_0 = 1$ to $W_N = 0$, we free unused gradient-norm descent slack at every iteration and derive a closed-form power-law extremal of the resulting continuous variational problem for every curvature-gain parameter $\kappa \in (0,2)$, yielding terminal amplification $(4/\kappa)^{\kappa/(4-\kappa)}$.
-
-A unified four-line discrete mean-value induction transfers this continuous profile to finite horizons and certifies five theorems end-to-end in Lean~4 (\texttt{v4.35.0-rc2}, zero \texttt{sorry} placeholders, standard classical axioms only, independently replayed via \texttt{leanchecker}):
-(A1)~unit-step GD ($h \equiv 1$) using only the elementary descent lemma achieves $f(x_N) - f_* \le L\norm{x_0 - x_*}^2 / (2^{5/3}(N - 10))$ for all $N \ge 11$, with asymptotic inverse-rate coefficient $2^{5/3} = 2\cdot 4^{1/3} \approx 3.174802 > 3.174$ ($+58.7\%$ over $2N$; strictly improving $2N$ for $N \ge 28$);
-(A2)~incorporating unconditional midpoint (THG) smoothness yields denominator $2(8/3)^{3/5}(N - 8)$ for all $N \ge 9$, with asymptotic coefficient $2(8/3)^{3/5} \approx 3.602560 > 3.602$ ($+80.1\%$ over $2N$; strictly improving $2N$ for $N \ge 18$ and matching the observed finite-point Clarabel PEP-SDP finite-difference slope $3.60208$ across $N \in [15,20]$ within $0.014\%$);
-(A3)~an explicit zero-slack increasing schedule $h_k^* = 2A_k/(A_k+1) \uparrow 2^-$ yields $f(x_N) - f(x_*) \le L\norm{x_0 - x_*}^2 / (2 A_{N-1})$ for all $N \ge 1$ with asymptotic inverse-rate slope $4$ ($2 A_{N-1} \ge (4-\varepsilon)N$ eventually);
-(A4)~a six-step unit warmup followed by $h = 7/4$ achieves denominator $(7/2)\cdot 16^{1/15}(N - 40)$ for all $N \ge 41$, with asymptotic coefficient $(7/2)\cdot 16^{1/15} \approx 4.210588 > 4.21 > 4$ (strictly surpassing smooth convex unit-step GD's $4N+2$ asymptotically, from $N \ge 84$ via the underlying discrete Lyapunov recursion and from $N \ge 810$ via the closed Lean formula); and
-(A5)~an explicit one-dimensional even $C^{1,1}$ nonconvex star-convex witness (odd gradient) achieves $f(x_1) - f(0) = \frac{41}{200} L R^2 = 0.205\, L R^2 > \frac{1}{6} L R^2$, strictly separating star-convex from smooth convex GD.
-Complementing the formal theorems, finite-point Clarabel PEP-SDP relaxations expose two computational observations outside the Lean~4 certificate: a shifted-iterate increasing regime reaching $1/P(20) = 111.53$ (conjectured continuous limit $2^{8/3}N \approx 6.3496N$) and a $290\times$ SDP relaxation gap growth for Altschuler--Parrilo Silver stepsizes ($h_k > 2$) at $N = 15$.
+We derive finite-horizon bounds for gradient descent on $L$-smooth star-convex functions on real inner product spaces. Decreasing the weight of the squared distance to a minimizer in a Lyapunov function makes it possible to use gradient-norm terms discarded by a constant-weight analysis. We derive a power-law profile for the resulting variational problem and transfer it to a discrete recurrence by a mean-value argument. Write $R=\|x_0-x_*\|$ and measure stepsizes in units of $1/L$. For unit steps, elementary descent gives $f(x_N)-f(x_*) \le LR^2/[2^{5/3}(N-10)]$ for $N \ge 11$. A midpoint smoothness inequality improves the denominator to $2(8/3)^{3/5}(N-8)$ for $N \ge 9$. An increasing schedule approaching $2$ has an asymptotic denominator coefficient of $4$. Six unit steps followed by steps of $7/4$ give the denominator $(7/2)16^{1/15}(N-40)$ for $N \ge 41$, whose leading coefficient exceeds $4.21$. In contrast, a one-dimensional nonconvex example has a one-step gap of $41LR^2/200$, above the smooth convex maximum $LR^2/6$. The proofs are verified in Lean 4. We report finite-point semidefinite relaxations separately; they do not establish matching worst-case lower bounds.
 \end{abstract}
 
 \noindent\textbf{Keywords:} star-convex optimization; nonconvex gradient descent; performance estimation programming; Lyapunov variational calculus; stepsize schedules; formal verification in Lean~4.\\
@@ -367,7 +362,7 @@ and rescale via $f(x) = L R^2 f_{\mathrm{unit}}(x/R)$, $g(x) = L R\, g_{\mathrm{
 \section{Computational PEP-SDP Relaxation Benchmarks}\label{sec:pep}
 % =============================================================================
 
-To calibrate Theorems~A1--A4 against finite-point Performance Estimation Problem semidefinite relaxations (and inspect the behavior of long-step Silver schedules without global convexity), we solved Clarabel star-convex PEP SDPs (\texttt{sdp\_benchmark.py}, tolerances \texttt{tol\_gap\_abs = tol\_gap\_rel = tol\_feas = 1e-10}) enforcing THG smoothness pairwise and star-convexity / global optimality at the iterates $x_0, \dots, x_N, x_*$ for horizons $N \in \{1, 2, 3, 5, 8, 10, 15, 20\}$ (and Silver horizons $N \in \{1, 3, 7, 15\}$). Because no global continuous-domain star-convex interpolation theorem is proved for these finite-point constraints, the SDP values in \Cref{tab:pep} and \Cref{fig:rates} are \emph{computational relaxation benchmarks} outside the Lean~4 certificate (Clarabel reported status \texttt{optimal\_inaccurate} on Unit $N=20$, Shifted $N \in \{8, 15, 20\}$, and Silver $N = 15$, and \texttt{optimal} on all remaining instances).
+For a general framework for computer-assisted worst-case analysis, see PEPit by Goujaud et al.~\cite{pepit}. To calibrate Theorems~A1--A4 against finite-point Performance Estimation Problem semidefinite relaxations (and inspect the behavior of long-step Silver schedules without global convexity), we solved Clarabel star-convex PEP SDPs (\texttt{sdp\_benchmark.py}, tolerances \texttt{tol\_gap\_abs = tol\_gap\_rel = tol\_feas = 1e-10}) enforcing THG smoothness pairwise and star-convexity / global optimality at the iterates $x_0, \dots, x_N, x_*$ for horizons $N \in \{1, 2, 3, 5, 8, 10, 15, 20\}$ (and Silver horizons $N \in \{1, 3, 7, 15\}$). Because no global continuous-domain star-convex interpolation theorem is proved for these finite-point constraints, the SDP values in \Cref{tab:pep} and \Cref{fig:rates} are \emph{computational relaxation benchmarks} outside the Lean~4 certificate (Clarabel reported status \texttt{optimal\_inaccurate} on Unit $N=20$, Shifted $N \in \{8, 15, 20\}$, and Silver $N = 15$, and \texttt{optimal} on all remaining instances).
 
 \begin{table}[htbp]
 \centering
@@ -398,14 +393,14 @@ Slope & 2.0000 & 3.1748 & 3.6026 & $\approx 3.6021$ & 4.0000 & 4.0000 & 4.2106 &
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{figures/fig1_star_convex_rates.pdf}
+  \resizebox{\linewidth}{!}{\input{figures/fig1_star_convex_rates.tex}}
   \caption{\textbf{Convergence frontier and Silver stepsizes in star-convex PEP SDP.} \textbf{A:} Inverse worst-case suboptimality $L\norm{x_0 - x_*}^2 / (f(x_N) - f_*)$ for Lean-verified Theorems~A1--A4 against textbook star-convex GD ($2N$), smooth convex unit-step GD ($4N+2$), Clarabel finite-point PEP SDP relaxations ($\diamond$ unit-step, $\triangle$ shifted-THG $h_k = 2 - \frac{2}{k+2}$), and the conjectured shifted-THG continuous limit $2^{8/3}N \approx 6.35N$. \textbf{B:} Log-scale SDP relaxation gap showing $290\times$ growth of Altschuler--Parrilo Silver stepsizes ($h_k > 2$) relative to unit-step SDP at $N = 15$.}
   \label{fig:rates}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{figures/fig2_variational_profiles.pdf}
+  \resizebox{\linewidth}{!}{\input{figures/fig2_variational_profiles.tex}}
   \caption{\textbf{Exact variational profiles and 1D nonconvex witness.} \textbf{A:} Closed-form distance weights $W_\kappa(s)$ (solid) and accumulation profiles $a_\kappa(s)$ (dashed) for $\kappa \in \{3/2, 1, 1/4\}$ with terminal amplification $(4/\kappa)^{\kappa/(4-\kappa)}$. \textbf{B:} Explicit 1D even $C^{1,1}$ nonconvex witness (\Cref{thm:a5}) showing the concave zone $(R/2, 7R/10)$ and exact 1-step landing $f(x_1) = \frac{41}{200} L R^2$, exceeding the smooth convex ceiling $\frac{1}{6} L R^2$ by $+23.0\%$.}
   \label{fig:profiles}
 \end{figure}
@@ -463,12 +458,10 @@ Three immediate frontiers stand beyond our certified theorems:
 (3)~\emph{Quasar-convexity ($\gamma \in (0, 1]$):} generalizing the closed-form Euler--Lagrange extremal $(W_\kappa, a_\kappa)$ to $\gamma$-quasar-convex functions~\cite{hss20}.
 
 % =============================================================================
-\section*{Reproducibility, Formal Artifacts, and Tooling Disclosure}
-% =============================================================================
+\section*{Formal Verification and AI-Assisted Workflow}
+All theorems in this paper were machine-checked in Lean~4 and independently replayed with \texttt{leanchecker} (\texttt{sorry=0}; standard axioms only: \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}). The continuous optimality argument in \Cref{rem:cont-opt}, numerical SDP comparisons and conjectures are outside the formal proofs. The \href{https://github.com/MyDum-bsu/formal-math-papers}{public repository} contains the \href{https://github.com/MyDum-bsu/formal-math-papers/tree/main/2026-star-convex-gd-lyapunov/lean}{Lean certificates}, \texttt{verify.sh}, \texttt{numerical\_check.py} and the \texttt{sdp\_benchmark.py} script for \Cref{tab:pep}. The \href{https://mydum-bsu.github.io/formal-math-papers/}{interactive showcase} presents the results.
 
-The complete Lean~4 specification (\texttt{StarConvex/\allowbreak Challenge.lean}), proof modules (\texttt{StarConvex/\allowbreak Solution/\allowbreak *.lean}), statement bindings (\texttt{Statement.lean}), axiom audit (\texttt{AxiomAudit.lean}), independent Python numerical verifier (\texttt{numerical\_check.py}), standalone Clarabel SDP benchmark (\texttt{sdp\_benchmark.py}), and offline Proof Explorer are archived in the companion repository (\texttt{MyDum-bsu/\allowbreak formal-math-papers}, directory \texttt{2026-star-\allowbreak convex-gd-\allowbreak lyapunov/}). Running \texttt{./verify.sh} and \texttt{python3 numerical\_check.py} reproduces all SHA-256 checks, Lake compilation, axiom audits, \texttt{leanchecker} kernel replay, and high-precision arithmetic checks (and \texttt{python3 sdp\_benchmark.py} reproduces \Cref{tab:pep} SDP values and solver statuses).
-
-\emph{Tooling disclosure:} Automated PEP-SDP exploration, variational search, and Lean~4 proof-engineering assistance were performed using automated research tooling (Autoresearcher). All theorem statements, continuous-domain definitions, prior-art boundaries, and manuscript claims were reviewed against the pinned formal specifications, and every formal theorem is independently verified by the Lean~4 kernel and \texttt{leanchecker} with zero \texttt{sorry} placeholders and standard axioms only.
+AI tools assisted with proof search and manuscript drafting. The author takes full mathematical responsibility for all statements, proofs, and text.
 
 {\small
 \bibliographystyle{plain}

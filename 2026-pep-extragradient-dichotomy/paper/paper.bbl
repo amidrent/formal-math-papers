@@ -1,0 +1,165 @@
+\begin{thebibliography}{10}
+
+\bibitem{ap23a}
+Jason~M. Altschuler and Pablo~A. Parrilo.
+\newblock Acceleration by stepsize hedging {I}: multi-step descent and the
+  silver stepsize schedule.
+\newblock arXiv:2309.07879, 2023.
+
+\bibitem{ap25}
+Jason~M. Altschuler and Pablo~A. Parrilo.
+\newblock Acceleration by stepsize hedging {II}: silver stepsize schedule for
+  smooth convex optimization.
+\newblock {\em Mathematical Programming}, 2025.
+\newblock arXiv:2309.16530.
+
+\bibitem{bh77}
+Jean-Bernard Baillon and Georges Haddad.
+\newblock Quelques propri{\'e}t{\'e}s des op{\'e}rateurs angle-born{\'e}s et
+  $n$-cycliquement monotones.
+\newblock {\em Israel Journal of Mathematics}, 26(2):137--150, 1977.
+
+\bibitem{ba25}
+Jinho Bok and Jason~M. Altschuler.
+\newblock Accelerating proximal gradient descent via silver stepsizes.
+\newblock In {\em Proceedings of the 38th Conference on Learning Theory (COLT
+  2025)}, volume 291 of {\em Proceedings of Machine Learning Research}, pages
+  421--453, 2025.
+
+\bibitem{coz22}
+Yang Cai, Argyris Oikonomou, and Weiqiang Zheng.
+\newblock Tight last-iterate convergence of the extragradient and the
+  optimistic gradient descent-ascent algorithm for constrained monotone
+  variational inequalities.
+\newblock arXiv:2204.09228, 2022.
+
+\bibitem{dvr24}
+Shuvomoy Das~Gupta, Bart P.~G. Van~Parys, and Ernest~K. Ryu.
+\newblock Branch-and-bound performance estimation programming: a unified
+  methodology for constructing optimal optimization methods.
+\newblock {\em Mathematical Programming}, 204(1--2):567--639, 2024.
+
+\bibitem{lean}
+Leonardo de~Moura and Sebastian Ullrich.
+\newblock The {Lean 4} theorem prover and programming language.
+\newblock In {\em Automated Deduction -- CADE 28}, pages 625--635, 2021.
+
+\bibitem{dt14}
+Yoel Drori and Marc Teboulle.
+\newblock Performance of first-order methods for smooth convex minimization: a
+  novel approach.
+\newblock {\em Mathematical Programming}, 145(1--2):451--482, 2014.
+
+\bibitem{gpdo20}
+Noah Golowich, Sarath Pattathil, Constantinos Daskalakis, and Asuman Ozdaglar.
+\newblock Last iterate is slower than averaged iterate in smooth convex-concave
+  saddle point problems.
+\newblock In {\em Proceedings of the 33rd Conference on Learning Theory (COLT
+  2020)}, volume 125 of {\em Proceedings of Machine Learning Research}, pages
+  1758--1784, 2020.
+
+\bibitem{glg22}
+Eduard Gorbunov, Nicolas Loizou, and Gauthier Gidel.
+\newblock Extragradient method: {$O(1/K)$} last-iterate convergence for
+  monotone variational inequalities and connections with cocoercivity.
+\newblock In {\em Proceedings of the 25th International Conference on
+  Artificial Intelligence and Statistics (AISTATS 2022)}, volume 151 of {\em
+  Proceedings of Machine Learning Research}, pages 366--402, 2022.
+\newblock arXiv:2110.04261.
+
+\bibitem{gtg22}
+Eduard Gorbunov, Adrien Taylor, and Gauthier Gidel.
+\newblock Last-iterate convergence of optimistic gradient method for monotone
+  variational inequalities.
+\newblock In {\em Advances in Neural Information Processing Systems (NeurIPS
+  2022)}, volume~35, pages 21858--21870, 2022.
+\newblock arXiv:2205.08446.
+
+\bibitem{pepit}
+Baptiste Goujaud, C{\'e}line Moucer, Fran{\c{c}}ois Glineur, Julien Hendrickx,
+  Adrien Taylor, and Aymeric Dieuleveut.
+\newblock {PEPit}: computer-assisted worst-case analyses of first-order
+  optimization methods in {Python}.
+\newblock arXiv:2201.04040, 2022.
+
+\bibitem{gsw23}
+Benjamin Grimmer, Kevin Shu, and Alex~L. Wang.
+\newblock Accelerated gradient descent via long steps.
+\newblock arXiv:2309.09961, 2023.
+
+\bibitem{gy20}
+Guoyong Gu and Junfeng Yang.
+\newblock Tight sublinear convergence rate of the proximal point algorithm for
+  maximal monotone inclusion problems.
+\newblock {\em SIAM Journal on Optimization}, 30(3):1905--1921, 2020.
+
+\bibitem{korpelevich76}
+G.~M. Korpelevich.
+\newblock The extragradient method for finding saddle points and other
+  problems.
+\newblock {\em Matecon}, 12:747--756, 1976.
+\newblock Originally published in \emph{Ekonomika i Matematicheskie Metody}
+  12(4), 747--756, 1976.
+
+\bibitem{lieder21}
+Felix Lieder.
+\newblock On the convergence rate of the {Halpern}-iteration.
+\newblock {\em Optimization Letters}, 15(2):405--418, 2021.
+
+\bibitem{rockafellar70}
+R.~Tyrrell Rockafellar.
+\newblock On the maximal monotonicity of subdifferential mappings.
+\newblock {\em Pacific Journal of Mathematics}, 33(1):209--216, 1970.
+
+\bibitem{rgp26}
+Teodor Rotaru, Fran{\c{c}}ois Glineur, and Panagiotis Patrinos.
+\newblock Exact worst-case convergence rates of gradient descent: a complete
+  analysis for all constant stepsizes over nonconvex and convex functions.
+\newblock {\em Mathematical Programming}, 2026.
+\newblock arXiv:2406.17506.
+
+\bibitem{rtbg20}
+Ernest~K. Ryu, Adrien~B. Taylor, Carolina Bergeling, and Pontus Giselsson.
+\newblock Operator splitting performance estimation: tight contraction factors
+  and optimal parameter selection.
+\newblock {\em SIAM Journal on Optimization}, 30(3):2251--2271, 2020.
+
+\bibitem{thg17}
+Adrien~B. Taylor, Julien~M. Hendrickx, and Fran{\c{c}}ois Glineur.
+\newblock Smooth strongly convex interpolation and exact worst-case performance
+  of first-order methods.
+\newblock {\em Mathematical Programming}, 161(1--2):307--345, 2017.
+
+\bibitem{tv23}
+Marc Teboulle and Yakov Vaisbourd.
+\newblock An elementary approach to tight worst case complexity analysis of
+  gradient based methods.
+\newblock {\em Mathematical Programming}, 201(1--2):63--96, 2023.
+
+\bibitem{mathlib}
+{The mathlib Community}.
+\newblock The {Lean} mathematical library.
+\newblock In {\em Proceedings of the 9th ACM SIGPLAN International Conference
+  on Certified Programs and Proofs}, pages 367--381, 2020.
+
+\bibitem{yr21}
+TaeHo Yoon and Ernest~K. Ryu.
+\newblock Accelerated algorithms for smooth convex-concave minimax problems
+  with {$\mathcal{O}(1/k^2)$} rate on squared gradient norm.
+\newblock In {\em Proceedings of the 38th International Conference on Machine
+  Learning (ICML 2021)}, volume 139 of {\em Proceedings of Machine Learning
+  Research}, pages 12098--12109, 2021.
+
+\bibitem{zg25}
+Moslem Zamani and Fran{\c{c}}ois Glineur.
+\newblock Exact convergence rate of the last iterate in subgradient methods.
+\newblock {\em SIAM Journal on Optimization}, 2025.
+\newblock arXiv:2307.11134.
+
+\bibitem{zj26}
+Zehao Zhang and Rujun Jiang.
+\newblock Accelerated gradient descent by concatenation of stepsize schedules.
+\newblock {\em SIAM Journal on Optimization}, 36(2):1182--1210, 2026.
+\newblock arXiv:2410.12395.
+
+\end{thebibliography}
