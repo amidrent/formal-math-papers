@@ -1,6 +1,6 @@
 # Hierarchy collapse in robust optimization and guaranteed control
 
-[Preprint · 17 pages](paper/paper.pdf) · [Proof explorer](explorer/index.html) · [TeX](paper/paper.tex) · [Lean statements](lean/Statement.lean) · [Citation](CITATION.cff)
+[Preprint · 17 pages (PDF)](https://mydum-bsu.github.io/formal-math-papers/2026-robust-aro-hierarchies/paper/paper.pdf) · [Proof explorer (Live)](https://mydum-bsu.github.io/formal-math-papers/2026-robust-aro-hierarchies/explorer/) · [TeX](paper/paper.tex) · [Lean statements](lean/Statement.lean) · [Citation](CITATION.cff)
 
 ### [Theorem 3.2 · Sherali–Adams versus Lasserre](lean/Robust/Hierarchy/Challenge.lean)
 
@@ -33,7 +33,7 @@ The minimum number of nonzero slopes in raw demand coordinates is $\binom{T}{2}$
 
 ### Reproduce
 
-Run either command here with [the repository prerequisites](../README.md#reproduce-both-papers).
+Run either command here with [the repository prerequisites](../README.md#reproduce-the-collection).
 
 ```sh
 ./verify.sh

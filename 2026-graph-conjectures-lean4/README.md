@@ -1,6 +1,6 @@
 # Written on the Wall II conjectures 137, 356, and 402 in Lean 4
 
-[Technical note](paper/paper.pdf) · [Proof explorer (3 proofs)](explorer/index.html) · [TeX](paper/paper.tex) · [Lean statements](lean/Statement402.lean) · [Citation](CITATION.cff)
+[Technical note · 4 pages (PDF)](https://mydum-bsu.github.io/formal-math-papers/2026-graph-conjectures-lean4/paper/paper.pdf) · [Proof explorer · 3 proofs (Live)](https://mydum-bsu.github.io/formal-math-papers/2026-graph-conjectures-lean4/explorer/) · [TeX](paper/paper.tex) · [Lean statements](lean/Statement402.lean) · [Citation](CITATION.cff)
 
 > **Priority & upstream attribution (audited December 16, 2026):** None of these three results is claimed as a first resolution of the benchmark entries. Earlier or concurrent December 2026 resolutions already exist upstream in `google-deepmind/formal-conjectures` and the DeLaViña register:
 > - **#402:** issue `#10209` (Dec 11, 2026; `benjaminsenk`) already gave an 11-vertex counterexample and an infinite unbounded-gap family ($n=4t+5, \gamma_2=t+3, \mathrm{RHS}=4, \text{gap}=t-1$), and PR `#10549` (Dec 15, 2026; R. Bethencourt) formalized a 13-vertex counterexample coinciding with our $G_2$.
