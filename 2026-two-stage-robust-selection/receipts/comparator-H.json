@@ -1,0 +1,31 @@
+{
+  "schema_version": "ar-v6.audit.v1",
+  "status": "verified",
+  "failure_code": "",
+  "challenge_path": "OPR14/Challenge.lean",
+  "challenge_sha256": "1afc93ca5a8cf413c8c709f65aa0daec2d0972d420a8f62ff635590ac00e0df0",
+  "solution_files": [
+    {
+      "path": "Solution.lean",
+      "sha256": "68e48169e4fc07154a1fdf33ad01495f5f251c99bc58a39c468b297c681f6944",
+      "loc": 33
+    }
+  ],
+  "lean_version": "Lean (version 4.35.0-rc2, x86_64-unknown-linux-gnu, commit 11acb17ec6b07a8f9e9173e6845197929540936b, Release)",
+  "target_decl": "OPR14.Statement.reduction",
+  "challenge_decl": "OPR14.Challenge.H",
+  "resolved_proof_decl": "OPR14.Statement.reduction",
+  "resolved_goal_decl": "OPR14.Challenge.H",
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "sorry_count": 0,
+  "comparator_pass": true,
+  "leanchecker_pass": true,
+  "sandbox_enforced": true,
+  "sandbox_backend": "bwrap-unshare-net",
+  "elapsed_ms": 53264,
+  "timestamp_utc": "2026-12-16T11:17:32Z"
+}

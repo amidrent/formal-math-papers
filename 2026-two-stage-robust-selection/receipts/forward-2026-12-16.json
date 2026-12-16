@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-16",
+  "url": "https://api.openalex.org/works?filter=cites:W7130550428&select=id,title,doi,publication_date",
+  "count": 2,
+  "results": [
+    {
+      "id": "https://openalex.org/W7214340777",
+      "title": "Robust single-stage selection problems with budgeted uncertainty",
+      "doi": "https://doi.org/10.1016/j.tcs.2026.116269",
+      "publication_date": "2026-09-25"
+    },
+    {
+      "id": "https://openalex.org/W7242518554",
+      "title": "The Price of Commitment in Two-Stage Robust Combinatorial Optimization with a Shared Uncertainty Budget",
+      "doi": "https://doi.org/10.3390/a19121070",
+      "publication_date": "2026-12-03"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 285" role="img" aria-labelledby="title desc">
+<title id="title">Sharp binary to fractional cost ratio at each size</title>
+<desc id="desc">The ratio is one for one item, 27/19 for three, and tends to e/(e−1) from below. Item count uses a logarithmic scale.</desc>
+<rect width="600" height="285" fill="#faf6ee"/>
+<g font-family="Lato, sans-serif" font-size="16" fill="#5e5449">
+<text x="15" y="24" fill="#211c18" font-weight="700">Binary optimum / LP optimum</text>
+<text x="570" y="24" text-anchor="end">Sharp examples · (17)</text>
+<path d="M61 235.00H556" stroke="#d5cbb8"/>
+<text x="48" y="240.00" text-anchor="end">1.0</text>
+<path d="M61 176.60H556" stroke="#d5cbb8"/>
+<text x="48" y="181.60" text-anchor="end">1.2</text>
+<path d="M61 118.20H556" stroke="#d5cbb8"/>
+<text x="48" y="123.20" text-anchor="end">1.4</text>
+<path d="M61 59.80H556" stroke="#d5cbb8"/>
+<text x="48" y="64.80" text-anchor="end">1.6</text>
+<text x="61.00" y="258" text-anchor="middle">1</text>
+<text x="160.00" y="258" text-anchor="middle">2</text>
+<text x="259.00" y="258" text-anchor="middle">4</text>
+<text x="358.00" y="258" text-anchor="middle">8</text>
+<text x="457.00" y="258" text-anchor="middle">16</text>
+<text x="556.00" y="258" text-anchor="middle">32</text>
+<text x="310" y="280" text-anchor="middle">Items (log scale)</text>
+<path d="M61 65.06H556" stroke="#315847" stroke-width="2" stroke-dasharray="5 6"/>
+<text x="68" y="92" fill="#315847">Limit ≈ 1.582</text>
+<circle cx="61.00" cy="235.00" r="3.3" fill="#1e4b7a"><title>1 item: 1.000000</title></circle>
+<circle cx="160.00" cy="137.67" r="3.3" fill="#1e4b7a"><title>2 items: 1.333333</title></circle>
+<circle cx="217.91" cy="112.05" r="5" fill="#9d412b"><title>3 items: 1.421053</title></circle>
+<circle cx="259.00" cy="99.85" r="3.3" fill="#1e4b7a"><title>4 items: 1.462857</title></circle>
+<circle cx="290.87" cy="92.68" r="3.3" fill="#1e4b7a"><title>5 items: 1.487387</title></circle>
+<circle cx="316.91" cy="87.97" r="3.3" fill="#1e4b7a"><title>6 items: 1.503529</title></circle>
+<circle cx="338.93" cy="84.63" r="3.3" fill="#1e4b7a"><title>7 items: 1.514960</title></circle>
+<circle cx="358.00" cy="82.14" r="3.3" fill="#1e4b7a"><title>8 items: 1.523482</title></circle>
+<circle cx="374.82" cy="80.22" r="3.3" fill="#1e4b7a"><title>9 items: 1.530080</title></circle>
+<circle cx="389.87" cy="78.68" r="3.3" fill="#1e4b7a"><title>10 items: 1.535340</title></circle>
+<circle cx="403.48" cy="77.43" r="3.3" fill="#1e4b7a"><title>11 items: 1.539631</title></circle>
+<circle cx="415.91" cy="76.39" r="3.3" fill="#1e4b7a"><title>12 items: 1.543199</title></circle>
+<circle cx="427.34" cy="75.51" r="3.3" fill="#1e4b7a"><title>13 items: 1.546213</title></circle>
+<circle cx="437.93" cy="74.75" r="3.3" fill="#1e4b7a"><title>14 items: 1.548792</title></circle>
+<circle cx="447.78" cy="74.10" r="3.3" fill="#1e4b7a"><title>15 items: 1.551023</title></circle>
+<circle cx="457.00" cy="73.53" r="3.3" fill="#1e4b7a"><title>16 items: 1.552974</title></circle>
+<circle cx="465.66" cy="73.03" r="3.3" fill="#1e4b7a"><title>17 items: 1.554693</title></circle>
+<circle cx="473.82" cy="72.58" r="3.3" fill="#1e4b7a"><title>18 items: 1.556220</title></circle>
+<circle cx="481.54" cy="72.19" r="3.3" fill="#1e4b7a"><title>19 items: 1.557585</title></circle>
+<circle cx="488.87" cy="71.83" r="3.3" fill="#1e4b7a"><title>20 items: 1.558812</title></circle>
+<circle cx="495.84" cy="71.50" r="3.3" fill="#1e4b7a"><title>21 items: 1.559922</title></circle>
+<circle cx="502.48" cy="71.21" r="3.3" fill="#1e4b7a"><title>22 items: 1.560931</title></circle>
+<circle cx="508.83" cy="70.94" r="3.3" fill="#1e4b7a"><title>23 items: 1.561851</title></circle>
+<circle cx="514.91" cy="70.69" r="3.3" fill="#1e4b7a"><title>24 items: 1.562694</title></circle>
+<circle cx="520.74" cy="70.47" r="3.3" fill="#1e4b7a"><title>25 items: 1.563469</title></circle>
+<circle cx="526.34" cy="70.26" r="3.3" fill="#1e4b7a"><title>26 items: 1.564185</title></circle>
+<circle cx="531.73" cy="70.06" r="3.3" fill="#1e4b7a"><title>27 items: 1.564847</title></circle>
+<circle cx="536.93" cy="69.89" r="3.3" fill="#1e4b7a"><title>28 items: 1.565461</title></circle>
+<circle cx="541.94" cy="69.72" r="3.3" fill="#1e4b7a"><title>29 items: 1.566033</title></circle>
+<circle cx="546.78" cy="69.56" r="3.3" fill="#1e4b7a"><title>30 items: 1.566567</title></circle>
+<circle cx="551.47" cy="69.42" r="3.3" fill="#1e4b7a"><title>31 items: 1.567066</title></circle>
+<circle cx="556.00" cy="69.28" r="3.3" fill="#1e4b7a"><title>32 items: 1.567534</title></circle>
+<path d="M226 119l22 29h14" stroke="#9d412b" stroke-width="1.6" fill="none"/>
+<text x="269" y="154" fill="#9d412b">3 items: 27/19 &gt; 4/3</text>
+</g></svg>
