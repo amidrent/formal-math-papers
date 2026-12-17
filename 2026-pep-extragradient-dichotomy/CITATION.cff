@@ -4,7 +4,7 @@ type: software
 title: "Increasing-Stepsize Extragradient and the No-Hedging Dichotomy for Cocoercive Operators: Exact All-N Performance Estimation Bounds Verified in Lean 4"
 authors:
   - given-names: "Dmitry"
-    alias: "MyDum-bsu"
+    alias: "amidrent"
     affiliation: "Faculty of Applied Mathematics and Computer Science (FPMI), Belarusian State University (BSU)"
 license: MIT
 keywords:

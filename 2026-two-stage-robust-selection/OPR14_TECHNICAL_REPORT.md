@@ -1413,10 +1413,10 @@ check excludes code extraction, independent semantic review, priority
 certification and attestation.
 
 AI tools assisted with proof search, Lean formalization and drafting. The author
-is responsible for the mathematics and text. See the [Lean proofs](https://github.com/MyDum-bsu/formal-math-papers/tree/main/2026-two-stage-robust-selection/lean)
-in the [public repository](https://github.com/MyDum-bsu/formal-math-papers),
-the [showcase](https://mydum-bsu.github.io/formal-math-papers/) and the
-[proof explorer](https://mydum-bsu.github.io/formal-math-papers/2026-two-stage-robust-selection/explorer/).
+is responsible for the mathematics and text. See the [Lean proofs](https://github.com/amidrent/formal-math-papers/tree/main/2026-two-stage-robust-selection/lean)
+in the [public repository](https://github.com/amidrent/formal-math-papers),
+the [showcase](https://amidrent.github.io/formal-math-papers/) and the
+[proof explorer](https://amidrent.github.io/formal-math-papers/2026-two-stage-robust-selection/explorer/).
 
 ## 9. Priority and applicability
 

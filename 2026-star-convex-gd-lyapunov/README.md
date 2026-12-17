@@ -1,6 +1,6 @@
 # Decreasing-weight Lyapunov bounds for star-convex gradient descent
 
-[Preprint · 12 pages (PDF)](https://mydum-bsu.github.io/formal-math-papers/2026-star-convex-gd-lyapunov/paper/paper.pdf) · [Proof explorer (Live)](https://mydum-bsu.github.io/formal-math-papers/2026-star-convex-gd-lyapunov/explorer/) · [TeX](paper/paper.tex) · [Lean statements](lean/Statement.lean) · [Citation](CITATION.cff)
+[Preprint · 12 pages (PDF)](https://amidrent.github.io/formal-math-papers/2026-star-convex-gd-lyapunov/paper/paper.pdf) · [Proof explorer (Live)](https://amidrent.github.io/formal-math-papers/2026-star-convex-gd-lyapunov/explorer/) · [TeX](paper/paper.tex) · [Lean statements](lean/Statement.lean) · [Citation](CITATION.cff)
 
 Let $(f, g)$ be $L$-smooth and star-convex at a global minimizer $x_*$ on an arbitrary real inner product space $E$ (`SmoothStarConvexOn L f g xStar`), with gradient steps $x_{k+1} = x_k - (h_k / L)\, g(x_k)$. Classical constant-weight Lyapunov analyses ($W_k \equiv 1$) yield $f(x_N) - f(x_*) \le L \lVert x_0 - x_* \rVert^2 / (2N)$. Letting the distance weight $W_k$ decrease monotonically along the closed-form Euler–Lagrange extremal unlocks strict constant-factor speedups certified end-to-end in Lean 4.
 

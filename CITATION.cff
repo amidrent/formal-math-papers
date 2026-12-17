@@ -4,7 +4,7 @@ type: software
 title: "Formal Math Papers: Machine-Verified Preprints and Lean 4 Certificates"
 authors:
   - given-names: "Dmitry"
-    alias: "MyDum-bsu"
+    alias: "amidrent"
     affiliation: "Faculty of Applied Mathematics and Computer Science (FPMI), Belarusian State University (BSU)"
 license: MIT
 keywords:

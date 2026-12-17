@@ -639,8 +639,8 @@ def citations(book, local):
     unique = [entry for entry, _ in groupby(links)]
     original = re.findall(r"\]\((https://[^)]+)\)", NOTE.read_text())
     require([s for _, s in unique] == original, "Dropped or altered links")
-    repo = 'https://github.com/MyDum-bsu/formal-math-papers'
-    pages = 'https://mydum-bsu.github.io/formal-math-papers/'
+    repo = 'https://github.com/amidrent/formal-math-papers'
+    pages = 'https://amidrent.github.io/formal-math-papers/'
     project = '2026-two-stage-robust-selection'
     artifacts = {repo, f'{repo}/tree/main/{project}/lean', pages, f'{pages}{project}/explorer/'}
     require(artifacts.issubset(original), 'Missing public artifact links')

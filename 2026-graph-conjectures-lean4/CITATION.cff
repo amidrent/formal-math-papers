@@ -4,7 +4,7 @@ type: software
 title: "Independent Lean 4 Formalizations for Written on the Wall II Conjectures 137, 356, and a Windmill-Clique Refutation Family for 402"
 authors:
   - given-names: "Dmitry"
-    alias: "MyDum-bsu"
+    alias: "amidrent"
     affiliation: "Faculty of Applied Mathematics and Computer Science (FPMI), Belarusian State University (BSU)"
 license: MIT
 keywords:

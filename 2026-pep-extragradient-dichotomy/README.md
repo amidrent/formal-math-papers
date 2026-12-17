@@ -1,6 +1,6 @@
 # Increasing steps and the no-hedging dichotomy
 
-[Preprint · 16 pages (PDF)](https://mydum-bsu.github.io/formal-math-papers/2026-pep-extragradient-dichotomy/paper/paper.pdf) · [Proof explorer (Live)](https://mydum-bsu.github.io/formal-math-papers/2026-pep-extragradient-dichotomy/explorer/) · [TeX](paper/paper.tex) · [Lean statements](lean/Statement.lean) · [Citation](CITATION.cff)
+[Preprint · 16 pages (PDF)](https://amidrent.github.io/formal-math-papers/2026-pep-extragradient-dichotomy/paper/paper.pdf) · [Proof explorer (Live)](https://amidrent.github.io/formal-math-papers/2026-pep-extragradient-dichotomy/explorer/) · [TeX](paper/paper.tex) · [Lean statements](lean/Statement.lean) · [Citation](CITATION.cff)
 
 Measure the last squared residual in units of $L^2 R^2$, where $F(x_*)=0$, $R=\lVert x_0-x_*\rVert$ and $L>0$. The upper bounds hold in every real inner product space for every $N\ge1$. Planar examples attain the worst cases.
 

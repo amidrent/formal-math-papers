@@ -4,7 +4,7 @@ type: software
 title: "Decreasing-Weight Variational Lyapunov Bounds and Increasing-Stepsize Speedups for L-Smooth Star-Convex Gradient Descent Verified in Lean 4"
 authors:
   - given-names: "Dmitry"
-    alias: "MyDum-bsu"
+    alias: "amidrent"
     affiliation: "Faculty of Applied Mathematics and Computer Science (FPMI), Belarusian State University (BSU)"
 license: MIT
 keywords:

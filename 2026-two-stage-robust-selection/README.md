@@ -2,7 +2,7 @@
 
 **Dmitry Mayorov** · Faculty of Applied Mathematics and Computer Science, Belarusian State University, 4 Nezavisimosti Ave., Minsk 220030, Belarus
 
-[Preprint · 26 pages (PDF)](https://mydum-bsu.github.io/formal-math-papers/2026-two-stage-robust-selection/paper/paper.pdf) · [Proof explorer](https://mydum-bsu.github.io/formal-math-papers/2026-two-stage-robust-selection/explorer/) · [TeX](paper/paper.tex) · [Lean statements](lean/Statement.lean) · [Citation](CITATION.cff)
+[Preprint · 26 pages (PDF)](https://amidrent.github.io/formal-math-papers/2026-two-stage-robust-selection/paper/paper.pdf) · [Proof explorer](https://amidrent.github.io/formal-math-papers/2026-two-stage-robust-selection/explorer/) · [TeX](paper/paper.tex) · [Lean statements](lean/Statement.lean) · [Citation](CITATION.cff)
 
 Buy a subset now at costs $C_i$. Nature sees it and spends **one** continuous budget $0\le\delta_i\le1$, $\sum_i\delta_i\le\Gamma$ across all groups. After observing the prices $c_i+D_i\delta_i$, complete each quota with distinct remaining items. Both purchases are binary. With two identical items $(C,c,D)=(2,0,1)$ and quota and budget one, splitting the budget equally forces cost $1/2$. Committing to a late item before seeing prices would cost $1$.
 
